@@ -46,7 +46,7 @@ writeFileSync(join(out, 'index.html'), html);
 const manifest = {
   name: 'Office Rush',
   short_name: 'Office Rush',
-  description: 'Game manajemen waktu bertema kantor pemerintah: antar berkas dari disposisi Nadine ke Kabag sebelum tenggat habis.',
+  description: 'Game manajemen waktu bertema kantor pemerintah: antar berkas dari disposisi Naskah Dinas Elektronik ke Kabag sebelum tenggat habis.',
   lang: 'id',
   id: './',
   start_url: './',

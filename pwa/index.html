@@ -118,8 +118,8 @@ const F=(s,w=700)=>`${w} ${s}px "Baloo 2", system-ui, sans-serif`;
 /* ---------- Data ---------- */
 const ST={
   keluar:{n:'Ekspedisi',px:255,py:220,r:[192,120,126,112]},
-  inbox:{n:'Agenda Nadine',px:318,py:345,r:[188,282,150,112]},
-  komputer:{n:'PC Nadine',px:425,py:224,r:[358,118,134,126],man:1,t:2.2,e:7,v:'Input di Nadine...'},
+  inbox:{n:'Agenda Naskah Dinas Elektronik',px:318,py:345,r:[188,282,150,112]},
+  komputer:{n:'PC Naskah Dinas Elektronik',px:425,py:224,r:[358,118,134,126],man:1,t:2.2,e:7,v:'Input di Naskah Dinas Elektronik...'},
   server:{n:'Tim IT / Vendor',px:858,py:348,r:[826,302,134,83],auto:1,t:7,cap:2},
   printer:{n:'Printer',px:588,py:220,r:[528,118,116,126],auto:1,t:2.6,cap:2},
   atasan:{n:'Meja Kabag',px:765,py:262,r:[700,118,260,184],auto:1,t:3.2,cap:3},
@@ -141,8 +141,8 @@ const TY={
   narsum:{n:'Narasumber',c:'#9c6b00',s:['komputer','rapat'],p:110,pat:62,ak:3,butir:1,own:1,w:.7,dt:{rapat:4.5},v:{komputer:'Menyiapkan bahan tayang...',rapat:'Menjadi narasumber...'},ti:['Narasumber FGD antarinstansi','Narasumber webinar internal','Pemateri bimtek']},
   paparan:{n:'Paparan ke Pimpinan',c:'#5b2c83',s:['komputer','rapat'],p:130,pat:58,own:1,w:.7,dt:{rapat:4},v:{komputer:'Menyusun bahan paparan...',rapat:'Paparan ke pimpinan...'},ti:['Paparan capaian kinerja triwulan','Paparan rencana anggaran','Paparan progres aplikasi']},
   audit:{n:'Dokumen Audit',c:'#37474f',s:['arsip','printer','keluar'],p:120,pat:44,ti:['Bukti dukung SPJ triwulan','Daftar inventaris BMN','Notulen rapat yang katanya ada']},
-  event:{n:'Event',c:'#d4428a',s:['komputer','atasan','printer','pantry','rapat','keluar'],p:230,pat:150,w:.55,dt:{pantry:2,rapat:5.5},v:{komputer:'Undangan via Nadine...',pantry:'Pesan konsumsi...',rapat:'Acara berlangsung...'},ti:['Sosialisasi Nadine untuk pegawai','Bimtek penyusunan SKP','Seminar nasional (peserta internal)','Family gathering akhir tahun']},
-  aplikasi:{n:'Pengembangan Aplikasi',c:'#3d5afe',s:['rapat','komputer','atasan','server','komputer','keluar'],p:250,pat:165,w:.5,dt:{rapat:4},v:{rapat:'Rapat kebutuhan...',komputer:'Menyusun KAK...'},ti:['Aplikasi absensi v3 (v2 belum dipakai)','Dashboard untuk memantau dashboard','Integrasi data dengan Nadine','Aplikasi pengajuan cuti']},
+  event:{n:'Event',c:'#d4428a',s:['komputer','atasan','printer','pantry','rapat','keluar'],p:230,pat:150,w:.55,dt:{pantry:2,rapat:5.5},v:{komputer:'Undangan via Naskah Dinas Elektronik...',pantry:'Pesan konsumsi...',rapat:'Acara berlangsung...'},ti:['Sosialisasi Naskah Dinas Elektronik untuk pegawai','Bimtek penyusunan SKP','Seminar nasional (peserta internal)','Family gathering akhir tahun']},
+  aplikasi:{n:'Pengembangan Aplikasi',c:'#3d5afe',s:['rapat','komputer','atasan','server','komputer','keluar'],p:250,pat:165,w:.5,dt:{rapat:4},v:{rapat:'Rapat kebutuhan...',komputer:'Menyusun KAK...'},ti:['Aplikasi absensi v3 (v2 belum dipakai)','Dashboard untuk memantau dashboard','Integrasi data dengan Naskah Dinas Elektronik','Aplikasi pengajuan cuti']},
 };
 const stepT=(t,k)=>(TY[t.ty].dt&&TY[t.ty].dt[k])||ST[k].t;
 const stepV=(t,k)=>{const v=TY[t.ty].v;if(k==='komputer'&&t.s[t.i-1]==='server')return'UAT aplikasi...';return(v&&v[k])||ST[k].v};
@@ -151,7 +151,7 @@ const SF=[
   {i:1,n:'Rani',sh:'#c85a7c',hj:'#3b4c8a',sk:['komputer','printer','arsip','rapat','keluar','pantry','server'],sp:1,wk:.95,err:.06,hx:600,hy:312},
   {i:2,n:'Bayu',sh:'#d08a2c',hair:'#111',sk:['arsip','komputer','rapat','printer','keluar','server'],only:['kajian','policy','aplikasi'],sp:.95,wk:.85,err:.03,hx:510,hy:392},
 ];
-const NW={surat:'Balas Surat',nota:'Nota Dinas',rapat:'Rapat Koordinasi',kajian:'Kajian',stake:'Stakeholder',wa:'Grup WA kantor',dele:'Delegasi ke staf dan Meja Kasubbag',rani:'Staf kedua: Rani',apres:'Apresiasi staf',izin:'Staf izin mendadak',mendadak:'Rapat Mendadak',event:'Event',aplikasi:'Pengembangan Aplikasi dan Tim IT / Vendor',nadine:'Nadine sedang pemeliharaan',fung:'Jabatan fungsional: bekerja sendiri lagi',policy:'Policy Brief',tolak:'Menolak tugas non-butir (3x sehari)',ak:'Angka Kredit',narsum:'Narasumber',kabag:'Ruang Kabag jadi milikmu',tte:'Staf mengantre TTE di mejamu',bayu:'Staf ketiga: Bayu (fungsional)',paparan:'Paparan ke Pimpinan',makan:'Makan-makan tim',townhall:'Townhall pejabat Eselon I',listrik:'Listrik padam',sidak:'Sidak Inspektorat'};
+const NW={surat:'Balas Surat',nota:'Nota Dinas',rapat:'Rapat Koordinasi',kajian:'Kajian',stake:'Stakeholder',wa:'Grup WA kantor',dele:'Delegasi ke staf dan Meja Kasubbag',rani:'Staf kedua: Rani',apres:'Apresiasi staf',izin:'Staf izin mendadak',mendadak:'Rapat Mendadak',event:'Event',aplikasi:'Pengembangan Aplikasi dan Tim IT / Vendor',nadine:'Naskah Dinas Elektronik sedang pemeliharaan',fung:'Jabatan fungsional: bekerja sendiri lagi',policy:'Policy Brief',tolak:'Menolak tugas non-butir (3x sehari)',ak:'Angka Kredit',narsum:'Narasumber',kabag:'Ruang Kabag jadi milikmu',tte:'Staf mengantre TTE di mejamu',bayu:'Staf ketiga: Bayu (fungsional)',paparan:'Paparan ke Pimpinan',makan:'Makan-makan tim',townhall:'Townhall pejabat Eselon I',listrik:'Listrik padam',sidak:'Sidak Inspektorat'};
 const SR={
   atasan:{n:'Atasan',c:'#b3261e',pm:.82,m:1.2,q:['Tolong ya, hari ini.','Ini urgent. Harusnya kemarin.','Sudah ditanya Pak Kepala.','Sebentar saja kok ini.']},
   stake:{n:'Stakeholder',c:'#7a3fc0',pm:1,m:1.5,q:['Mohon segera, pimpinan kami menunggu.','Bisa dipercepat? Besok sudah dipakai.','Kami tunggu paling lambat tadi pagi.','Sekalian minta datanya versi Excel ya.']},
@@ -159,18 +159,18 @@ const SR={
   dispo:{n:'Disposisi',c:'#2563a8',pm:1.3,m:1,q:['Untuk ditindaklanjuti sesuai ketentuan.','Pelajari dan laporkan.','Proses lebih lanjut.','Koordinasikan.']},
 };
 const LV=[
-  {d:'Senin',sh:'#a8935a',dur:100,ev:[7,10],ty:['surat','nota'],sr:['dispo','atasan'],evs:[],goal:450,exp:900,nw:['surat','nota'],intro:'Apel pagi baru bubar. Disposisi masuk lewat Nadine dan muncul di papan Tugas Masuk. Kerjakan sesuai urutan ikon, lalu kirim lewat Ekspedisi. Nota Dinas cukup di-TTE Kabag, tidak perlu dicetak.'},
+  {d:'Senin',sh:'#a8935a',dur:100,ev:[7,10],ty:['surat','nota'],sr:['dispo','atasan'],evs:[],goal:450,exp:900,nw:['surat','nota'],intro:'Apel pagi baru bubar. Disposisi masuk lewat Naskah Dinas Elektronik dan muncul di papan Tugas Masuk. Kerjakan sesuai urutan ikon, lalu kirim lewat Ekspedisi. Nota Dinas cukup di-TTE Kabag, tidak perlu dicetak.'},
   {d:'Selasa',sh:'#a8935a',dur:110,ev:[7,9.5],ty:['surat','nota','rapat'],sr:['dispo','atasan'],evs:['printer'],goal:550,exp:1100,nw:['rapat'],intro:'Mulai ada rapat. Surat keluar ke instansi lain masih harus dicetak, dan printer ruangan mulai menunjukkan sifat aslinya: macet. Ketuk printernya untuk "memperbaiki".'},
   {d:'Rabu',sh:'#f3f1ea',dur:115,ev:[7.2,10],ty:['surat','nota','rapat'],sr:['dispo','atasan','stake'],evs:['printer','wifi'],goal:600,exp:1200,nw:['stake'],intro:'Stakeholder mulai menelepon. Poinnya besar, tapi mereka gemar minta revisi. Wi-Fi kantor juga ikut lemot.'},
-  {d:'Kamis',sh:'#3f6fa8',bt:1,dur:120,ev:[7.6,10.6],ty:['surat','nota','rapat','kajian'],sr:['dispo','atasan','stake'],evs:['printer','wifi','dinas','nadine'],goal:600,exp:1150,nw:['kajian','nadine'],intro:'Kajian datang: ambil data di Arsip dulu. Kabag kadang dinas luar mendadak, dan Nadine sesekali sedang pemeliharaan.'},
-  {d:'Jumat',sh:'#9c3b2a',bt:1,dur:125,ev:[7.8,11],ty:['surat','nota','rapat','kajian','event'],sr:['dispo','atasan','stake'],evs:['printer','wifi','dinas','nadine','wa'],goal:700,exp:1350,nw:['event','wa'],intro:'Jumat, dan ada Event: undangan via Nadine, ACC Kabag, cetak spanduk, pesan konsumsi di Pantry, acara di Ruang Rapat, lalu SPJ di Ekspedisi. Panjang, tapi poinnya besar.'},
-  {d:'Senin',rk:1,sh:'#a8935a',dur:110,ev:[5.8,8.2],ty:['surat','nota','rapat','event'],sr:['dispo','atasan'],evs:['printer'],sf:[0],goal:700,exp:1400,nw:['dele'],intro:'SK pelantikan akhirnya terbit. Kamu sekarang Kasubbag dengan satu staf: Dimas. Seret kartu ke mejanya, atau ketuk tombol D di kartu, untuk mendisposisikan lewat Nadine. Langkah yang tidak bisa ia kerjakan dikembalikan ke Meja Kasubbag.'},
+  {d:'Kamis',sh:'#3f6fa8',bt:1,dur:120,ev:[7.6,10.6],ty:['surat','nota','rapat','kajian'],sr:['dispo','atasan','stake'],evs:['printer','wifi','dinas','nadine'],goal:600,exp:1150,nw:['kajian','nadine'],intro:'Kajian datang: ambil data di Arsip dulu. Kabag kadang dinas luar mendadak, dan Naskah Dinas Elektronik sesekali sedang pemeliharaan.'},
+  {d:'Jumat',sh:'#9c3b2a',bt:1,dur:125,ev:[7.8,11],ty:['surat','nota','rapat','kajian','event'],sr:['dispo','atasan','stake'],evs:['printer','wifi','dinas','nadine','wa'],goal:700,exp:1350,nw:['event','wa'],intro:'Jumat, dan ada Event: undangan via Naskah Dinas Elektronik, ACC Kabag, cetak spanduk, pesan konsumsi di Pantry, acara di Ruang Rapat, lalu SPJ di Ekspedisi. Panjang, tapi poinnya besar.'},
+  {d:'Senin',rk:1,sh:'#a8935a',dur:110,ev:[5.8,8.2],ty:['surat','nota','rapat','event'],sr:['dispo','atasan'],evs:['printer'],sf:[0],goal:700,exp:1400,nw:['dele'],intro:'SK pelantikan akhirnya terbit. Kamu sekarang Kasubbag dengan satu staf: Dimas. Seret kartu ke mejanya, atau ketuk tombol D di kartu, untuk mendisposisikan lewat Naskah Dinas Elektronik. Langkah yang tidak bisa ia kerjakan dikembalikan ke Meja Kasubbag.'},
   {d:'Selasa',rk:1,sh:'#a8935a',dur:115,ev:[5.2,7.6],ty:['surat','nota','rapat','event'],sr:['dispo','atasan','stake'],evs:['printer','wifi','nadine'],sf:[0,1],goal:900,exp:1800,nw:['rani','apres'],intro:'Rani bergabung. Senior, teliti, dan bisa mewakilimu rapat. Tapi semangat staf ada batasnya: ketuk meja staf saat tanganmu kosong untuk memberi apresiasi. Gratis, untungnya.'},
   {d:'Rabu',rk:1,sh:'#f3f1ea',dur:120,ev:[5.4,7.8],ty:['surat','nota','rapat','kajian','aplikasi'],sr:['dispo','atasan','stake'],evs:['printer','wifi','izin','nadine'],sf:[0,1],goal:1100,exp:2150,nw:['aplikasi','izin'],intro:'Pengembangan Aplikasi dimulai: rapat kebutuhan, susun KAK, ACC Kabag, serahkan ke Tim IT / Vendor, lalu UAT. Kalau UAT menemukan bug, berkas balik ke vendor. Staf juga sesekali izin mendadak.'},
   {d:'Kamis',rk:1,sh:'#3f6fa8',bt:1,dur:120,ev:[5.6,8],ty:['surat','nota','rapat','kajian','event','aplikasi','mendadak'],sr:['dispo','atasan','stake'],evs:['printer','wifi','izin','dinas','nadine'],sf:[0,1],goal:1050,exp:2050,nw:['mendadak'],intro:'Kabag gemar rapat mendadak. Kartu merah itu wajib kamu hadiri sendiri, dan tenggatnya pendek.'},
   {d:'Jumat',rk:1,sh:'#9c3b2a',bt:1,dur:125,ev:[5.2,7.6],ty:['surat','nota','rapat','kajian','event','aplikasi','mendadak'],sr:['dispo','atasan','stake'],evs:['printer','wifi','izin','dinas','nadine','wa'],sf:[0,1],goal:1250,exp:2500,nw:['wa'],intro:'Jumat lagi, kini sebagai Kasubbag. Semua jenis tugas bisa datang, dan grup WA menandaimu langsung.'},
   {d:'Senin',fn:1,akT:12,sh:'#a8935a',dur:110,ev:[6.8,9.6],ty:['kajian','policy','surat','nota'],sr:['dispo','atasan'],evs:['printer'],goal:750,exp:1500,nw:['fung','policy','tolak','ak'],intro:'Penyederhanaan birokrasi: jabatan Kasubbag disetarakan menjadi Analis Kebijakan Ahli Muda. Stafmu dipindah ke tim lain. Kini yang dihitung adalah Angka Kredit: hanya Kajian dan Policy Brief yang menambahnya. Tugas administratif boleh ditolak, tapi jatahnya cuma tiga.'},
-  {d:'Selasa',fn:1,akT:14,sh:'#a8935a',dur:115,ev:[7,9.8],ty:['kajian','policy','narsum','surat','nota','rapat'],sr:['dispo','atasan'],evs:['printer','wifi','nadine'],goal:800,exp:1550,nw:['narsum'],intro:'Namamu mulai dikenal. Undangan jadi Narasumber berdatangan, dan itu juga butir kegiatan. Siapkan bahan di PC Nadine, lalu tampil di Ruang Rapat.'},
+  {d:'Selasa',fn:1,akT:14,sh:'#a8935a',dur:115,ev:[7,9.8],ty:['kajian','policy','narsum','surat','nota','rapat'],sr:['dispo','atasan'],evs:['printer','wifi','nadine'],goal:800,exp:1550,nw:['narsum'],intro:'Namamu mulai dikenal. Undangan jadi Narasumber berdatangan, dan itu juga butir kegiatan. Siapkan bahan di PC Naskah Dinas Elektronik, lalu tampil di Ruang Rapat.'},
   {d:'Rabu',fn:1,akT:16,sh:'#f3f1ea',dur:120,ev:[7.6,10.6],ty:['kajian','policy','narsum','surat','nota','rapat','event'],sr:['dispo','atasan','stake'],evs:['printer','wifi','nadine'],goal:850,exp:1650,nw:['event','stake'],intro:'"Kamu kan sekarang fleksibel," kata Kabag sambil menyerahkan urusan Event. Stakeholder juga ikut meminta kajian kilat.'},
   {d:'Kamis',fn:1,akT:16,sh:'#3f6fa8',bt:1,dur:120,ev:[8,11],ty:['kajian','policy','narsum','surat','nota','event','aplikasi','mendadak'],sr:['dispo','atasan','stake'],evs:['printer','wifi','nadine','dinas'],goal:850,exp:1650,nw:['aplikasi','mendadak'],intro:'Analis juga diminta masuk tim pengembangan aplikasi. Rapat mendadak tetap wajib, fungsional atau bukan.'},
   {d:'Jumat',fn:1,akT:18,sh:'#9c3b2a',bt:1,dur:125,ev:[7.8,10.8],ty:['kajian','policy','narsum','surat','nota','rapat','event','aplikasi','mendadak'],sr:['dispo','atasan','stake'],evs:['printer','wifi','nadine','dinas','wa'],goal:850,exp:1650,nw:['wa'],intro:'Jumat terakhir sebagai fungsional. Kabarnya ada seleksi terbuka jabatan Kabag. Kumpulkan angka kredit dan SKP terbaikmu.'},
@@ -191,7 +191,7 @@ const UPS=[
   {k:'kopi',n:'Kopi kekinian untuk tim',d:'Semangat staf turun lebih lambat saat didelegasikan.',c:700},
   {k:'diklat',n:'Diklat teknis staf',d:'Peluang staf salah ketik berkurang separuh.',c:800},
 ];
-const REV=['Font-nya Arial, harusnya Bookman Old Style.','Margin kiri kurang 0,5 cm.','Kop suratnya masih versi lama.','Tambahkan kata "sinergi" dan "kolaborasi".','Tanggalnya ditulis pakai huruf.','Spasinya 1,15. Saya maunya 1,5.','Tukar poin 2 dan 3. Eh, balikin lagi.','Kurang "dalam rangka".','Lampirannya belum diunggah ke Nadine.','Klasifikasi naskahnya salah pilih di Nadine.'];
+const REV=['Font-nya Arial, harusnya Bookman Old Style.','Margin kiri kurang 0,5 cm.','Kop suratnya masih versi lama.','Tambahkan kata "sinergi" dan "kolaborasi".','Tanggalnya ditulis pakai huruf.','Spasinya 1,15. Saya maunya 1,5.','Tukar poin 2 dan 3. Eh, balikin lagi.','Kurang "dalam rangka".','Lampirannya belum diunggah ke Naskah Dinas Elektronik.','Klasifikasi naskahnya salah pilih di Naskah Dinas Elektronik.'];
 const WA=['Selamat pagi Bapak/Ibu, izin share info senam besok.','Mohon dibantu like & share postingan kantor ya.','[Diteruskan] Tips sehat minum air hangat jam 3 pagi.','Siapa yang bawa kunci ruang rapat?','Izin, absen online error lagi?','Mohon maaf, salah grup.','Selamat ulang tahun Pak, semoga sehat selalu.','Konsumsi rapat sisa 4 kotak di pantry.'];
 const MEN={
   4:['Kabag mengangguk pelan. Itu sudah pujian maksimal.'],
@@ -363,7 +363,7 @@ function decline(t){
   G.tasks.splice(G.tasks.indexOf(t),1);G.tolak--;G.decl++;if(G.cnt[t.ty])G.cnt[t.ty].n--;
   if(t.src==='atasan')bub(840,128,pick(['Oh... iya, sekarang kan fungsional ya.','Baik. Saya minta yang lain saja.','Hmm. Dicatat.']));
   else if(t.src==='stake')bub(665,112,'Telepon: Baik, kami cari yang lain.');
-  else bub(250,290,'Nadine: disposisi dikembalikan ke pengirim.');
+  else bub(250,290,'Naskah Dinas Elektronik: disposisi dikembalikan ke pengirim.');
   sfx('drop');
 }
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -435,7 +435,7 @@ function spawn(fty,fsrc){
   if(src==='atasan')kb()?bub(665,112,'Pimpinan: '+q):G.ev.dinas>0?bub(318,300,'WA dari Kabag: '+q):bub(840,128,q);
   else if(src==='stake')bub(665,112,'Telepon: '+q);
   else if(src==='insp')bub(665,150,'Inspektorat: '+q);
-  else bub(250,290,'Nadine: disposisi masuk. "'+q+'"');
+  else bub(250,290,'Naskah Dinas Elektronik: disposisi masuk. "'+q+'"');
   sfx(src==='stake'||src==='insp'?'phone':src==='dispo'?'nadine':'new');
 }
 function trigger(k){
@@ -443,7 +443,7 @@ function trigger(k){
   if(k==='wifi'){G.ev.wifi=12;bub(425,100,'Wi-Fi kantor lemot... lagi.');}
   if(k==='dinas'){if(G.ev.dinas>0)return;G.ev.dinas=10;bub(840,128,'Saya dinas luar sebentar ya.');}
   if(k==='izin'){const c=G.sf.filter(s=>!s.away&&!G.tasks.some(t=>t.ow===s.i));if(!c.length)return;const s=pick(c);s.away=12;s.busy=null;s.x=s.hx;s.y=s.hy;bub(s.hx,s.hy-80,s.n+': '+pick(['Izin ke bank sebentar ya.','Izin jemput anak dulu.','Izin, ada diklat online.','Izin ke fotokopi depan.']),2.4)}
-  if(k==='nadine'){if(G.ev.nadine>0)return;G.ev.nadine=12;bub(425,100,'Nadine sedang pemeliharaan sistem. Mohon bersabar.');}
+  if(k==='nadine'){if(G.ev.nadine>0)return;G.ev.nadine=12;bub(425,100,'Naskah Dinas Elektronik sedang pemeliharaan sistem. Mohon bersabar.');}
   if(k==='townhall'){if(G.once.th||G.gath)return;G.once.th=1;G.gath={k:'th',st:'rapat',t:14,n:'Townhall bersama Pejabat Eselon I'};bub(830,360,'Seluruh pegawai diharap hadir. Kamera dinyalakan, ya.',3)}
   if(k==='makan'){if(G.once.mk||G.gath)return;G.once.mk=1;G.gath={k:'mk',st:'pantry',t:15,n:pick(['Makan-makan tim: syukuran naik pangkat','Makan bersama: nasi kotak sisa rapat','Potong tumpeng ulang tahun kantor'])};bub(300,430,'Ayo merapat ke pantry! Mumpung masih hangat.',3)}
   if(k==='sidak'){if(G.once.sd||inbox().length>=5)return;G.once.sd=1;G.ev.sidak=30;spawn('audit','insp');evCut('sidak',()=>{state='play'})}
@@ -487,7 +487,7 @@ function act(tg){
     else if(!tg.id)say('Belum ada tugas. Nikmati selagi bisa.');
     return G.q.shift();
   }
-  if((tg.st==='komputer'||(tg.st==='atasan'&&kb()))&&G.ev.listrik>0){say('Listrik padam. Komputer mati, Nadine juga.');return G.q.shift()}
+  if((tg.st==='komputer'||(tg.st==='atasan'&&kb()))&&G.ev.listrik>0){say('Listrik padam. Komputer mati, Naskah Dinas Elektronik juga.');return G.q.shift()}
   if(tg.st==='rapat'&&G.gath&&G.gath.k==='th'){G.gath.on=1;const f=()=>{G.score+=60;G.th=1;fx(p.x,p.y-95,'+60 Hadir townhall','#1f7a3a');for(const s of G.sf)s.mor=Math.min(100,s.mor+10);G.gath=null;tg.ch=1;act(tg)};
     if(evOn())return evCut('townhall',()=>{state='play';f()});work(6,'Townhall: menyimak arahan...',f);G.p.busy.fr=1;return}
   if(tg.st==='pantry'&&G.gath&&G.gath.k==='mk'){G.gath.on=1;const n=G.gath.n,f=()=>{G.en=100;G.score+=40;G.mk=1;fx(p.x,p.y-95,'+40 Kebersamaan','#1f7a3a');for(const s of G.sf)s.mor=Math.min(100,s.mor+30);G.gath=null;tg.ch=1;act(tg)};
@@ -497,7 +497,7 @@ function act(tg){
   if(tg.st==='atasan'&&kb()){
     const t=G.tasks.find(t=>t.w==='st'&&t.st==='atasan'&&!t.ready)||hand().find(t=>t.s[t.i]==='atasan'&&(!tg.id||t.id===tg.id));
     if(!t){if(!tg.ch)say('Tidak ada yang perlu di-TTE.');return G.q.shift()}
-    return work(.7*(G.ev.nadine>0?2:1),'TTE di Nadine...',()=>{if(G.tasks.includes(t)){if(t.bug){t.bug=false;G.typo++;G.revs++;t.s.splice(t.i,0,'komputer');sfx('ehem');fx(p.x,p.y-80,'Dikembalikan: typo','#b36b00')}else{t.i++;sfx('stamp');fx(p.x,p.y-80,'TTE','#1f7a3a')}if(t.w==='st')t.ready=true}tg.ch=1;act(tg)});
+    return work(.7*(G.ev.nadine>0?2:1),'TTE di Naskah Dinas Elektronik...',()=>{if(G.tasks.includes(t)){if(t.bug){t.bug=false;G.typo++;G.revs++;t.s.splice(t.i,0,'komputer');sfx('ehem');fx(p.x,p.y-80,'Dikembalikan: typo','#b36b00')}else{t.i++;sfx('stamp');fx(p.x,p.y-80,'TTE','#1f7a3a')}if(t.w==='st')t.ready=true}tg.ch=1;act(tg)});
   }
   if(tg.st==='meja'){
     const t=G.tasks.find(t=>t.w==='st'&&t.st==='meja'&&(!tg.id||t.id===tg.id));
@@ -547,7 +547,7 @@ function upd(dt){
   if(g.ev.sidak>0)g.ev.sidak=Math.max(0,g.ev.sidak-dt);
   if(g.ev.listrik>0){g.ev.listrik=Math.max(0,g.ev.listrik-dt);if(!g.ev.listrik)bub(560,140,'Listrik menyala lagi. Semua orang lupa tadi sedang mengetik apa.',2.6)}
   if(g.gath&&!g.gath.on){g.gath.t-=dt;if(g.gath.t<=0){const k=g.gath.k;g.gath=null;if(k==='th'){g.rep-=1;g.th=-1;bub(830,360,'Absen townhall tercatat di presensi.',2.6);sfx('fail')}else{g.mk=-1;for(const s of g.sf)s.mor=Math.max(0,s.mor-15);bub(300,430,(ks()?'Tim':'Rekan-rekan')+': Lho, kok nggak ikut makan?',2.6)}}}
-  if(g.ev.nadine>0){g.ev.nadine=Math.max(0,g.ev.nadine-dt);if(!g.ev.nadine)bub(425,100,'Nadine kembali normal. Antrean naskah: 1.024.')}
+  if(g.ev.nadine>0){g.ev.nadine=Math.max(0,g.ev.nadine-dt);if(!g.ev.nadine)bub(425,100,'Naskah Dinas Elektronik kembali normal. Antrean naskah: 1.024.')}
   if(g.ev.dinas>0){g.ev.dinas=Math.max(0,g.ev.dinas-dt);if(!g.ev.dinas)bub(840,128,'Saya sudah kembali. Mana berkasnya?')}
   g.en=Math.max(0,g.en-dt*.35*(UP().termos?.6:1));
   for(const s of g.sf)staffTick(s,dt);
@@ -647,7 +647,7 @@ function hilite(k,now){
   ctx.save();ctx.setLineDash([10,7]);ctx.lineDashOffset=-now*20;rr(x+3,y+3,w-6,h-6,12,null,'rgba(122,26,20,.9)',8);rr(x+3,y+3,w-6,h-6,12,null,`rgba(255,214,0,${.8+.2*a})`,4.5);ctx.restore();
   ctx.fillStyle=`rgba(242,201,76,${.25*a})`;ctx.beginPath();ctx.ellipse(S.px,S.py,26,10,0,0,7);ctx.fill();
 }
-function stationLabel(k,x,y){ctx.font=F(12,800);const w=ctx.measureText(ST[k].n).width+30;rr(x-w/2,y-10,w,20,10,'rgba(43,29,22,.82)');icon(k,x-w/2+12,y,11,'#f2c94c');tx(ST[k].n,x-w/2+22,y+1,12,'#fff','left',800)}
+function stationLabel(k,x,y){ctx.font=F(12,800);const w=ctx.measureText(ST[k].n).width+30;x=clamp(x,182+w/2,956-w/2);rr(x-w/2,y-10,w,20,10,'rgba(43,29,22,.82)');icon(k,x-w/2+12,y,11,'#f2c94c');tx(ST[k].n,x-w/2+22,y+1,12,'#fff','left',800)}
 function procBars(k,x,y){
   const ts=G.tasks.filter(t=>t.w==='st'&&t.st===k);
   ts.forEach((t,i)=>{const yy=y+i*14;if(t.ready){folder(x-11,yy-6,TY[t.ty].c,20)}else{rr(x-30,yy,60,8,4,'#fff','#2b1d16',1.5);rr(x-29,yy+1,58*clamp(t.prog,0,1),6,3,TY[t.ty].c)}});
@@ -664,11 +664,11 @@ function drawStations(now){
   stationLabel('inbox',250,372);
   // komputer
   desk(362,132,126,48);circ(425,198,15,'#3b3b46');
-  rr(398,96,56,38,4,'#2a2f3a');rr(402,100,48,30,2,g.ev.nadine>0?'#f2a20c':g.ev.wifi>0?'#8a9aa6':'#1f5fa8');if(!busyAt('komputer')){tx(g.ev.nadine>0?'MAINT.':'NADINE',426,113,g.ev.nadine>0?9:10,'#fff','center',800);ctx.fillStyle='rgba(255,255,255,.5)';ctx.fillRect(410,121,32,2)}
+  rr(398,96,56,38,4,'#2a2f3a');rr(402,100,48,30,2,g.ev.nadine>0?'#f2a20c':g.ev.wifi>0?'#8a9aa6':'#1f5fa8');if(!busyAt('komputer')){tx(g.ev.nadine>0?'MAINT.':'NDE',426,113,g.ev.nadine>0?9:11,'#fff','center',800);ctx.fillStyle='rgba(255,255,255,.5)';ctx.fillRect(410,121,32,2)}
   if(busyAt('komputer')){ctx.fillStyle='#fff';for(let i=0;i<4;i++)ctx.fillRect(406,104+i*6,8+((now*40+i*13)%32),2)}
   ctx.fillStyle='#2a2f3a';ctx.fillRect(422,134,8,6);rr(404,150,42,10,2,'#e8e8e4');rr(456,140,14,16,3,'#fff','#b3261e',2);
   if(g.ev.wifi>0){rr(438,86,60,18,9,'#b3261e');tx('Wi-Fi lemot',468,95,10,'#fff','center',800)}
-  if(g.ev.nadine>0){rr(360,86,74,18,9,'#b36b00');tx('Nadine maint.',397,95,10,'#fff','center',800)}
+  if(g.ev.nadine>0){rr(330,86,134,18,9,'#b36b00');tx('Naskah Dinas maint.',397,95,10,'#fff','center',800)}
   // tim it / vendor
   ctx.fillStyle='#d3cdbf';ctx.fillRect(826,302,134,83);
   for(let i=0;i<2;i++){const x=880+i*36;rr(x,306,32,62,4,'#2d3340','#1c2028',1.5);for(let j=0;j<5;j++){rr(x+4,312+j*11,24,7,2,'#3c4454');circ(x+24,315.5+j*11,1.6,(Math.floor(now*3+i+j)%3)?'#34c759':'#f2c94c')}}
@@ -905,15 +905,15 @@ function help(){
   <li><b>Ekspedisi</b> adalah langkah terakhir. Makin cepat, makin besar poin SKP. Tugas sejenis berturut-turut memberi combo.</li>
   <li><b>Energi</b> berkurang saat bekerja. Mampir ke Pantry sebelum "Lelah..." membuatmu lambat.</li>
   <li>Tugas yang terlambat mengurangi <b>Kepercayaan</b>. Perintah atasan menguranginya dua kali lipat. Habis berarti dipanggil Kabag.</li></ol>
-  <h2 style="font-size:1.3em;margin-top:10px">Nadine, Event, dan Aplikasi</h2><ul>
-  <li>Disposisi masuk lewat <b>Nadine</b>. Naskah disusun di PC Nadine dan Nota Dinas cukup di-TTE Kabag. Kalau Nadine sedang pemeliharaan, input jadi dua kali lebih lambat.</li>
+  <h2 style="font-size:1.3em;margin-top:10px">Naskah Dinas Elektronik, Event, dan Aplikasi</h2><ul>
+  <li>Disposisi masuk lewat <b>Naskah Dinas Elektronik</b>. Naskah disusun di PC Naskah Dinas Elektronik dan Nota Dinas cukup di-TTE Kabag. Kalau Naskah Dinas Elektronik sedang pemeliharaan, input jadi dua kali lebih lambat.</li>
   <li><b>Event</b> punya enam langkah, termasuk pesan konsumsi di Pantry dan acara di Ruang Rapat. Poinnya besar, tenggatnya panjang.</li>
-  <li><b>Pengembangan Aplikasi</b> diserahkan ke Tim IT / Vendor, lalu di-UAT di PC Nadine. Separuh UAT menemukan bug, dan berkasnya balik ke vendor sekali lagi.</li></ul>
+  <li><b>Pengembangan Aplikasi</b> diserahkan ke Tim IT / Vendor, lalu di-UAT di PC Naskah Dinas Elektronik. Separuh UAT menemukan bug, dan berkasnya balik ke vendor sekali lagi.</li></ul>
   <h2 style="font-size:1.3em;margin-top:10px">Kegiatan kantor</h2><ul>
   <li><b>Townhall Eselon I</b>: datang ke Ruang Rapat sebelum hitungan habis. Selama townhall, semua tenggat berhenti. Absen menurunkan Kepercayaan dan nilai Loyal.</li>
   <li><b>Makan-makan tim</b> di Pantry: energi penuh, semangat staf naik, +40 poin. Melewatkannya bikin tim kecewa.</li>
   <li><b>Sidak Inspektorat</b> membawa tugas Dokumen Audit. Terlambat berarti temuan, dan Kepercayaan turun dua.</li>
-  <li><b>Listrik padam</b> mematikan PC Nadine, printer, dan server beberapa detik.</li></ul>
+  <li><b>Listrik padam</b> mematikan PC Naskah Dinas Elektronik, printer, dan server beberapa detik.</li></ul>
   <h2 style="font-size:1.3em;margin-top:10px">Sebagai Kasubbag</h2><ul>
   <li><b>Disposisikan</b> kartu dengan tombol inisial staf (D, R), atau seret kartu ke meja staf. Berkas di tangan juga bisa diserahkan dengan mengetuk meja staf.</li>
   <li>Staf mengerjakan langkah yang mereka bisa. Paraf Kabag (dan rapat, untuk Dimas) dikembalikan ke <b>Meja Kasubbag</b>. Jemput dari sana.</li>
@@ -968,7 +968,7 @@ function skpDoc(st,pv,pn){
   ${L.fn?`<p class="cat"><b>Angka kredit diperoleh: ${g.ak}</b> (target ${L.akT})${g.akB?', bonus kenaikan jenjang +'+g.akB+' poin':''}. Tugas non-butir ditolak: ${g.decl}.</p>`:''}
   ${g.th||g.mk||g.once.sd?`<p class="cat">Kegiatan kantor: ${[g.th===1?'hadir townhall Eselon I':g.th===-1?'absen townhall Eselon I':'',g.mk===1?'ikut makan bersama tim':g.mk===-1?'tidak ikut makan bersama':'',g.once.sd?'menghadapi sidak Inspektorat':''].filter(Boolean).join(', ')}.</p>`:''}
   <p class="cat"><i>Catatan pejabat penilai:</i> ${pick(MEN[pv])}</p>
-  <div class="ttd"><div>Ditandatangani secara elektronik melalui <b>Nadine</b>.<br><small>Sah tanpa tanda tangan basah. Tetap diminta cetak 3 rangkap.</small></div><div class="qrw"><div class="qr">${qr}</div>${L.rk===2?'Kepala Biro':'Kepala Bagian'}</div></div>
+  <div class="ttd"><div>Ditandatangani secara elektronik melalui <b>Naskah Dinas Elektronik</b>.<br><small>Sah tanpa tanda tangan basah. Tetap diminta cetak 3 rangkap.</small></div><div class="qrw"><div class="qr">${qr}</div>${L.rk===2?'Kepala Biro':'Kepala Bagian'}</div></div>
   <div class="stamp">${pn}</div></div>`;
 }
 function end(ok){

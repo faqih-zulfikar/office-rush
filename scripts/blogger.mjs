@@ -24,7 +24,7 @@ const theme = `<?xml version="1.0" encoding="UTF-8" ?>
 <head>
 <meta charset='UTF-8'/>
 <meta content='width=device-width, initial-scale=1' name='viewport'/>
-<meta content='Office Rush: game manajemen waktu bertema kantor pemerintah. Antar berkas dari disposisi Nadine ke Kabag sebelum tenggat habis.' name='description'/>
+<meta content='Office Rush: game manajemen waktu bertema kantor pemerintah. Antar berkas dari disposisi Naskah Dinas Elektronik ke Kabag sebelum tenggat habis.' name='description'/>
 <title>Office Rush</title>
 <b:skin><![CDATA[
 body { margin: 0; font-family: system-ui, sans-serif; background: #6e140e; color: #fff; }
