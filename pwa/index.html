@@ -795,7 +795,7 @@ function drawHUD(){
   for(const [v,c] of[[L.goal,'★'],[(L.goal+L.exp)/2,'★★'],[L.exp,'★★★']]){const x=bx+bw*v/mx;ctx.fillStyle='#fff';ctx.fillRect(x-1,13,2,22);tx(c,x,42,9,g.score>=v?'#f2c94c':'#ffd0cc','center',800)}
   tx('Energi',612,16,11,'#ffd0cc','left',700);rr(612,24,100,12,6,'#7d1710');rr(612,24,g.en,12,6,g.en<25?'#ff8a80':'#7fd6a0');
   tx('Kepercayaan',730,16,11,'#ffd0cc','left',700);for(let i=0;i<5;i++)circ(736+i*16,30,6,i<g.rep?'#fff':'#7d1710');
-  circ(900,24,15,'#7d1710');ctx.fillStyle='#fff';ctx.fillRect(894,16,4,16);ctx.fillRect(902,16,4,16);
+  circ(900,24,15,'#7d1710');ctx.fillStyle='#fff';if(RC){ctx.fillRect(893,14,2.5,20);ctx.beginPath();ctx.moveTo(895,15);ctx.lineTo(908,19);ctx.lineTo(895,24);ctx.closePath();ctx.fill()}else{ctx.fillRect(894,16,4,16);ctx.fillRect(902,16,4,16)}
   circ(938,24,15,'#7d1710');ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(930,20);ctx.lineTo(935,20);ctx.lineTo(941,15);ctx.lineTo(941,33);ctx.lineTo(935,28);ctx.lineTo(930,28);ctx.closePath();ctx.fill();if(muted){ctx.strokeStyle='#f2c94c';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(928,14);ctx.lineTo(948,34);ctx.stroke()}
 }
 function drawBubbles(){
@@ -848,7 +848,7 @@ function itemAt(p){
 cv.addEventListener('pointerdown',e=>{audioOn();
   if(state==='cut'){const a=pt(e);cutTap({x:a.x-OX/2,y:a.y});return}
   if(state!=='play')return;const p=ptG(e);
-  if(Math.hypot(p.x-900,p.y-24)<18){if(!RC)pause();return}
+  if(Math.hypot(p.x-900,p.y-24)<18){RC?serah():pause();return}
   if(Math.hypot(p.x-938,p.y-24)<18){muted=!muted;setVol();return}
   if(G.wa&&inR(p,waR)){G.wa=null;sfx('pick');return}
   if(fn()){const ib=inbox();for(let i=0;i<ib.length;i++){const r=cardR(i);if(Math.hypot(p.x-(r.x+r.w-12),p.y-(r.y+13))<12&&!TY[ib[i].ty].butir){decline(ib[i]);return}}}
@@ -876,7 +876,7 @@ function endPtr(e){
 }
 cv.addEventListener('pointerup',endPtr);cv.addEventListener('pointercancel',()=>{down=null;drag=null});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play'&&!RC)pause()});
-addEventListener('keydown',e=>{audioOn();if(state==='cut'){if(e.key==='Escape')skipCut();else if(e.key===' '||e.key==='Enter'){e.preventDefault();nextCut()}return}if(e.key==='Escape'||e.key==='p'){if(state==='play'&&!RC)pause();else if(state==='pause')resume()}});
+addEventListener('keydown',e=>{audioOn();if(state==='cut'){if(e.key==='Escape')skipCut();else if(e.key===' '||e.key==='Enter'){e.preventDefault();nextCut()}return}if(e.key==='Escape'||e.key==='p'){if(state==='play'&&RC&&ov.hidden)serah();else if(state==='play'&&!RC)pause();else if(state==='pause')resume()}});
 
 /* ---------- Screens ---------- */
 const stars=n=>'★'.repeat(n)+'☆'.repeat(3-n);
@@ -892,7 +892,7 @@ function menu(){
   <p class="wk">Minggu 2 · Kasubbag <small>${prog.un<6?'(menunggu SK pelantikan)':'(punya staf!)'}</small></p><div class="days">${[5,6,7,8,9].map(dayB).join('')}</div>
   <p class="wk">Minggu 3 · Fungsional <small>${prog.un<11?'(menunggu penyetaraan jabatan)':'(kejar angka kredit)'}</small></p><div class="days">${[10,11,12,13,14].map(dayB).join('')}</div>
   <p class="wk">Minggu 4 · Kabag <small>${prog.un<16?'(menunggu seleksi terbuka)':'(ruang kaca!)'}</small></p><div class="days">${[15,16,17,18,19].map(dayB).join('')}</div>
-  <div class="row"><button class="b" data-a="go">Mulai ${LV[cur].d} (${['Staf','Kasubbag','Fungsional','Kabag'][cur/5|0]})</button><button class="b alt" data-a="shop">Toko Tukin</button><button class="b alt" data-a="help">Cara main</button><button class="b alt" data-a="snd">Suara</button>${document.fullscreenEnabled?`<button class="b alt" data-a="fs">${document.fullscreenElement?'Keluar layar penuh':'Layar penuh'}</button>`:''}<button class="b alt" data-a="cs" aria-pressed="${prog.cs!==false}">Cerita: ${prog.cs===false?'Mati':'Aktif'}</button>${canRace()?'<button class="b alt" data-a="race">Balapan SKP</button>':''}<span class="tk">Tukin: ${prog.tukin}</span></div>`);
+  <div class="row"><button class="b" data-a="go">Mulai ${LV[cur].d} (${['Staf','Kasubbag','Fungsional','Kabag'][cur/5|0]})</button><button class="b alt" data-a="shop">Toko Tukin</button><button class="b alt" data-a="help">Cara main</button><button class="b alt" data-a="snd">Suara</button>${document.fullscreenEnabled?`<button class="b alt" data-a="fs">${document.fullscreenElement?'Keluar layar penuh':'Layar penuh'}</button>`:''}<button class="b alt" data-a="cs" aria-pressed="${prog.cs!==false}">Cerita: ${prog.cs===false?'Mati':'Aktif'}</button>${canRace()?'<button class="b alt" data-a="race">Balapan SKP</button>':''}${anPlat()==='pwa'?'<button class="b alt" data-a="keluar">Keluar</button>':''}<span class="tk">Tukin: ${prog.tukin}</span></div>`);
 }
 function help(){
   show(`<h2>Cara main</h2><ol>
@@ -1015,7 +1015,7 @@ ov.addEventListener('click',e=>{
   if(b.dataset.buy){const u=UPS.find(x=>x.k===b.dataset.buy);if(u&&prog.tukin>=u.c&&!prog.up[u.k]){prog.tukin-=u.c;prog.up[u.k]=1;saveP();sfx('done');lacak('beli',null,{k:u.k})}shop();return}
   const a=b.dataset.a,li=G?G.li:0;
   if(state==='pause'&&(a==='menu'||a==='retry'))lacak('keluar',li,{t:Math.round(G.t)});
-  ({...RACT,snd:sound,sndtest:()=>{sfx(SFXDEMO[demoI++%SFXDEMO.length],4)},fs:()=>{const d=document.documentElement;const p=document.fullscreenElement?document.exitFullscreen():d.requestFullscreen({navigationUI:'hide'}).then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(_){}});Promise.resolve(p).catch(()=>{}).then(()=>setTimeout(menu,250))},cs:()=>{prog.cs=prog.cs===false;saveP();menu()},an:()=>{prog.an=prog.an===false;if(prog.an===false)AN.q=[];saveP();help()},go:()=>intro(Math.min(prog.un,LV.length)-1),shop,help,menu,start,resume,retry:()=>intro(li,1),next:()=>intro(Math.min(li+1,LV.length-1))})[a]?.();
+  ({...RACT,snd:sound,sndtest:()=>{sfx(SFXDEMO[demoI++%SFXDEMO.length],4)},fs:()=>{const d=document.documentElement;const p=document.fullscreenElement?document.exitFullscreen():d.requestFullscreen({navigationUI:'hide'}).then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(_){}});Promise.resolve(p).catch(()=>{}).then(()=>setTimeout(menu,250))},cs:()=>{prog.cs=prog.cs===false;saveP();menu()},keluar:()=>{try{window.close()}catch(e){}setTimeout(()=>{if(!document.hidden&&state==='menu')show(`<h2>Sampai jumpa!</h2><p>Kemajuanmu sudah tersimpan. HP ini tidak mengizinkan game menutup dirinya sendiri, jadi tutup lewat tombol Beranda atau daftar aplikasi terbaru (geser ke atas).</p><div class="row"><button class="b" data-a="menu">Kembali ke menu</button></div>`)},400)},an:()=>{prog.an=prog.an===false;if(prog.an===false)AN.q=[];saveP();help()},go:()=>intro(Math.min(prog.un,LV.length)-1),shop,help,menu,start,resume,retry:()=>intro(li,1),next:()=>intro(Math.min(li+1,LV.length-1))})[a]?.();
 });
 
 /* ---------- Balapan SKP (multiplayer via room) ---------- */
@@ -1117,23 +1117,25 @@ function startRace(li,seed,rd){
   if(!amHost())rp({ph:'play',rd,sc:0,rep:5,t:0});
   let n=3;const tick=()=>{if(state!=='rcount')return;if(n>0){show(`<h2>Balapan ${DAYN(li)}</h2><p class="big" style="text-align:center">${n}</p><p style="text-align:center">Tanpa upgrade, tanpa jeda. Siap-siap ke Meja Agenda.</p>`);sfx('new');n--;setTimeout(tick,1000)}else{hide();state='play';sfx('done')}};tick();
 }
+/* Balapan tidak bisa dijeda (jam semua pemain harus sama), jadi konfirmasi menyerah tampil sementara jam tetap berjalan. */
+function serah(){drag=null;down=null;show(`<h2>Menyerah?</h2><p>Jam balapan tetap berjalan selama pesan ini terbuka. Kalau menyerah, skormu saat ini dicatat dan kamu langsung ke papan hasil.</p><div class="row"><button class="b" data-a="rlanjut">Lanjut balapan</button><button class="b alt" data-a="rserah">Menyerah</button></div>`)}
 function raceTick(dt){pushT-=dt;if(pushT<=0){pushT=inClaude()?.5:1;rp({sc:G.score,rep:G.rep,t:Math.floor(G.t)})}}
-function raceEnd(ok){
+function raceEnd(ok,gu){
   state='rres';drag=null;down=null;lacak('balapselesai',RC.li,{sk:G.score,ok:ok?1:0});
-  rp({ph:'done',sc:G.score,rep:G.rep,t:Math.floor(G.t),out:ok?null:1});
+  rp({ph:'done',sc:G.score,rep:G.rep,t:Math.floor(G.t),out:ok?null:gu?2:1});
   sfx(ok?'done':'fail');lobSig='';results();
 }
 function standings(){
   const ps=peersR().filter(p=>p.presence.rd===lastRd&&(p.presence.ph==='play'||p.presence.ph==='done'));
-  return ps.map(p=>({nm:pnm(p),me:p.sameTab,sc:p.sameTab&&G?G.score:(+p.presence.sc||0),rep:p.sameTab&&G?G.rep:(+p.presence.rep||0),t:+p.presence.t||0,ph:p.presence.ph,out:!!p.presence.out})).sort((a,b)=>b.sc-a.sc);
+  return ps.map(p=>({nm:pnm(p),me:p.sameTab,sc:p.sameTab&&G?G.score:(+p.presence.sc||0),rep:p.sameTab&&G?G.rep:(+p.presence.rep||0),t:+p.presence.t||0,ph:p.presence.ph,out:+p.presence.out||0})).sort((a,b)=>b.sc-a.sc);
 }
 function results(){
   if(!RC)return;
   const st=standings(),L=LV[RC.li],all=st.every(r=>r.ph==='done'),mine=st.findIndex(r=>r.me)+1;
-  const rows=st.map((r,i)=>`<tr${r.me?' style="background:#fff4cc"':''}><td class="n">${i+1}</td><td>${esc(r.nm)}${r.me?' (kamu)':''}</td><td class="n"><b>${r.sc}</b></td><td>${r.ph==='done'?(r.out?'Kepercayaan habis':'Selesai'):'Masih bekerja, '+(r.t/L.dur*8+8|0)+'.00'}</td></tr>`).join('');
+  const rows=st.map((r,i)=>`<tr${r.me?' style="background:#fff4cc"':''}><td class="n">${i+1}</td><td>${esc(r.nm)}${r.me?' (kamu)':''}</td><td class="n"><b>${r.sc}</b></td><td>${r.ph==='done'?(r.out===2?'Menyerah':r.out?'Kepercayaan habis':'Selesai'):'Masih bekerja, '+(r.t/L.dur*8+8|0)+'.00'}</td></tr>`).join('');
   const sk=G.score>=L.exp?3:G.score>=(L.goal+L.exp)/2?2:G.score>=L.goal?1:0;
   show(`<h2>${all?(mine===1?'Juara Balapan SKP!':'Balapan selesai'):'Menunggu yang lain...'}</h2>
-  <p class="sub">${DAYN(RC.li)} · SKP-mu ${G.score} <span class="stars" style="font-size:1.2em">${stars(sk)}</span>${G.rep<=0?' · kepercayaanmu habis duluan':''}</p>
+  <p class="sub">${DAYN(RC.li)} · SKP-mu ${G.score} <span class="stars" style="font-size:1.2em">${stars(sk)}</span>${G.rep<=0?' · kepercayaanmu habis duluan':''}${me.out===2?' · kamu menyerah':''}</p>
   <div class="skp" style="font-family:'Baloo 2',sans-serif"><table><thead><tr><th>#</th><th>Pegawai</th><th>SKP</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table>
   <p class="cat">${all?(mine===1?'Kabag menyebut namamu di apel pagi. Rekan-rekan bertepuk tangan, sebagian tulus.':'Tenang, peringkat ini tidak masuk SKP resmi. Mungkin.'):'Papan peringkat diperbarui langsung saat rekanmu bekerja.'}</p></div>
   <div class="row"><button class="b" data-a="rlobby">Kembali ke room</button><button class="b alt" data-a="rleave">Keluar room</button></div>`);
@@ -1152,6 +1154,8 @@ const RACT={
   rstart:hostStart,
   rlobby:()=>{const h=hostP();if(h&&!h.sameTab&&h.presence.ph==='play')lastRd=Math.max(lastRd,h.presence.rd||0);rp({ph:'lobby',out:null,sc:0});lobSig='';lobby()},
   rleave:()=>leaveRace(),
+  rlanjut:()=>{if(state==='play')hide()},
+  rserah:()=>{if(RC&&state==='play')raceEnd(false,1)},
 };
 
 /* ---------- Statistik anonim (untuk dasbor pengembang) ----------
