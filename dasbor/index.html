@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Analitik Office Rush</title>
+<style>
+:root{color-scheme:light;--bg:#f4f5f7;--surface-1:#ffffff;--line:#e3e5e8;--grid:#eceef1;--text-primary:#191919;--text-secondary:#666666;--brand:#b3261e;
+ --series-1:#257de0;--series-2:#f47230;--seq-100:#cce3fd;--seq-250:#84b9f3;--seq-400:#338ced;--seq-550:#1b64be;--seq-700:#0e3d7e;--good:#1f7a3a;--bad:#b3261e;--shadow:0 1px 2px rgba(0,0,0,.06),0 1px 8px rgba(0,0,0,.04)}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#111214;--surface-1:#191919;--line:#2c2d30;--grid:#26272a;--text-primary:#efefef;--text-secondary:#9c9c9c;--brand:#ff8a80;
+ --series-1:#338ced;--series-2:#e76624;--seq-100:#1757ac;--seq-250:#1b64be;--seq-400:#338ced;--seq-550:#6aabf1;--seq-700:#b6d5f8;--good:#5fd38a;--bad:#ff8a80;--shadow:none}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--text-primary);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--surface-1);border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:10px 20px}
+.logo{display:flex;gap:10px;align-items:center;font-weight:700;font-size:17px}
+.logo i{width:30px;height:30px;border-radius:8px;background:#b3261e;color:#f2c94c;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:13px}
+.logo small{display:block;font-weight:400;font-size:12px;color:var(--text-secondary)}
+.rng{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-left:auto}
+.rng button{font:inherit;border:0;background:none;color:var(--text-primary);padding:7px 14px;min-height:36px;cursor:pointer}
+.rng button[aria-pressed="true"]{background:var(--series-1);color:#fff;font-weight:600}
+.rng button:focus-visible,.btn:focus-visible,summary:focus-visible{outline:3px solid var(--seq-250);outline-offset:1px}
+.upd{color:var(--text-secondary);font-size:12px}
+.btn{font:inherit;border:1px solid var(--line);background:var(--surface-1);color:var(--text-primary);border-radius:10px;padding:7px 12px;min-height:36px;cursor:pointer}
+main{max-width:1280px;margin:0 auto;padding:18px 20px 40px;display:grid;gap:16px}
+.g{display:grid;gap:16px}
+.k6{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.c21{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.c11{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
+@media(max-width:900px){.c21,.c3,.c11{grid-template-columns:1fr}}
+.card{background:var(--surface-1);border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:var(--shadow);position:relative}
+.card h2{margin:0 0 2px;font-size:15px;font-weight:600}
+.card .sub{margin:0 0 12px;color:var(--text-secondary);font-size:12.5px}
+.kpi .lb{color:var(--text-secondary);font-size:13px}
+.kpi .v{font-size:30px;font-weight:700;line-height:1.15;margin:4px 0 2px;font-variant-numeric:tabular-nums}
+.kpi .d{font-size:12.5px;color:var(--text-secondary)}
+.kpi .d b{font-weight:600}.up b{color:var(--good)}.dn b{color:var(--bad)}
+.big{font-size:44px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+svg{display:block;width:100%;height:auto;overflow:visible}
+svg text{fill:var(--text-secondary);font-size:11px}
+.lg{display:flex;gap:16px;font-size:12.5px;color:var(--text-secondary);margin-bottom:6px}
+.lg span{display:flex;gap:6px;align-items:center}.lg i{width:14px;height:3px;border-radius:2px}
+.bars{display:grid;gap:9px}
+.bar{display:grid;grid-template-columns:minmax(90px,38%) 1fr auto;gap:10px;align-items:center;font-size:13px}
+.bar .t{height:12px;border-radius:0 4px 4px 0;background:var(--series-1);min-width:2px}
+.bar .n{font-variant-numeric:tabular-nums;color:var(--text-primary);font-weight:600;min-width:2.5em;text-align:right}
+table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--text-secondary);font-weight:600;font-size:12px}
+td small{color:var(--text-secondary)}
+.wk td{background:var(--bg);font-weight:600;text-align:left;color:var(--text-secondary);font-size:12px}
+.pb{display:inline-block;vertical-align:middle;width:60px;height:8px;border-radius:4px;background:var(--grid);margin-left:8px;overflow:hidden}.pb i{display:block;height:100%;background:var(--series-1);border-radius:0 4px 4px 0}
+.scroll{overflow-x:auto}
+details{margin-top:10px;font-size:12.5px}summary{cursor:pointer;color:var(--text-secondary)}
+.feed{list-style:none;margin:0;padding:0;display:grid}
+.feed li{display:grid;grid-template-columns:62px 1fr auto;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
+.feed time{color:var(--text-secondary);font-variant-numeric:tabular-nums}
+.feed .p{color:var(--text-secondary);font-size:12px}
+.tag{display:inline-block;font-size:11px;border:1px solid var(--line);border-radius:6px;padding:0 6px;margin-left:6px;color:var(--text-secondary)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--good);margin-right:6px;animation:k 1.6s infinite}
+@keyframes k{50%{opacity:.3}}@media (prefers-reduced-motion:reduce){.dot{animation:none}}
+#tip{position:fixed;z-index:9;pointer-events:none;background:var(--text-primary);color:var(--surface-1);border-radius:8px;padding:6px 10px;font-size:12.5px;line-height:1.35;box-shadow:0 4px 14px rgba(0,0,0,.2);max-width:240px}
+#tip[hidden]{display:none}
+.login{max-width:420px;margin:12vh auto;display:grid;gap:10px}
+.login input{font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface-1);color:var(--text-primary);min-height:44px}
+.err{color:var(--bad);font-weight:600;margin:0;min-height:1.2em}
+.empty{color:var(--text-secondary);font-size:13px;padding:10px 0}
+@media(max-width:600px){header{padding:10px 12px}main{padding:12px}.k6{grid-template-columns:1fr 1fr;gap:10px}.kpi .v{font-size:24px}.card{padding:14px}.feed li{grid-template-columns:52px 1fr}.feed .p{grid-column:2}}
+.hm-lg{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-secondary);margin-top:8px}.hm-lg i{width:18px;height:10px;border-radius:2px}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><i>OR</i><div>Analitik Office Rush<small>Aktivitas pemain, anonim</small></div></div>
+  <div class="rng" role="group" aria-label="Rentang waktu" id="rng"></div>
+  <span class="upd" id="upd"></span>
+  <button class="btn" id="out" hidden>Keluar</button>
+</header>
+<main id="app"><p class="empty">Memuat…</p></main>
+<div id="tip" hidden></div>
+<script>
+'use strict';
+const SB={url:'https://tgykhqvymgabzwfpfhsi.supabase.co',key:'sb_publishable_nD-dFjO47XaCkl6EMNEk2w_kqO2wT2K'};
+const KK='officeRush.dasbor';
+const RNG=[[1,'Hari ini'],[7,'7 hari'],[28,'28 hari'],[90,'90 hari']];
+let hari=+(localStorage.getItem(KK+'.hari')||28),kunci=localStorage.getItem(KK)||'',data=null,tmr=null;
+const $=s=>document.querySelector(s),app=$('#app'),tip=$('#tip');
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf=new Intl.NumberFormat('id-ID'),fmt=n=>nf.format(Math.round(n||0));
+const pct=(a,b)=>b?Math.round(a/b*100):0;
+const MGU=['Staf','Kasubbag','Fungsional','Kabag'],HR=['Senin','Selasa','Rabu','Kamis','Jumat'];
+const dayN=li=>li==null?'':`${HR[li%5]} (${MGU[li/5|0]||'?'})`;
+const PLAT={artifact:'Artifact Claude',blogspot:'Blogspot',pwa:'Aplikasi terpasang (PWA)',web:'Web GitHub Pages','?':'Tidak diketahui'};
+const ALAT={hp:'HP',tablet:'Tablet',laptop:'Laptop / PC','?':'Tidak diketahui'};
+const TOKO={sepatu:'Sepatu pantofel',termos:'Termos kopi',keyboard:'Keyboard mekanik',printer:'Printer baru',map:'Map ordner',kopi:'Kopi untuk tim',diklat:'Diklat staf'};
+const dur=s=>{s=Math.round(s||0);const m=s/60|0,d=s%60;return m>=10?`${m} mnt`:m?`${m} mnt ${d} dtk`:`${d} dtk`};
+
+$('#rng').innerHTML=RNG.map(([h,l])=>`<button data-h="${h}" aria-pressed="${h===hari}">${l}</button>`).join('');
+$('#rng').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;hari=+b.dataset.h;localStorage.setItem(KK+'.hari',hari);for(const x of $('#rng').children)x.setAttribute('aria-pressed',x===b);muat()});
+$('#out').addEventListener('click',()=>{localStorage.removeItem(KK);kunci='';data=null;login()});
+
+function login(msg){
+  clearTimeout(tmr);$('#out').hidden=true;$('#upd').textContent='';
+  app.innerHTML=`<form class="card login" id="lf"><h2>Masuk dasbor</h2><p class="sub">Masukkan kunci dasbor. Kunci disimpan di browser ini saja.</p>
+  <label for="kk">Kunci dasbor</label><input id="kk" type="password" autocomplete="current-password" required>
+  <p class="err" id="le">${esc(msg||'')}</p><button class="btn" style="background:var(--series-1);color:#fff;border:0">Masuk</button></form>`;
+  $('#kk').focus();
+  $('#lf').addEventListener('submit',e=>{e.preventDefault();kunci=$('#kk').value.trim();localStorage.setItem(KK,kunci);muat()});
+}
+async function muat(){
+  if(!kunci)return login();
+  clearTimeout(tmr);$('#upd').textContent='Memperbarui…';
+  try{
+    const r=await fetch(SB.url+'/rest/v1/rpc/or_statistik',{method:'POST',headers:{apikey:SB.key,'Content-Type':'application/json'},body:JSON.stringify({p_kunci:kunci,p_hari:hari})});
+    const j=await r.json().catch(()=>null);
+    if(!r.ok){const m=j&&j.message||'';if(/Kunci dasbor salah/.test(m)){localStorage.removeItem(KK);return login('Kunci salah. Coba lagi.')}
+      throw new Error(r.status===404||/function|schema cache/i.test(m)?'Tabel statistik belum dipasang di Supabase.':(m||'HTTP '+r.status))}
+    data=j;$('#out').hidden=false;render();
+    $('#upd').textContent='Diperbarui '+new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})+' · otomatis tiap 30 detik';
+  }catch(e){$('#upd').textContent='';if(!data)app.innerHTML=`<div class="card"><h2>Belum bisa memuat data</h2><p class="err">${esc(e.message)}</p><button class="btn" onclick="muat()">Coba lagi</button></div>`;else $('#upd').textContent='Gagal memperbarui: '+e.message}
+  tmr=setTimeout(()=>{if(!document.hidden)muat();else tmr=setTimeout(muat,30000)},30000);
+}
+
+/* ---------- komponen ---------- */
+function kpi(lb,v,cur,prev,txt,inv){
+  let d='';if(hari&&prev!=null){if(!prev&&!cur)d='Sama seperti periode sebelumnya';else if(!prev)d='<b>Baru</b> dibanding periode sebelumnya';else{const c=Math.round((cur-prev)/prev*100);d=`<b>${c>0?'▲':c<0?'▼':'■'} ${c>0?'+':''}${c}%</b> vs ${hari===1?'kemarin':hari+' hari sebelumnya'}`;d=`<span class="${c>0?'up':c<0?'dn':''}">${d}</span>`}}
+  return `<div class="card kpi"><div class="lb">${lb}</div><div class="v">${v}</div><div class="d">${d}</div></div>`;
+}
+function bars(rows,lab,unit){
+  if(!rows.length)return '<p class="empty">Belum ada data.</p>';
+  const mx=Math.max(...rows.map(r=>r.n),1);
+  return `<div class="bars">${rows.map(r=>`<div class="bar" data-tip="${esc(lab(r.k))}: ${fmt(r.n)} ${unit}"><span>${esc(lab(r.k))}</span><div class="t" style="width:${r.n/mx*100}%"></div><span class="n">${fmt(r.n)}</span></div>`).join('')}</div>`;
+}
+function tbl(head,rows){return `<details><summary>Lihat sebagai tabel</summary><div class="scroll"><table><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div></details>`}
+function lineChart(id,rows,series){
+  const W=760,H=240,L=36,R=12,T=12,B=26,n=rows.length,mx=Math.max(1,...rows.flatMap(r=>series.map(s=>r[s.k])));
+  const step=mx<=5?1:Math.ceil(mx/4/Math.pow(10,Math.floor(Math.log10(mx/4))))*Math.pow(10,Math.floor(Math.log10(mx/4)));const top=Math.ceil(mx/step)*step;
+  const x=i=>n<2?(L+W-R)/2:L+i*(W-L-R)/(n-1),y=v=>T+(H-T-B)*(1-v/top);
+  let g='';for(let v=0;v<=top;v+=step)g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${fmt(v)}</text>`;
+  const every=Math.ceil(n/8);rows.forEach((r,i)=>{if(i%every===0||i===n-1)g+=`<text x="${x(i)}" y="${H-6}" text-anchor="middle">${new Date(r.t+'T00:00').toLocaleDateString('id-ID',{day:'numeric',month:'short'})}</text>`});
+  g+=`<line x1="${L}" x2="${W-R}" y1="${y(0)}" y2="${y(0)}" stroke="var(--text-secondary)" stroke-opacity=".5"/>`;
+  for(const s of series){const d=rows.map((r,i)=>`${i?'L':'M'}${x(i).toFixed(1)},${y(r[s.k]).toFixed(1)}`).join('');g+=`<path d="${d}" fill="none" stroke="${s.c}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;if(n<=31)rows.forEach((r,i)=>g+=`<circle cx="${x(i)}" cy="${y(r[s.k])}" r="${n<2?4:2.5}" fill="${s.c}" stroke="var(--surface-1)" stroke-width="2"/>`)}
+  g+=`<line id="${id}-x" y1="${T}" y2="${H-B}" stroke="var(--text-secondary)" stroke-dasharray="3 3" visibility="hidden"/><rect id="${id}-hit" x="${L}" y="${T}" width="${W-L-R}" height="${H-T-B}" fill="transparent"/>`;
+  return {svg:`<svg id="${id}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Grafik harian">${g}</svg>`,bind(){
+    const svg=document.getElementById(id),hit=document.getElementById(id+'-hit'),ln=document.getElementById(id+'-x');
+    const mv=e=>{const p=svg.getBoundingClientRect(),vx=(e.clientX-p.left)/p.width*W,i=n<2?0:Math.max(0,Math.min(n-1,Math.round((vx-L)/((W-L-R)/(n-1)))));ln.setAttribute('x1',x(i));ln.setAttribute('x2',x(i));ln.setAttribute('visibility','visible');
+      const r=rows[i];showTip(e,`<b>${new Date(r.t+'T00:00').toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long'})}</b><br>${series.map(s=>`<span style="display:inline-block;width:10px;height:3px;background:${s.c};vertical-align:middle;margin-right:6px"></span>${s.l}: ${fmt(r[s.k])}`).join('<br>')}`)};
+    hit.addEventListener('pointermove',mv);hit.addEventListener('pointerleave',()=>{ln.setAttribute('visibility','hidden');tip.hidden=true})}};
+}
+function minuteBars(m){
+  const W=300,H=70,n=m.length,mx=Math.max(1,...m),bw=W/n;
+  return `<svg viewBox="0 0 ${W} ${H+14}" role="img" aria-label="Pengguna aktif per menit, 30 menit terakhir">${m.map((v,i)=>{const h=v?Math.max(3,v/mx*H):0;return `<g data-tip="${n-i} menit lalu: ${fmt(v)} pengguna"><rect x="${i*bw}" y="0" width="${bw}" height="${H}" fill="transparent"/>${h?`<rect x="${i*bw+1}" y="${H-h}" width="${bw-2}" height="${h}" rx="2" fill="var(--series-1)"/>`:''}</g>`}).join('')}<line x1="0" x2="${W}" y1="${H}" y2="${H}" stroke="var(--text-secondary)" stroke-opacity=".5"/><text x="0" y="${H+12}">-30 mnt</text><text x="${W}" y="${H+12}" text-anchor="end">sekarang</text></svg>`;
+}
+function heatmap(cells){
+  const D=['Sen','Sel','Rab','Kam','Jum','Sab','Min'],m={};let mx=0;for(const [d,j,n] of cells){m[d+'-'+j]=n;mx=Math.max(mx,n)}
+  const S=['--seq-100','--seq-250','--seq-400','--seq-550','--seq-700'],col=n=>!n?'var(--grid)':`var(${S[Math.min(4,Math.floor(n/mx*4.999))]})`;
+  const cw=26,ch=18,L=34;let g='';
+  for(let d=1;d<=7;d++){g+=`<text x="${L-6}" y="${(d-1)*(ch+2)+13}" text-anchor="end">${D[d-1]}</text>`;for(let j=0;j<24;j++){const n=m[d+'-'+j]||0;g+=`<rect x="${L+j*(cw+2)}" y="${(d-1)*(ch+2)}" width="${cw}" height="${ch}" rx="3" fill="${col(n)}" data-tip="${D[d-1]}, ${String(j).padStart(2,'0')}.00–${String(j).padStart(2,'0')}.59: ${fmt(n)} hari dimainkan"/>`}}
+  for(let j=0;j<24;j+=3)g+=`<text x="${L+j*(cw+2)+cw/2}" y="${7*(ch+2)+12}" text-anchor="middle">${String(j).padStart(2,'0')}</text>`;
+  return `<div class="scroll"><svg viewBox="0 0 ${L+24*(cw+2)} ${7*(ch+2)+16}" style="min-width:560px" role="img" aria-label="Waktu bermain per hari dan jam">${g}</svg></div>
+  <div class="hm-lg">Sedikit ${S.map(s=>`<i style="background:var(${s})"></i>`).join('')} Banyak <span style="margin-left:10px">(${mx?'maks '+fmt(mx):'belum ada'})</span></div>`;
+}
+function funnel(c){
+  const st=[['Staf','staf'],['Kasubbag','kasubbag'],['Fungsional','fungsional'],['Kabag','kabag'],['Tamat 20 hari','tamat']],base=c.staf||0,S=['--seq-250','--seq-400','--seq-550','--seq-550','--seq-700'];
+  if(!base)return '<p class="empty">Belum ada pemain di rentang ini.</p>';
+  return `<div class="bars">${st.map(([l,k],i)=>`<div class="bar" data-tip="${l}: ${fmt(c[k])} pemain (${pct(c[k],base)}%)"><span>${l}</span><div class="t" style="width:${c[k]/base*100}%;background:var(${S[i]})"></div><span class="n">${pct(c[k],base)}%</span></div>`).join('')}</div>`;
+}
+function jamF(w){const d=new Date(w),j=d.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}),h=Math.round((new Date().setHours(0,0,0,0)-new Date(d).setHours(0,0,0,0))/864e5);return h<=0?j:h===1?'Kemarin<br>'+j:d.toLocaleDateString('id-ID',{day:'numeric',month:'short'})+'<br>'+j}
+function evText(e){
+  const d=e.data||{};switch(e.ev){
+    case'buka':return 'membuka game';case'mulai':return 'mulai '+dayN(e.li);
+    case'selesai':return (d.ok?(d.st>0?'lulus ':'belum capai target ')+dayN(e.li):'kepercayaan habis di '+dayN(e.li))+` · SKP ${fmt(d.sk)}${d.st?' · '+'★'.repeat(d.st):''}${d.lb?' · lembur':''}`;
+    case'keluar':return 'keluar di tengah '+dayN(e.li);case'beli':return 'membeli '+(TOKO[d.k]||d.k);
+    case'balap':return 'mulai Balapan SKP '+dayN(e.li);case'balapselesai':return 'selesai balapan · SKP '+fmt(d.sk);
+    case'profil':return 'membuat profil baru';default:return e.ev}
+}
+
+function render(){
+  const s=data,R=s.ringkas,P=s.sebelum,ak=s.aktif;
+  const lc=lineChart('lc',s.harian,[{k:'pengguna',l:'Pengguna',c:'var(--series-1)'},{k:'sesi',l:'Sesi',c:'var(--series-2)'}]);
+  const lv=new Map(s.level.map(l=>[l.li,l]));
+  let lvRows='';for(let w=0;w<4;w++){lvRows+=`<tr class="wk"><td colspan="8">Minggu ${w+1} · ${MGU[w]}</td></tr>`;for(let i=w*5;i<w*5+5;i++){const l=lv.get(i);if(!l){lvRows+=`<tr><td>${HR[i%5]}</td><td colspan="7"><small>belum dimainkan</small></td></tr>`;continue}const lp=pct(l.lulus,l.selesai);
+    lvRows+=`<tr><td>${HR[i%5]}</td><td>${fmt(l.mulai)}</td><td>${fmt(l.selesai)}</td><td>${l.selesai?lp+'%':'–'}<span class="pb" aria-hidden="true"><i style="width:${lp}%"></i></span></td><td>${l.skor!=null?fmt(l.skor):'–'}</td><td>${l.bintang!=null?String(l.bintang).replace('.',','):'–'}</td><td>${fmt(l.lembur)}</td><td>${fmt(l.keluar)}</td></tr>`}}
+  app.innerHTML=`
+  <section class="g k6" aria-label="Ringkasan">
+    ${kpi('Pengguna',fmt(R.pengguna),R.pengguna,P.pengguna)}
+    ${kpi('Pengguna baru',fmt(R.baru),R.baru,P.baru)}
+    ${kpi('Sesi',fmt(R.sesi),R.sesi,P.sesi)}
+    ${kpi('Rata-rata durasi sesi',dur(R.durasi),R.durasi,P.durasi)}
+    ${kpi('Hari dimainkan',fmt(R.main),R.main,P.main)}
+    ${kpi('Hari lulus target',fmt(R.lulus)+` <small style="font-size:14px;font-weight:400;color:var(--text-secondary)">dari ${fmt(R.selesai)} (${pct(R.lulus,R.selesai)}%)</small>`,R.lulus,P.lulus)}
+  </section>
+  <section class="g c21">
+    <div class="card"><h2>Pengguna dan sesi per hari</h2><p class="sub">${hari===1?'Hari ini':hari+' hari terakhir'} · total pemain sepanjang waktu ${fmt(R.total)} · ${fmt(R.kembali)} pemain kembali di hari lain</p>
+      <div class="lg"><span><i style="background:var(--series-1)"></i>Pengguna</span><span><i style="background:var(--series-2)"></i>Sesi</span></div>${lc.svg}
+      ${tbl(['Tanggal','Pengguna','Sesi','Hari dimainkan'],s.harian.map(r=>[r.t,fmt(r.pengguna),fmt(r.sesi),fmt(r.main)]))}</div>
+    <div class="card"><h2><span class="dot" aria-hidden="true"></span>Sekarang</h2><p class="sub">Pengguna aktif dalam 5 menit terakhir</p>
+      <div class="big">${fmt(ak.lima)}</div><p class="sub" style="margin-top:6px">${fmt(ak.tigapuluh)} pengguna dalam 30 menit terakhir</p>
+      ${minuteBars(ak.menit)}
+      <div style="margin-top:14px">${bars(ak.sedang.map(x=>({k:x.plat||'?',n:x.n})),k=>PLAT[k]||k,'pengguna')}</div></div>
+  </section>
+  <section class="g c3">
+    <div class="card"><h2>Tempat bermain</h2><p class="sub">Pengguna per platform</p>${bars(s.platform,k=>PLAT[k]||k,'pengguna')}</div>
+    <div class="card"><h2>Perangkat</h2><p class="sub">Pengguna per jenis perangkat</p>${bars(s.alat,k=>ALAT[k]||k,'pengguna')}</div>
+    <div class="card"><h2>Kemajuan karier</h2><p class="sub">Persentase pemain yang mencapai tiap jabatan</p>${funnel(s.capaian)}</div>
+  </section>
+  <section class="card"><h2>Per hari permainan</h2><p class="sub">Berapa kali tiap hari dimainkan, dan seberapa sering pemain lulus target</p>
+    <div class="scroll"><table><thead><tr><th>Hari</th><th>Dimainkan</th><th>Selesai</th><th>Lulus</th><th>Rata-rata SKP</th><th>Rata-rata bintang</th><th>Lembur</th><th>Keluar di tengah</th></tr></thead><tbody>${lvRows}</tbody></table></div></section>
+  <section class="g c11">
+    <div class="card"><h2>Kapan orang bermain</h2><p class="sub">Jumlah hari dimainkan menurut hari dan jam (WIB)</p>${heatmap(s.jam)}</div>
+    <div class="card"><h2>Toko Tukin</h2><p class="sub">Barang yang paling sering dibeli</p>${bars(s.toko,k=>TOKO[k]||k,'kali')}
+      <p class="sub" style="margin-top:16px">Balapan SKP dimulai: <b style="color:var(--text-primary)">${fmt(R.balap)}</b> kali</p></div>
+  </section>
+  <section class="card"><h2>Aktivitas terbaru</h2><p class="sub">20 kejadian terakhir. Setiap pemain hanya dikenali dari 4 huruf ID perangkat acak.</p>
+    ${s.terbaru.length?`<ul class="feed">${s.terbaru.map(e=>`<li><time>${jamF(e.w)}</time><span>Pemain <b>${esc(e.id)}</b> ${esc(evText(e))}</span><span class="p">${esc(ALAT[e.alat]||e.alat||'')}<span class="tag">${esc(PLAT[e.plat]||e.plat||'')}</span></span></li>`).join('')}</ul>`:'<p class="empty">Belum ada aktivitas.</p>'}</section>`;
+  lc.bind();
+}
+function showTip(e,html){tip.innerHTML=html;tip.hidden=false;const w=tip.offsetWidth,h=tip.offsetHeight;tip.style.left=Math.min(innerWidth-w-8,e.clientX+14)+'px';tip.style.top=Math.max(8,e.clientY-h-12)+'px'}
+app.addEventListener('pointermove',e=>{if(e.target.closest('#lc'))return;const t=e.target.closest('[data-tip]');if(t)showTip(e,esc(t.dataset.tip));else tip.hidden=true});
+app.addEventListener('pointerleave',()=>tip.hidden=true);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&data)muat()});
+muat();
+</script>
+</body>
+</html>

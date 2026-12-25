@@ -927,7 +927,8 @@ function help(){
   <li>Bayu hanya mau Kajian, Policy Brief, dan Aplikasi. Langkah yang tidak bisa dikerjakan staf dikembalikan ke papan Tugas Masuk.</li>
   <li>Paparan ke Pimpinan dan rapat pimpinan mendadak wajib kamu hadiri sendiri.</li></ul>
   <div class="leg">${Object.values(TY).map(t=>`<span><i style="background:${t.c}"></i>${t.n}</span>`).join('')}</div>
-  <div class="row"><button class="b" data-a="menu">Mengerti</button></div>`);
+  <p class="cat" style="color:#8a786c">Game ini mengirim statistik anonim (kapan dimainkan, hari dan skor, jenis perangkat) untuk membantu pengembangan. Nama dan foto tidak pernah dikirim.</p>
+  <div class="row"><button class="b" data-a="menu">Mengerti</button><button class="b alt" data-a="an" aria-pressed="${prog.an!==false}">Statistik anonim: ${prog.an===false?'Mati':'Aktif'}</button></div>`);
 }
 function shop(){
   show(`<h2>Toko Tukin</h2><p class="sub">Tunjangan kinerja dari SKP bisa dibelanjakan untuk peralatan pribadi. Pengadaan resmi masih menunggu anggaran tahun depan.</p>
@@ -945,7 +946,7 @@ function intro(li,sk){
   <p>Target SKP: <b>${L.goal}</b> untuk lulus, <b>${L.exp}</b> untuk predikat Sangat Baik. Jam kerja 08.00–16.00.</p>
   <div class="row"><button class="b" data-a="start">Mulai kerja</button><button class="b alt" data-a="menu">Menu</button></div>`);
 }
-function start(){hide();state='play'}
+function start(){hide();state='play';lacak('mulai',G.li)}
 function pause(){state='pause';drag=null;down=null;show(`<h2>Istirahat sebentar</h2><p>Tenang, jam kantor ikut berhenti. Andai saja di dunia nyata begitu.</p><div class="row"><button class="b" data-a="resume">Lanjut</button><button class="b alt" data-a="retry">Ulangi hari</button><button class="b alt" data-a="menu">Menu</button></div>`)}
 function resume(){hide();state='play'}
 function skpDoc(st,pv,pn){
@@ -973,7 +974,7 @@ function end(ok){
   const pv=!ok?0:s>=L.exp?4:s>=L.goal?3:s>=L.goal*.6?2:1;
   const pn=['Sangat Kurang','Kurang','Butuh Perbaikan','Baik','Sangat Baik'][pv];
   prog.tukin+=s;prog.best[g.li]=Math.max(prog.best[g.li]||0,s);prog.stars[g.li]=Math.max(prog.stars[g.li]||0,st);
-  if(st>0&&g.li+2>prog.un)prog.un=Math.min(LV.length,g.li+2);saveP();
+  if(st>0&&g.li+2>prog.un)prog.un=Math.min(LV.length,g.li+2);saveP();lacak('selesai',g.li,{ok:ok?1:0,sk:s,st,lb:g.lembur?1:0,dur:Math.round(g.t),gg:g.fail});
   const fin=LV.length-1,more=st&&g.li<fin;
   const TR={4:'<p><b>Minggu pertama tuntas!</b> SK pelantikan Kasubbag akhirnya terbit. Minggu depan kamu punya staf.</p>',9:'<p><b>Minggu kedua tuntas!</b> Lalu terbit kebijakan penyederhanaan birokrasi: jabatan Kasubbag disetarakan menjadi fungsional. Selamat (?) menjadi Analis Kebijakan.</p>',14:'<p><b>Minggu ketiga tuntas!</b> Angka kreditmu cukup untuk mendaftar seleksi terbuka, dan kamu lolos. Selamat menjadi Kabag Umum!</p>',19:'<p><b>Empat minggu tuntas!</b> Jabatan berikutnya: Kepala Biro. Formasinya... kita doakan saja.</p>'};
   const last=st>0?(TR[g.li]||''):'';
@@ -1002,16 +1003,17 @@ function profile(first){
   sync();if(first)$('pf-nm').focus({preventScroll:true});
 }
 function pfPrev(){const c=document.getElementById('pf-cv');if(!c)return;const old=ctx;ctx=c.getContext('2d');ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,120,150);ctx.translate(60,142);ctx.scale(1.9,1.9);person(0,0,{...look(draft),sh:'#a8935a',kh:1,id:1});ctx=old}
-function pfSave(){const nm=(draft.nm||'').trim().replace(/\s+/g,' ');if(!nm){document.getElementById('pf-err').textContent='Nama wajib diisi. Seperti NIP, tidak bisa kosong.';return}prog.pf={nm,g:draft.g,hj:draft.g==='P'&&!!draft.hj,foto:draft.foto||''};saveP();loadFoto();menu()}
+function pfSave(){const nm=(draft.nm||'').trim().replace(/\s+/g,' ');if(!nm){document.getElementById('pf-err').textContent='Nama wajib diisi. Seperti NIP, tidak bisa kosong.';return}if(!prog.pf)lacak('profil',null,{g:draft.g});prog.pf={nm,g:draft.g,hj:draft.g==='P'&&!!draft.hj,foto:draft.foto||''};saveP();loadFoto();menu()}
 ov.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   audioOn();sfx('pick');
   if(b.dataset.d){intro(+b.dataset.d);return}
   if(b.dataset.a==='pfsave'){pfSave();return}
   if(b.dataset.a==='prof'){profile(false);return}
-  if(b.dataset.buy){const u=UPS.find(x=>x.k===b.dataset.buy);if(u&&prog.tukin>=u.c&&!prog.up[u.k]){prog.tukin-=u.c;prog.up[u.k]=1;saveP();sfx('done')}shop();return}
+  if(b.dataset.buy){const u=UPS.find(x=>x.k===b.dataset.buy);if(u&&prog.tukin>=u.c&&!prog.up[u.k]){prog.tukin-=u.c;prog.up[u.k]=1;saveP();sfx('done');lacak('beli',null,{k:u.k})}shop();return}
   const a=b.dataset.a,li=G?G.li:0;
-  ({...RACT,snd:sound,sndtest:()=>{sfx(SFXDEMO[demoI++%SFXDEMO.length],4)},fs:()=>{const d=document.documentElement;const p=document.fullscreenElement?document.exitFullscreen():d.requestFullscreen({navigationUI:'hide'}).then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(_){}});Promise.resolve(p).catch(()=>{}).then(()=>setTimeout(menu,250))},cs:()=>{prog.cs=prog.cs===false;saveP();menu()},go:()=>intro(Math.min(prog.un,LV.length)-1),shop,help,menu,start,resume,retry:()=>intro(li,1),next:()=>intro(Math.min(li+1,LV.length-1))})[a]?.();
+  if(state==='pause'&&(a==='menu'||a==='retry'))lacak('keluar',li,{t:Math.round(G.t)});
+  ({...RACT,snd:sound,sndtest:()=>{sfx(SFXDEMO[demoI++%SFXDEMO.length],4)},fs:()=>{const d=document.documentElement;const p=document.fullscreenElement?document.exitFullscreen():d.requestFullscreen({navigationUI:'hide'}).then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(_){}});Promise.resolve(p).catch(()=>{}).then(()=>setTimeout(menu,250))},cs:()=>{prog.cs=prog.cs===false;saveP();menu()},an:()=>{prog.an=prog.an===false;if(prog.an===false)AN.q=[];saveP();help()},go:()=>intro(Math.min(prog.un,LV.length)-1),shop,help,menu,start,resume,retry:()=>intro(li,1),next:()=>intro(Math.min(li+1,LV.length-1))})[a]?.();
 });
 
 /* ---------- Balapan SKP (multiplayer via room) ---------- */
@@ -1109,13 +1111,13 @@ function hostStart(){
   rp({ph:'play',rd,li,seed,sc:0,rep:5,t:0});startRace(li,seed,rd);
 }
 function startRace(li,seed,rd){
-  lastRd=rd;rs=seed||1;RC={li,rd};G=mk(li);state='rcount';
+  lastRd=rd;rs=seed||1;RC={li,rd};G=mk(li);state='rcount';lacak('balap',li);
   if(!amHost())rp({ph:'play',rd,sc:0,rep:5,t:0});
   let n=3;const tick=()=>{if(state!=='rcount')return;if(n>0){show(`<h2>Balapan ${DAYN(li)}</h2><p class="big" style="text-align:center">${n}</p><p style="text-align:center">Tanpa upgrade, tanpa jeda. Siap-siap ke Meja Agenda.</p>`);sfx('new');n--;setTimeout(tick,1000)}else{hide();state='play';sfx('done')}};tick();
 }
 function raceTick(dt){pushT-=dt;if(pushT<=0){pushT=inClaude()?.5:1;rp({sc:G.score,rep:G.rep,t:Math.floor(G.t)})}}
 function raceEnd(ok){
-  state='rres';drag=null;down=null;
+  state='rres';drag=null;down=null;lacak('balapselesai',RC.li,{sk:G.score,ok:ok?1:0});
   rp({ph:'done',sc:G.score,rep:G.rep,t:Math.floor(G.t),out:ok?null:1});
   sfx(ok?'done':'fail');lobSig='';results();
 }
@@ -1149,6 +1151,22 @@ const RACT={
   rlobby:()=>{const h=hostP();if(h&&!h.sameTab&&h.presence.ph==='play')lastRd=Math.max(lastRd,h.presence.rd||0);rp({ph:'lobby',out:null,sc:0});lobSig='';lobby()},
   rleave:()=>leaveRace(),
 };
+
+/* ---------- Statistik anonim (untuk dasbor pengembang) ----------
+   Hanya ID perangkat acak, jenis kejadian, hari, skor, dan jenis perangkat. Tanpa nama atau foto.
+   Bisa dimatikan pemain di halaman Cara main. */
+const AN={q:[],sid:Math.random().toString(36).slice(2,12)};
+AN.did=(()=>{try{let d=localStorage.getItem('officeRush.did');if(!/^[a-z0-9]{6,24}$/.test(d||'')){d=(Date.now().toString(36)+Math.random().toString(36).slice(2,8)).slice(0,16);localStorage.setItem('officeRush.did',d)}return d}catch(e){return AN.sid}})();
+const anPlat=()=>inClaude()?'artifact':/blogspot\./.test(location.hostname)?'blogspot':matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches?'pwa':'web';
+const anAlat=()=>matchMedia('(pointer:coarse)').matches?(Math.min(screen.width,screen.height)>=600?'tablet':'hp'):'laptop';
+function lacak(ev,li,data){if(prog.an===false||inClaude())return;/* artifact Claude tidak boleh menghubungi server luar */AN.q.push({did:AN.did,sid:AN.sid,ev,plat:anPlat(),alat:anAlat(),li:li==null?null:li,data:data||null,t:Date.now()});if(AN.q.length>=20)kirimAn()}
+function kirimAn(){
+  if(!AN.q.length||typeof fetch!=='function')return;
+  const p=AN.q.splice(0,40).map(({t,...e})=>({...e,dt:Math.max(0,Math.round((Date.now()-t)/1000))}));
+  try{fetch(SB.url+'/rest/v1/rpc/or_catat',{method:'POST',keepalive:true,headers:{apikey:SB.key,'Content-Type':'application/json'},body:JSON.stringify({p})}).catch(()=>{})}catch(e){}
+}
+function mulaiAn(){lacak('buka',null,{w:innerWidth,h:innerHeight,un:prog.un});setInterval(kirimAn,15000);setInterval(()=>{if(!document.hidden)lacak('detak',state==='play'&&G?G.li:null,{s:state})},60000);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)kirimAn()});addEventListener('pagehide',kirimAn)}
 
 /* ---------- Cerita pagi & malam ---------- */
 let CUT=null;
@@ -1424,7 +1442,7 @@ function drawCut(now){
 /* ---------- Loop ---------- */
 let last=performance.now();
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(state==='cut'){cutUpd(dt);drawCut(now/1000)}else{if(state==='play')upd(dt);draw(now/1000)}requestAnimationFrame(loop)}
-function boot(d){if(d&&d.prog)prog=Object.assign(prog,d.prog);loadFoto();if(prog.pf)menu();else profile(true);requestAnimationFrame(loop)}
+function boot(d){if(d&&d.prog)prog=Object.assign(prog,d.prog);loadFoto();if(prog.pf)menu();else profile(true);requestAnimationFrame(loop);mulaiAn()}
 window.claude?.hot?.snapshot?.(()=>({prog}));
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 }

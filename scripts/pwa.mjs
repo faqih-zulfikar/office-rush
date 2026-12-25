@@ -87,6 +87,7 @@ self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
+  if (url.pathname.includes('/dasbor')) return; // dasbor analitik selalu dari jaringan, tidak disimpan
   const font = url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com';
   if (req.mode === 'navigate') {
     e.respondWith(
@@ -106,6 +107,10 @@ self.addEventListener('fetch', (e) => {
 });
 `;
 writeFileSync(join(out, 'sw.js'), sw);
+
+// Dasbor analitik (dasbor/index.html) ikut diterbitkan di /office-rush/dasbor/.
+mkdirSync(join(out, 'dasbor'), { recursive: true });
+writeFileSync(join(out, 'dasbor', 'index.html'), readFileSync(join(root, 'dasbor', 'index.html')));
 
 writeFileSync(join(out, '_headers'), `/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n`);
 writeFileSync(join(out, '.nojekyll'), '');
