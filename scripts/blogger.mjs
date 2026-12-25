@@ -7,7 +7,12 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const html = readFileSync(join(root, 'index.html'), 'utf8');
+// Versi Blogspot menautkan ke versi PWA (GitHub Pages) yang bisa dipasang dan dimainkan offline.
+const PWA = 'https://faqih-zulfikar.github.io/office-rush/';
+const src = readFileSync(join(root, 'index.html'), 'utf8');
+if (!src.includes('</footer>')) throw new Error('index.html tidak punya </footer> untuk tautan PWA');
+const html = src.replace('</footer>',
+  `<br><a href="${PWA}" target="_blank" rel="noopener" style="display:inline-block;margin-top:6px;padding:6px 14px;border-radius:12px;background:#f2c94c;color:#2b1d16;font-weight:700;text-decoration:none;min-height:32px">Pasang versi aplikasi (bisa offline) ↗</a></footer>`);
 
 // Halaman game disimpan sebagai string JSON di dalam CDATA. Tanda < di-escape
 // agar </script> tidak menutup skrip, dan ]]> dipecah agar CDATA tetap utuh.

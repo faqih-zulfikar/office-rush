@@ -13,7 +13,7 @@
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;min-height:100vh;min-height:100dvh;background:var(--deep);background-image:radial-gradient(circle at 50% 0,#9a2017,var(--deep) 70%);color:#fff;font:16px/1.5 "Baloo 2",system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:8px;overflow-x:clip}
-#wrap{position:relative;width:min(100%,calc((100vh - 52px)*1.6),1200px);width:min(100%,calc((100dvh - 52px)*1.6),1200px);aspect-ratio:16/10;border-radius:14px;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.45);touch-action:none;user-select:none;-webkit-user-select:none;background:#ddd6c6}
+#wrap{position:relative;width:min(100%,calc((100vh - 52px)*1.6),1440px);width:min(100%,calc((100dvh - 52px)*1.6),1440px);aspect-ratio:16/10;border-radius:14px;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.45);touch-action:none;user-select:none;-webkit-user-select:none;background:#ddd6c6}
 canvas{display:block;width:100%;height:100%}
 #ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:2.5%;background:rgba(50,12,8,.58)}
 #ov[hidden]{display:none}
@@ -79,7 +79,11 @@ ol,ul{margin:6px 0;padding-left:20px}
 .stamp{position:absolute;right:18px;bottom:92px;transform:rotate(-14deg);border:3px solid #c0392b;color:#c0392b;border-radius:8px;padding:0 10px;font:800 clamp(16px,2.6vw,22px) "Baloo 2",sans-serif;letter-spacing:1px;opacity:.82;text-transform:uppercase;pointer-events:none}
 @media(max-width:520px){.pf{grid-template-columns:1fr;justify-items:stretch}.pfl{justify-self:center}}
 #rot{display:none;margin:0;font-size:14px;text-align:center}
-@media (orientation:portrait) and (max-width:700px){#rot{display:block}}
+@media (orientation:portrait) and (max-width:700px) and (pointer:fine){#rot{display:block}}
+/* HP lanskap: penuh setinggi layar, tanpa bingkai dan footer */
+@media (orientation:landscape) and (max-height:540px){body{padding:0;gap:0}footer{display:none}#wrap{width:min(100vw,100vh*1.6);width:min(100vw,100dvh*1.6);border-radius:0;box-shadow:none}#ov{padding:1.5%}.pn{padding:10px 16px}.pn h1{font-size:34px}.days{gap:6px;margin:6px 0}.day{padding:3px 2px;min-height:40px}.row{margin-top:8px}}
+/* HP tegak: game diputar 90 derajat agar tetap lanskap selebar layar (cocok saat kunci rotasi aktif) */
+@media (orientation:portrait) and (max-width:820px) and (pointer:coarse){body{padding:0}footer,#rot{display:none}#wrap{position:fixed;left:50%;top:50%;width:min(100vh,160vw);width:min(100dvh,160vw);border-radius:0;box-shadow:none;transform:translate(-50%,-50%) rotate(90deg)}#ov{padding:1.5%}.pn{padding:10px 16px}.pn h1{font-size:34px}.days{gap:6px;margin:6px 0}.day{padding:3px 2px;min-height:40px}.row{margin-top:8px}}
 footer{font-size:13px;opacity:.8;text-align:center;max-width:900px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -95,10 +99,11 @@ footer{font-size:13px;opacity:.8;text-align:center;max-width:900px}
 {
 const W=960,H=600;
 const cv=document.getElementById('cv'),ov=document.getElementById('ov');let ctx=cv.getContext('2d');
-function fit(){const d=Math.min(window.devicePixelRatio||1,2);cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0)}
-fit();addEventListener('resize',fit);
+function fit(){const r=cv.getBoundingClientRect(),css=Math.max(r.width,r.height)||W,d=clamp(css*(window.devicePixelRatio||1)/W,1,2.5);if(Math.abs(cv.width-W*d)<2)return;cv.width=Math.round(W*d);cv.height=Math.round(H*d);ctx.setTransform(cv.width/W,0,0,cv.height/H,0,0)}
+addEventListener('resize',fit);if(window.ResizeObserver)new ResizeObserver(fit).observe(cv);
 
 const pick=a=>a[Math.random()*a.length|0],rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+fit();
 const F=(s,w=700)=>`${w} ${s}px "Baloo 2", system-ui, sans-serif`;
 
 /* ---------- Data ---------- */
@@ -396,7 +401,10 @@ function upd(dt){
   g.t+=dt;
   if(RC){if(g.t>=L.dur){raceEnd(true);return}raceTick(dt)}
   if(g.t>=L.dur&&!g.lembur){g.lembur=true;bub(480,140,'Jam pulang! Tapi tugas belum habis... lembur dulu.',3.5)}
-  if(!g.lembur){
+  const close=!RC&&!g.lembur&&g.t>=L.dur*.9;
+  if(close&&!g.once.cl){g.once.cl=1;bub(480,140,'Menjelang jam pulang: tidak ada disposisi baru. Bereskan sisanya, lalu pulang!',3.5)}
+  if(close&&g.tasks.length===0&&!p.busy){end(true);return}
+  if(!g.lembur&&!close){
     if(!(p.busy&&p.busy.fr))g.spawnT-=dt;
     if(g.tasks.length===0)g.spawnT=Math.min(g.spawnT,.8);
     if(g.spawnT<=0&&inbox().length<5){spawn();g.spawnT=L.ev[0]+R()*(L.ev[1]-L.ev[0])}
@@ -688,7 +696,8 @@ function draw(now){
 }
 
 /* ---------- Input ---------- */
-function pt(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height}}
+const rotQ=matchMedia('(orientation:portrait) and (max-width:820px) and (pointer:coarse)');
+function pt(e){const r=cv.getBoundingClientRect();if(rotQ.matches){const dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);return{x:(dy/r.height+.5)*W,y:(.5-dx/r.width)*H}}return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height}}
 const inR=(p,r)=>p.x>=r.x&&p.x<=r.x+r.w&&p.y>=r.y&&p.y<=r.y+r.h;
 const btnP=(i,j)=>{const r=cardR(i),n=G.sf.length;return{x:r.x+r.w-12-(n-1-j)*21,y:r.y+13}};
 function hitSt(x,y){
@@ -747,7 +756,7 @@ function menu(){
   <p class="wk">Minggu 2 · Kasubbag <small>${prog.un<6?'(menunggu SK pelantikan)':'(punya staf!)'}</small></p><div class="days">${[5,6,7,8,9].map(dayB).join('')}</div>
   <p class="wk">Minggu 3 · Fungsional <small>${prog.un<11?'(menunggu penyetaraan jabatan)':'(kejar angka kredit)'}</small></p><div class="days">${[10,11,12,13,14].map(dayB).join('')}</div>
   <p class="wk">Minggu 4 · Kabag <small>${prog.un<16?'(menunggu seleksi terbuka)':'(ruang kaca!)'}</small></p><div class="days">${[15,16,17,18,19].map(dayB).join('')}</div>
-  <div class="row"><button class="b" data-a="go">Mulai ${LV[cur].d} (${['Staf','Kasubbag','Fungsional','Kabag'][cur/5|0]})</button><button class="b alt" data-a="shop">Toko Tukin</button><button class="b alt" data-a="help">Cara main</button><button class="b alt" data-a="cs" aria-pressed="${prog.cs!==false}">Cerita: ${prog.cs===false?'Mati':'Aktif'}</button>${canRace()?'<button class="b alt" data-a="race">Balapan SKP</button>':''}<span class="tk">Tukin: ${prog.tukin}</span></div>`);
+  <div class="row"><button class="b" data-a="go">Mulai ${LV[cur].d} (${['Staf','Kasubbag','Fungsional','Kabag'][cur/5|0]})</button><button class="b alt" data-a="shop">Toko Tukin</button><button class="b alt" data-a="help">Cara main</button>${document.fullscreenEnabled?`<button class="b alt" data-a="fs">${document.fullscreenElement?'Keluar layar penuh':'Layar penuh'}</button>`:''}<button class="b alt" data-a="cs" aria-pressed="${prog.cs!==false}">Cerita: ${prog.cs===false?'Mati':'Aktif'}</button>${canRace()?'<button class="b alt" data-a="race">Balapan SKP</button>':''}<span class="tk">Tukin: ${prog.tukin}</span></div>`);
 }
 function help(){
   show(`<h2>Cara main</h2><ol>
@@ -868,14 +877,39 @@ ov.addEventListener('click',e=>{
   if(b.dataset.a==='prof'){profile(false);return}
   if(b.dataset.buy){const u=UPS.find(x=>x.k===b.dataset.buy);if(u&&prog.tukin>=u.c&&!prog.up[u.k]){prog.tukin-=u.c;prog.up[u.k]=1;saveP();sfx('done')}shop();return}
   const a=b.dataset.a,li=G?G.li:0;
-  ({...RACT,cs:()=>{prog.cs=prog.cs===false;saveP();menu()},go:()=>intro(Math.min(prog.un,LV.length)-1),shop,help,menu,start,resume,retry:()=>intro(li,1),next:()=>intro(Math.min(li+1,LV.length-1))})[a]?.();
+  ({...RACT,fs:()=>{const d=document.documentElement;const p=document.fullscreenElement?document.exitFullscreen():d.requestFullscreen({navigationUI:'hide'}).then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(_){}});Promise.resolve(p).catch(()=>{}).then(()=>setTimeout(menu,250))},cs:()=>{prog.cs=prog.cs===false;saveP();menu()},go:()=>intro(Math.min(prog.un,LV.length)-1),shop,help,menu,start,resume,retry:()=>intro(li,1),next:()=>intro(Math.min(li+1,LV.length-1))})[a]?.();
 });
 
 /* ---------- Balapan SKP (multiplayer via room) ---------- */
 let room=null,rm=null,rmCode='',unP=null,lastRd=0,fresh=false,pushT=0,lobSig='',me={};
-const canRace=()=>!!(window.claude&&typeof window.claude.use==='function');
+const inClaude=()=>!!(window.claude&&typeof window.claude.use==='function');
+const canRace=()=>inClaude()||typeof WebSocket==='function';
+/* Di luar artifact (Blogspot, PWA): Supabase Realtime Presence, tanpa tabel. Kunci publishable memang boleh publik. */
+const SB={url:'https://tgykhqvymgabzwfpfhsi.supabase.co',key:'sb_publishable_nD-dFjO47XaCkl6EMNEk2w_kqO2wT2K',js:'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.min.js'};
+let sbc=null;
+function loadSB(){return window.supabase&&window.supabase.createClient?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src=SB.js;s.onload=ok;s.onerror=()=>no(new Error('cdn'));document.head.appendChild(s)})}
+async function sbRoom(name){
+  await loadSB();
+  sbc=sbc||window.supabase.createClient(SB.url,SB.key,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+  /* Presence dibatasi Supabase (sekitar 5 kali per beberapa detik), jadi skor langsung lewat Broadcast; Presence hanya untuk fase, paling sering 3 detik sekali. */
+  const id=Date.now().toString(36)+Math.random().toString(36).slice(2,8),cbs=new Set(),st={},live={};let seq=0,lastT=0,tmr=null;
+  const fire=()=>cbs.forEach(f=>f());
+  const ch=sbc.channel('office-rush:'+name,{config:{presence:{key:id},broadcast:{self:false}}});
+  ch.on('presence',{event:'sync'},fire);
+  ch.on('broadcast',{event:'s'},({payload:p})=>{if(p&&p.k&&(!live[p.k]||p.n>live[p.k].n)){live[p.k]=p;fire()}});
+  const flush=()=>{tmr=null;lastT=Date.now();ch.track({...st}).catch(()=>{})};
+  await new Promise((ok,no)=>{const t=setTimeout(()=>no(new Error('timeout')),12000);ch.subscribe(s=>{if(s==='SUBSCRIBED'){clearTimeout(t);ok()}else if(s==='CHANNEL_ERROR'||s==='TIMED_OUT'){clearTimeout(t);no(new Error(s))}})});
+  return{
+    peers(){const ps=ch.presenceState(),out=Object.entries(ps).filter(([k])=>k!==id).map(([k,a])=>{const pr=a[a.length-1]||{},l=live[k];return{peer:k,kind:'viewer',presence:l&&l.n>(pr.n||0)?{...pr,sc:l.sc,rep:l.rep,t:l.t}:pr,sameTab:false}});out.push({peer:id,kind:'viewer',presence:st,sameTab:true});return out},
+    presence(p){Object.assign(st,p);st.n=++seq;fire();
+      if(Object.keys(p).every(k=>k==='sc'||k==='rep'||k==='t'))return ch.send({type:'broadcast',event:'s',payload:{k:id,sc:st.sc,rep:st.rep,t:st.t,n:st.n}}).catch(()=>{});
+      if(!tmr)tmr=setTimeout(flush,Math.max(0,lastT+3000-Date.now()));return Promise.resolve()},
+    onPeers(cb){cbs.add(cb);return()=>cbs.delete(cb)},
+    leave(){cbs.clear();clearTimeout(tmr);return ch.untrack().catch(()=>{}).then(()=>sbc.removeChannel(ch))},
+  };
+}
 const DAYN=i=>'Minggu '+((i/5|0)+1)+' · '+LV[i].d+' ('+['Staf','Kasubbag','Fungsional','Kabag'][i/5|0]+')';
-async function getRoom(){if(room)return room;try{room=await window.claude.use('room')}catch(e){room=null}return room}
+async function getRoom(){if(!inClaude())return null;if(room)return room;try{room=await window.claude.use('room')}catch(e){room=null}return room}
 function rp(patch){Object.assign(me,patch);if(rm)rm.presence(patch).catch(()=>{})}
 function peersR(){if(!rm)return[];return rm.peers().filter(p=>p.kind==='viewer'&&p.presence&&p.presence.v===1&&p.presence.code===rmCode)}
 function hostP(){const h=peersR().filter(p=>p.presence.host);h.sort((a,b)=>a.peer<b.peer?-1:1);return h[0]||null}
@@ -884,7 +918,7 @@ const pnm=p=>String(p.presence.nm||'Pegawai').slice(0,24);
 function raceMenu(msg){
   state='rmenu';
   show(`<h2>Balapan SKP</h2><p class="sub">Main bareng rekan kantor secara langsung. Semua pemain mengerjakan hari yang sama dengan urutan tugas yang sama, tanpa upgrade Toko Tukin. Jam kerja habis, balapan selesai. SKP tertinggi menang.</p>
-  <p>Rekanmu perlu membuka artifact Office Rush ini juga (bagikan lewat tombol Share), lalu masukkan kode room yang sama.</p>
+  <p>${inClaude()?'Rekanmu perlu membuka artifact Office Rush ini juga (bagikan lewat tombol Share), lalu masukkan kode room yang sama.':'Rekanmu cukup membuka office-rush.blogspot.com atau versi aplikasinya, pilih Balapan SKP, lalu masukkan kode room yang sama. Perlu koneksi internet.'}</p>
   ${msg?`<p class="err">${esc(msg)}</p>`:''}
   <div class="row"><button class="b" data-a="rmake">Buat room baru</button></div>
   <div class="row"><label for="rc-code" class="lb">Punya kode?</label><input id="rc-code" maxlength="8" autocomplete="off" placeholder="mis. K7QX" style="font:inherit;font-size:16px;padding:8px 10px;border:2px solid #e3d9d0;border-radius:10px;min-height:44px;width:9em;text-transform:uppercase"><button class="b alt" data-a="rjoin">Gabung</button></div>
@@ -896,8 +930,9 @@ async function joinRace(code,host){
   if(!/^[A-Z0-9]{3,8}$/.test(code)){raceMenu('Kode room terdiri dari 3–8 huruf atau angka.');return}
   show('<h2>Menghubungkan...</h2><p>Menyiapkan ruang balapan.</p>');
   const r=await getRoom();
-  if(!r){raceMenu('Balapan belum bisa terhubung di tampilan ini. Buka Office Rush lewat artifact Claude dalam keadaan masuk akun.');return}
-  try{rm=await r.join('skp-'+code.toLowerCase())}catch(e){rm=r}
+  if(r){try{rm=await r.join('skp-'+code.toLowerCase())}catch(e){rm=r}}
+  else if(inClaude()){raceMenu('Balapan belum bisa terhubung di tampilan ini. Buka Office Rush lewat artifact Claude dalam keadaan masuk akun.');return}
+  else{try{rm=await sbRoom('skp-'+code.toLowerCase())}catch(e){raceMenu('Server balapan tidak bisa dihubungi. Periksa koneksi internet, lalu coba lagi.');return}}
   rmCode=code;lastRd=0;fresh=true;lobSig='';me={};
   const pf=prog.pf||{nm:'Pegawai',g:'L'};
   rp({v:1,code,nm:pf.nm,g:pf.g,hj:!!pf.hj,ph:'lobby',host:host?1:null,rd:0,li:host?Math.min(prog.un,LV.length)-1:null,seed:null,sc:0,rep:5,t:0});
@@ -944,7 +979,7 @@ function startRace(li,seed,rd){
   if(!amHost())rp({ph:'play',rd,sc:0,rep:5,t:0});
   let n=3;const tick=()=>{if(state!=='rcount')return;if(n>0){show(`<h2>Balapan ${DAYN(li)}</h2><p class="big" style="text-align:center">${n}</p><p style="text-align:center">Tanpa upgrade, tanpa jeda. Siap-siap ke Meja Agenda.</p>`);sfx('new');n--;setTimeout(tick,1000)}else{hide();state='play';sfx('done')}};tick();
 }
-function raceTick(dt){pushT-=dt;if(pushT<=0){pushT=.5;rp({sc:G.score,rep:G.rep,t:Math.floor(G.t)})}}
+function raceTick(dt){pushT-=dt;if(pushT<=0){pushT=inClaude()?.5:1;rp({sc:G.score,rep:G.rep,t:Math.floor(G.t)})}}
 function raceEnd(ok){
   state='rres';drag=null;down=null;
   rp({ph:'done',sc:G.score,rep:G.rep,t:Math.floor(G.t),out:ok?null:1});
@@ -983,14 +1018,14 @@ const RACT={
 
 /* ---------- Cerita pagi & malam ---------- */
 let CUT=null;
-const CDUR={rumah:4.2,krl:3.8,ojol:3.8,sambut:3.6,makan:3.8,pijat:4};
+const CDUR={rumah:4.2,krl:3.8,ojol:3.8,sambut:3,makan:3.2,pijat:3.2};
 const isP=()=>!!(prog.pf&&prog.pf.g==='P');
 const ortu=()=>isP()?'Ibu':'Ayah',pang=()=>isP()?'Bu':'Yah';
 const spouse=()=>isP()?{sh:'#4f6d8f',hair:'#1d1a18'}:{sh:'#e48aa6',hj:'#9c3b5a'};
 const KID1={sh:'#f2c94c',hair:'#2a1d14',s:1.2},KID2={sh:'#7fc6ee',lh:1,hair:'#2a1d14',s:1.08},AS=1.9;
 function runCut(k,done,o){
   if(prog.cs===false||RC){done();return}
-  CUT={k,sc:k==='pagi'?['rumah','krl','ojol']:['krl','sambut','makan','pijat'],i:0,t:0,done,night:k==='malam',o:o||{}};
+  CUT={k,sc:k==='pagi'?['rumah','krl','ojol']:['sambut','makan','pijat'],i:0,t:0,done,night:k==='malam',o:o||{}};
   hide();state='cut';drag=null;down=null;sfx('new');
 }
 function cutUpd(dt){if(!CUT)return;CUT.t+=dt;if(CUT.t>=CDUR[CUT.sc[CUT.i]])nextCut()}
@@ -1073,13 +1108,13 @@ function scSambut(t,u){
   grad('#141b3a','#3a3f6b',0,470);stars0(t);circ(820,90,28,'#fff7d6');
   ctx.fillStyle='#3e5f3a';ctx.fillRect(0,470,W,130);ctx.fillStyle='#6b6050';ctx.fillRect(0,500,W,40);
   house(40,470,true);
-  const px=Math.max(470,980-u*800),kx=Math.min(px-70,230+u*300),run=kx<px-70?t:0;
+  const px=Math.max(470,980-u*1100),kx=Math.min(px-70,230+u*300),run=kx<px-70?t:0;
   person(300,512,{...spouse(),s:AS,dir:1});
   person(kx,516,{...KID1,dir:1,walk:run});wave(kx,516,{...KID1,dir:1},t);
   person(kx-50,516,{...KID2,dir:1,walk:run});wave(kx-50,516,{...KID2,dir:1},t,2);
   person(px,516,{...me0(),s:AS,dir:-1,walk:px>470?t:0});
-  if(u<.5)cbub(kx-20,420,ortu()+' pulang!!');else cbub(300,378,'Capek ya, '+pang()+'? Sini tasnya. Mandi dulu.');
-  caption(CUT.o.lembur?'20.10 · Sampai rumah. Anak-anak setengah tidur, tapi tetap menunggu.':'18.20 · Sampai rumah. Jalanan macet, hati lega.');
+  if(u<.45)cbub(kx-20,420,ortu()+' pulang!!');else cbub(300,378,'Capek ya, '+pang()+'? Sini tasnya. Mandi dulu.');
+  caption(CUT.o.lembur?'20.10 · Pulang lembur. Anak-anak setengah tidur, tapi tetap menunggu.':'18.20 · Pulang naik KRL, sampai rumah. Hati lega.');
 }
 function interior(dim){grad(dim?'#d9c39e':'#f3e3c3',dim?'#c9b08a':'#ead6b0',0,420);ctx.fillStyle=dim?'#9a7350':'#c89b6a';ctx.fillRect(0,420,W,180);rr(90,90,150,110,4,'#1b2448','#fff',6);circ(200,124,12,'#fff7d6');rr(560,120,120,80,4,'#8a5a32');tx('Keluarga',620,160,14,'#ffe7b3','center',800)}
 function scMakan(t,u){
