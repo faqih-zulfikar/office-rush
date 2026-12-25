@@ -297,7 +297,7 @@ function playStep(S,i,t,sd,tense,bell){
 }
 const mus={cur:null,i:0,next:0};
 function wantMus(){
-  if(state==='cut')return CUT&&CUT.night?'malam':'pagi';
+  if(state==='cut'){if(CUT&&CUT.ev)return{townhall:'townhall',makantim:'makan',sidak:'sidak',listrik:'off'}[CUT.ev];return CUT&&CUT.night?'malam':'pagi'}
   if(G&&(state==='play'||state==='rcount'||state==='pause')){if(G.ev.listrik>0)return'off';if(G.gath)return G.gath.k==='th'?'townhall':'makan';if(G.ev.sidak>0)return'sidak';return kb()?'kb':fn()?'fn':ks()?'ks':'staf'}
   return'menu';
 }
@@ -317,7 +317,7 @@ function sched(){
   const tm=play?(G.lembur?1.12:1+.12*clamp((G.t/G.L.dur-.8)/.2,0,1)):1;
   while(mus.next<now+.15){const sd=60/(S.bpm*tm)/4,sw=S.sw||0;playStep(S,mus.i,mus.next,sd,tense,play&&G.lembur);mus.next+=sd*(mus.i%2?1-sw:1+sw);mus.i++}
 }
-function cutSfx(){if(!CUT)return;const k=CUT.sc[CUT.i];sfx({rumah:'rooster',krl:'krl',ojol:'horn',sambut:'new',makan:'ready',pijat:'pick',hujan:'rain',telat:'alarm',motor:'horn',bus:'horn',absen:'bad',apel:'mic',kucing:'meow',tv:'pick',pr:'pick',tidur:'pick',hp:'wa'}[k]||'pick')}
+function cutSfx(){if(!CUT)return;const k=CUT.sc[CUT.i],s=({rumah:'rooster',krl:'krl',ojol:'horn',sambut:'new',makan:'ready',pijat:'pick',hujan:'rain',telat:'alarm',motor:'horn',bus:'horn',absen:'bad',apel:'mic',kucing:'meow',tv:'pick',pr:'pick',tidur:'pick',hp:'wa',townhall:'mic',makantim:'slurp',sidak:'ehem',listrik:0})[k];if(s!==0)sfx(s||'pick')}
 function sound(){
   state='menu';
   show(`<h2>Suara</h2><p class="sub">Musik dan efek dibuat langsung oleh game, tanpa file rekaman. Musik berubah mengikuti jabatan, kejadian kantor, dan jam pulang.</p>
@@ -436,8 +436,8 @@ function trigger(k){
   if(k==='nadine'){if(G.ev.nadine>0)return;G.ev.nadine=12;bub(425,100,'Nadine sedang pemeliharaan sistem. Mohon bersabar.');}
   if(k==='townhall'){if(G.once.th||G.gath)return;G.once.th=1;G.gath={k:'th',st:'rapat',t:14,n:'Townhall bersama Pejabat Eselon I'};bub(830,360,'Seluruh pegawai diharap hadir. Kamera dinyalakan, ya.',3)}
   if(k==='makan'){if(G.once.mk||G.gath)return;G.once.mk=1;G.gath={k:'mk',st:'pantry',t:15,n:pick(['Makan-makan tim: syukuran naik pangkat','Makan bersama: nasi kotak sisa rapat','Potong tumpeng ulang tahun kantor'])};bub(300,430,'Ayo merapat ke pantry! Mumpung masih hangat.',3)}
-  if(k==='sidak'){if(G.once.sd||inbox().length>=5)return;G.once.sd=1;G.ev.sidak=30;spawn('audit','insp')}
-  if(k==='listrik'){if(G.once.ls||G.ev.listrik>0)return;G.once.ls=1;G.ev.listrik=9;bub(560,140,'Listrik padam! Genset? Masih proses pengadaan.',3)}
+  if(k==='sidak'){if(G.once.sd||inbox().length>=5)return;G.once.sd=1;G.ev.sidak=30;spawn('audit','insp');evCut('sidak',()=>{state='play'})}
+  if(k==='listrik'){if(G.once.ls||G.ev.listrik>0)return;G.once.ls=1;G.ev.listrik=9;bub(560,140,'Listrik padam! Genset? Masih proses pengadaan.',3);evCut('listrik',()=>{state='play'})}
   if(k==='wa'){if(G.wa)return;G.wa={m:[pick(WA),pick(WA),pick(WA)],n:100+(Math.random()*300|0)};}
   if(k!=='listrik')sfx({printer:'jam',wa:'wa',townhall:'mic',sidak:'phone',makan:'new'}[k]||'bad');
 }
@@ -478,8 +478,10 @@ function act(tg){
     return G.q.shift();
   }
   if((tg.st==='komputer'||(tg.st==='atasan'&&kb()))&&G.ev.listrik>0){say('Listrik padam. Komputer mati, Nadine juga.');return G.q.shift()}
-  if(tg.st==='rapat'&&G.gath&&G.gath.k==='th'){G.gath.on=1;work(6,'Townhall: menyimak arahan...',()=>{G.score+=60;G.th=1;fx(p.x,p.y-95,'+60 Hadir townhall','#1f7a3a');for(const s of G.sf)s.mor=Math.min(100,s.mor+10);G.gath=null;tg.ch=1;act(tg)});G.p.busy.fr=1;return}
-  if(tg.st==='pantry'&&G.gath&&G.gath.k==='mk'){G.gath.on=1;return sfx('slurp'),work(2.5,'Makan bersama tim...',()=>{G.en=100;G.score+=40;G.mk=1;fx(p.x,p.y-95,'+40 Kebersamaan','#1f7a3a');for(const s of G.sf)s.mor=Math.min(100,s.mor+30);G.gath=null;tg.ch=1;act(tg)})}
+  if(tg.st==='rapat'&&G.gath&&G.gath.k==='th'){G.gath.on=1;const f=()=>{G.score+=60;G.th=1;fx(p.x,p.y-95,'+60 Hadir townhall','#1f7a3a');for(const s of G.sf)s.mor=Math.min(100,s.mor+10);G.gath=null;tg.ch=1;act(tg)};
+    if(evOn())return evCut('townhall',()=>{state='play';f()});work(6,'Townhall: menyimak arahan...',f);G.p.busy.fr=1;return}
+  if(tg.st==='pantry'&&G.gath&&G.gath.k==='mk'){G.gath.on=1;const n=G.gath.n,f=()=>{G.en=100;G.score+=40;G.mk=1;fx(p.x,p.y-95,'+40 Kebersamaan','#1f7a3a');for(const s of G.sf)s.mor=Math.min(100,s.mor+30);G.gath=null;tg.ch=1;act(tg)};
+    if(evOn())return evCut('makantim',()=>{state='play';f()},{judul:n,menu:/tumpeng/i.test(n)?'tumpeng':/kotak/i.test(n)?'kotak':'prasmanan'});return sfx('slurp'),work(2.5,'Makan bersama tim...',f)}
   if(tg.st==='pantry'&&!hand().some(t=>t.s[t.i]==='pantry'&&(!tg.id||t.id===tg.id))){if(tg.ch)return G.q.shift();return sfx('slurp'),work(1.4,'Ngopi dulu...',()=>{G.en=100;fx(p.x,p.y-80,'Energi penuh','#1f7a3a');G.q.shift()})}
   if(tg.st==='printer'&&G.ev.printer)return sfx('brak'),work(1,'Brak! Brak!',()=>{G.ev.printer=0;fx(588,150,'Printer pulih','#1f7a3a');tg.ch=1;act(tg)});
   if(tg.st==='atasan'&&kb()){
@@ -1161,7 +1163,7 @@ function mulaiAn(){lacak('buka',null,{w:innerWidth,h:innerHeight,un:prog.un});se
 
 /* ---------- Cerita pagi & malam ---------- */
 let CUT=null;
-const CDUR={rumah:4.2,krl:3.8,ojol:3.8,sambut:3,makan:3.2,pijat:3.2,hujan:4,telat:3.6,motor:3.8,bus:3.6,absen:3.8,apel:3.8,kucing:3.4,tv:3.4,pr:3.4,tidur:3.4,hp:3.6};
+const CDUR={townhall:4.8,makantim:4.4,sidak:4,listrik:3.8,rumah:4.2,krl:3.8,ojol:3.8,sambut:3,makan:3.2,pijat:3.2,hujan:4,telat:3.6,motor:3.8,bus:3.6,absen:3.8,apel:3.8,kucing:3.4,tv:3.4,pr:3.4,tidur:3.4,hp:3.6};
 const CSET={pagi:[['rumah','hujan','telat'],['krl','motor','bus'],['ojol','absen','apel']],malam:[['sambut','kucing'],['makan','tv','pr'],['pijat','tidur','hp']]},lastCut={};
 function pickCut(k){if(k==='pagi'&&!lastCut.pagi&&G&&G.li===0){lastCut.pagi='rumah,krl,ojol';return['rumah','krl','ojol']}let sc;for(let n=0;n<8;n++){sc=CSET[k].map(a=>pick(a));if(sc[1]==='motor'&&sc[2]==='ojol')continue;if(sc.join()!==lastCut[k])break}lastCut[k]=sc.join();return sc}
 const isP=()=>!!(prog.pf&&prog.pf.g==='P');
@@ -1173,6 +1175,10 @@ function runCut(k,done,o){
   CUT={k,sc:pickCut(k),i:0,t:0,done,night:k==='malam',o:{...(o||{}),rev:pick(REV),wa:[pick(WA),pick(WA),pick(WA)],n:120+(Math.random()*300|0)}};
   hide();state='cut';drag=null;down=null;cutSfx();
 }
+/* Adegan kejadian kantor: dimainkan di tengah hari kerja, jam dan tenggat berhenti selama adegan berjalan (state 'cut' tidak menjalankan upd). */
+const evOn=()=>prog.cs!==false&&!RC;
+function evCut(k,done,o){if(!evOn()){done();return}CUT={k:'ev',ev:k,sc:[k],i:0,t:0,done,night:false,o:{...(o||{})}};drag=null;down=null;state='cut';cutSfx()}
+const jamG=()=>{const m=480+G.t/G.L.dur*480;return String(m/60|0).padStart(2,'0')+'.'+String(m%60|0).padStart(2,'0')};
 function cutUpd(dt){if(!CUT)return;CUT.t+=dt;if(CUT.t>=CDUR[CUT.sc[CUT.i]])nextCut()}
 function nextCut(){if(!CUT)return;CUT.i++;CUT.t=0;if(CUT.i>=CUT.sc.length){const d=CUT.done;CUT=null;d()}else cutSfx()}
 function skipCut(){if(!CUT)return;CUT.i=CUT.sc.length-1;nextCut()}
@@ -1197,7 +1203,8 @@ function house(x,y,night){
 function caption(s){ctx.font=F(18,800);const w=Math.min(W-200,ctx.measureText(s).width+36);rr(W/2-w/2-60,14,w,38,19,'rgba(43,29,22,.85)');tx(fitT(s,w-30,18,800),W/2-60,34,18,'#fff','center',800)}
 function cutUI(){
   rr(836,14,112,38,19,'rgba(255,255,255,.9)','#2b1d16',2);tx('Lewati ›',892,34,15,'#2b1d16','center',800);
-  const n=CUT.sc.length;for(let i=0;i<n;i++)circ(W/2-(n-1)*9+i*18,H-22,5,i===CUT.i?'#f2c94c':'rgba(255,255,255,.55)');
+  const n=CUT.sc.length;if(CUT.ev){rr(16,H-52,206,34,17,'rgba(43,29,22,.88)');ctx.fillStyle='#f2c94c';ctx.fillRect(32,H-43,5,16);ctx.fillRect(41,H-43,5,16);tx('Jam kantor berhenti',56,H-34,14,'#fff','left',800)}
+  if(n>1)for(let i=0;i<n;i++)circ(W/2-(n-1)*9+i*18,H-22,5,i===CUT.i?'#f2c94c':'rgba(255,255,255,.55)');
   tx('Ketuk untuk lanjut',W/2,H-44,12,'rgba(255,255,255,.85)','center',700);
 }
 function scRumah(t,u){
@@ -1421,13 +1428,84 @@ function scHp(t,u){
   rr(560,70,180,30,15,'#1f7a5a');tx((CUT.o.n||214)+Math.floor(u*12)+' pesan belum dibaca',650,85,12,'#fff','center',800);
   caption('22.30 · Grup WA kantor masih ramai. "Siap, terima kasih infonya."');
 }
+/* --- adegan kejadian kantor (townhall, makan-makan, sidak, listrik padam) --- */
+function back(x,y,o){const s=o.s||1;rr(x-15*s,y-44*s,30*s,44*s,9*s,o.sh);if(o.hj){circ(x,y-54*s,13*s,o.hj);ctx.fillStyle=o.hj;ctx.fillRect(x-13*s,y-54*s,26*s,12*s)}else{circ(x,y-54*s,10.5*s,'#e2ad7f');ctx.fillStyle=o.hair||'#1d1a18';ctx.beginPath();ctx.arc(x,y-55*s,11.3*s,Math.PI*.8,Math.PI*2.2);ctx.fill();if(o.lh)rr(x-12*s,y-56*s,24*s,22*s,8*s,o.hair||'#1d1a18')}}
+function pill(x,y,s,bg,fg){ctx.font=F(13,800);const w=ctx.measureText(s).width+18;rr(x-w/2,y-10,w,20,10,bg);tx(s,x,y+1,13,fg,'center',800)}
+function scTownhall(t,u){
+  grad('#efe4d0','#e2d4bb',0,370);ctx.fillStyle='#8e2a22';ctx.fillRect(0,370,W,230);ctx.fillStyle='rgba(255,255,255,.05)';for(let i=0;i<11;i++)ctx.fillRect(i*96,370,44,230);
+  rr(120,52,720,46,8,'#b3261e');tx('TOWNHALL · ARAHAN PEJABAT ESELON I',480,76,20,'#fff','center',800);
+  rr(110,300,740,70,6,'#6d4526');ctx.fillStyle='#5a3820';ctx.fillRect(110,356,740,14);
+  rr(160,112,340,188,6,'#2a2f3a');rr(168,120,324,172,3,'#fff');const sl=u>.5;
+  tx(sl?'Slide 47 dari 212':'Transformasi Birokrasi 5.0',330,142,sl?14:17,'#b3261e','center',800);
+  for(let i=0;i<5;i++){circ(190,172+i*22,3,'#b3261e');ctx.fillStyle='#c9ccd6';ctx.fillRect(200,168+i*22,250-((i*37+(sl?50:0))%110),8)}
+  for(const fx0 of[540,770]){ctx.fillStyle='#ccc';ctx.fillRect(fx0,150,4,150);ctx.fillStyle='#d42a20';ctx.fillRect(fx0+4,152,40,13);ctx.fillStyle='#fff';ctx.fillRect(fx0+4,165,40,13)}
+  person(660,318,{sh:'#1f2937',tie:1,gl:1,hair:'#555',s:1.7,dir:-1});
+  rr(612,236,96,84,6,'#7a4a2a');rr(604,228,112,14,4,'#5c361e');rr(636,262,48,20,3,'#d8b15a');tx('ESELON I',660,272,9,'#3b2a10','center',800);
+  ctx.strokeStyle='#333';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(640,230);ctx.lineTo(632,204);ctx.stroke();circ(631,201,5,'#333');
+  const SH=['#a8935a','#3f6fa8','#a8935a','#9c3b2a','#a8935a','#5b6b8a'];
+  for(let r=0;r<3;r++)for(let c=0;c<9;c++){const x=70+c*110+(r%2)*45,y=462+r*64,s=1.3+r*.16;if(x>W-20)continue;
+    if(r===1&&c===4){back(x,y,{...look(),sh:G.L.sh,s});pill(x,y-96*s,'Kamu','#f2c94c','#2b1d16');continue}
+    const zz=(c+r*3)%7===2,o={sh:SH[(c+r)%6],hair:'#1d1a18',hj:(c*3+r)%4===0?'#2f6f5e':0,s};
+    back(x,y+(zz?Math.max(0,Math.sin(t*2.5))*5:0),o);
+    if(zz){tx('z',x+16*s,y-80*s-(t*18%20),16,'#fff','center',800)}
+    if((c+2*r)%8===5){ctx.fillStyle='rgba(160,210,255,.85)';rr(x+10*s,y-46*s,9*s,14*s,2*s,'rgba(160,210,255,.9)')}}
+  rr(880,330,40,26,4,'#2a2f3a');circ(900,343,8,'#555');circ(914,334,3,(t*2|0)%2?'#ff3b30':'#7a1a14');ctx.strokeStyle='#2a2f3a';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(900,356);ctx.lineTo(884,420);ctx.moveTo(900,356);ctx.lineTo(916,420);ctx.stroke();
+  cbub(650,182,u<.5?'Kita harus bekerja cerdas, bukan bekerja keras.':'...tapi kerja kerasnya tetap ya. Dan cerdas. Dan ikhlas.');
+  caption(jamG()+' · Townhall. Kamera wajib menyala, mata tidak.');
+}
+function scMakanTim(t,u){
+  grad('#f6ead2','#efdcb8',0,420);ctx.fillStyle='#d8cdb8';ctx.fillRect(0,420,W,180);
+  rr(70,66,210,40,6,'#1f7a3a');tx('PANTRY',175,86,18,'#fff','center',800);
+  rr(320,62,560,48,8,'#fff4cc','#d8b15a',2);tx(fitT(CUT.o.judul||'Makan bersama tim',530,16,800),600,86,16,'#7a5b00','center',800);
+  for(let i=0;i<8;i++){ctx.strokeStyle=['#d42a20','#f2c94c','#1f9d55','#2f7fd1'][i%4];ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(40+i*115,130);ctx.quadraticCurveTo(97+i*115,150,155+i*115,130);ctx.stroke()}
+  const ppl=[[220,{sh:'#4f8a5b',hair:'#2a1d14',id:1}],[320,{sh:'#c85a7c',hj:'#3b4c8a',id:1}],[640,{sh:'#5b3a8a',gl:1,hair:'#3a3a3a',bt:1}],[745,{sh:'#d08a2c',hair:'#111',id:1}]];
+  for(const [x,o] of ppl)person(x,446,{...o,s:1.6,sit:1,dir:x<480?1:-1});
+  person(480,470,{...me0(),s:1.8,dir:1});
+  rr(140,420,680,24,6,'#8a5a32');rr(140,436,680,70,4,'#fff');ctx.fillStyle='#d42a20';for(let i=0;i<17;i++)ctx.fillRect(150+i*40,436,20,70);
+  const m=CUT.o.menu;
+  if(m==='tumpeng'){ctx.fillStyle='#f2c94c';ctx.beginPath();ctx.moveTo(560,318);ctx.lineTo(512,418);ctx.lineTo(608,418);ctx.closePath();ctx.fill();rr(500,412,120,10,5,'#7cb342');for(let i=0;i<6;i++)circ(514+i*19,408,6,['#7a3b1a','#f4f4f4','#c0392b'][i%3])}
+  else if(m==='kotak'){for(let i=0;i<5;i++){const bx=520+(i%3)*38-(i>2?-19:0),by=i>2?370:396;rr(bx,by,34,24,2,'#fff','#c9a56a',1.5);ctx.fillStyle='#b3261e';ctx.fillRect(bx+12,by,10,24)}}
+  else{for(let i=0;i<3;i++){ctx.fillStyle='#e9e9e9';ctx.beginPath();ctx.ellipse(520+i*52,410,24,8,0,0,7);ctx.fill();circ(520+i*52,402,10,['#c49a3a','#7a3b1a','#3aa35c'][i])}}
+  ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=2;for(let i=0;i<3;i++){const sx=548+i*12;ctx.beginPath();ctx.moveTo(sx,316);ctx.quadraticCurveTo(sx+6*Math.sin(t*4+i),298,sx,280);ctx.stroke()}
+  const hx=508+Math.sin(t*5)*8,hy=400;ctx.strokeStyle=G.L.sh;ctx.lineWidth=11;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(492,470-74);ctx.lineTo(hx,hy);ctx.stroke();ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(hx+4,hy-2,20,6,0,0,7);ctx.fill();circ(hx,hy-7,7,'#fafafa');circ(hx+9,hy-6,4,'#7a3b1a');
+  if(u<.45)cbub(640,300,'Ayo, ambil! Jangan malu-malu, ini rezeki bersama.');else cbub(480,300,'Boleh bungkus satu? Buat di rumah.');
+  caption(jamG()+' · Makan bersama. Rapat yang paling ditunggu.');
+}
+function scSidak(t,u){
+  grad('#ece6da','#dcd4c4',0,430);ctx.fillStyle='#bfb4a2';ctx.fillRect(0,430,W,170);
+  rr(150,64,300,40,6,'#b3261e');tx('SUBBAGIAN UMUM',300,84,16,'#fff','center',800);
+  rr(780,170,140,260,4,'#3b2a1c');const op=clamp(u*5,0,1);rr(780,170,140*(1-op*.82),260,4,'#a0703f','#7a4f2c',2);
+  rr(60,150,120,180,4,'#8d939b','#6c737b',2);for(let j=0;j<4;j++){ctx.fillStyle='#6c737b';ctx.fillRect(66,190+j*36,108,2)}
+  person(240,470,{...me0(),s:1.8,sit:1,dir:1});desk(110,404,260,46);
+  for(let i=0;i<5;i++){const sh=Math.sin(t*38+i)*2;rr(140+sh,392-i*9,70,10,2,['#2f7fd1','#e07b24','#178f80','#8650c8','#37474f'][i],'#fff',1)}
+  for(let i=0;i<2;i++){const dy=(t*50+i*15)%30;ctx.globalAlpha=1-dy/30;ctx.fillStyle='#7fc6ee';ctx.beginPath();ctx.arc(262+i*10,350+dy,4,0,7);ctx.fill();ctx.globalAlpha=1}
+  for(let i=0;i<3;i++){const tg=480+i*100,x=Math.max(tg,860+i*70-u*1300),w=x>tg;
+    person(x,470,{sh:'#37474f',tie:1,gl:i!==1,hair:i===2?'#777':'#333',s:1.75,dir:-1,walk:w?t:0});
+    if(i===1){ctx.strokeStyle='#5c361e';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(x-22,470-60);ctx.lineTo(x-40,470-80);ctx.stroke();ctx.strokeStyle='#999';ctx.lineWidth=4;ctx.beginPath();ctx.arc(x-50,470-92,14,0,7);ctx.stroke();ctx.fillStyle='rgba(200,230,255,.45)';ctx.fill()}
+    else rr(x-34,470-70,22,28,2,'#fff','#37474f',2)}
+  pill(580,150,'INSPEKTORAT','#37474f','#fff');
+  cbub(560,300,u<.5?'Selamat pagi. Kami dari Inspektorat. Santai saja.':'Boleh kami lihat SPJ tiga tahun terakhir? Semuanya.');
+  caption(jamG()+' · Sidak. Tiba-tiba semua map jadi rapi.');
+}
+function scListrik(t,u){
+  grad('#ddd6c6','#cfc6b4',0,600);ctx.fillStyle='#bfe0d4';ctx.fillRect(0,40,W,70);
+  const on=u<.25||(u<.4&&Math.sin(t*55)>.2);
+  for(const lx of[200,480,760]){rr(lx-60,18,120,10,4,on?'#fffbe6':'#9a9a92');if(on){ctx.fillStyle='rgba(255,250,220,.25)';ctx.beginPath();ctx.moveTo(lx-60,28);ctx.lineTo(lx+60,28);ctx.lineTo(lx+120,200);ctx.lineTo(lx-120,200);ctx.fill()}}
+  const P=[[170,{sh:'#4f8a5b',hair:'#2a1d14',id:1}],[480,me0()],[790,{sh:'#c85a7c',hj:'#3b4c8a',id:1}]];
+  for(const [x,o] of P){person(x,500,{...o,s:2,sit:1,dir:1});desk(x-120,452,260,46);ctx.fillStyle='#2a2f3a';ctx.fillRect(x+82,436,8,18);rr(x+44,370,84,66,4,'#2a2f3a');rr(x+49,375,74,56,2,on?'#1f5fa8':'#0d0f14');if(on){ctx.fillStyle='rgba(255,255,255,.6)';for(let j=0;j<4;j++)ctx.fillRect(x+56,384+j*10,30+((j*17)%30),3)}}
+  if(!on){ctx.fillStyle='rgba(8,10,35,.8)';ctx.fillRect(0,0,W,H);
+    for(const [x,a] of[[170,-.3],[790,.25]]){ctx.save();ctx.translate(x+30,440);ctx.rotate(a);ctx.fillStyle='rgba(255,244,190,.22)';ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(-70,-260);ctx.lineTo(70,-260);ctx.closePath();ctx.fill();rr(-6,-10,12,20,3,'#ddd');ctx.restore()}
+    for(const [x] of P){circ(x+8,394,2.8,'#fff');circ(x-4,394,2.8,'#fff')}}
+  if(!on)cbub(u<.7?480:790,330,u<.7?'Belum di-save!!':'Genset? Masih proses pengadaan.');
+  caption(jamG()+' · Listrik padam. Terakhir disimpan: kemarin sore.');
+}
 function drawCut(now){
   if(!CUT)return;const k=CUT.sc[CUT.i],t=CUT.t,u=clamp(t/CDUR[k],0,1);
   ctx.fillStyle='#120c0a';ctx.fillRect(0,0,CW,H);ctx.save();ctx.translate(OX/2,0);ctx.save();ctx.beginPath();ctx.rect(0,0,W,H);ctx.clip();
-  ({rumah:scRumah,krl:scKrl,ojol:scOjol,sambut:scSambut,makan:scMakan,pijat:scPijat,hujan:scHujan,telat:scTelat,motor:scMotor,bus:scBus,absen:scAbsen,apel:scApel,kucing:scKucing,tv:scTv,pr:scPr,tidur:scTidur,hp:scHp})[k](t,u);
+  ({rumah:scRumah,krl:scKrl,ojol:scOjol,sambut:scSambut,makan:scMakan,pijat:scPijat,hujan:scHujan,telat:scTelat,motor:scMotor,bus:scBus,absen:scAbsen,apel:scApel,kucing:scKucing,tv:scTv,pr:scPr,tidur:scTidur,hp:scHp,townhall:scTownhall,makantim:scMakanTim,sidak:scSidak,listrik:scListrik})[k](t,u);
   ctx.restore();
   if(t<.35){ctx.fillStyle=`rgba(0,0,0,${1-t/.35})`;ctx.fillRect(0,0,W,H)}
-  ctx.restore();cutUI();ctx.restore();
+  cutUI();ctx.restore();
 }
 
 /* ---------- Loop ---------- */
