@@ -204,9 +204,127 @@ const R=()=>{if(!RC)return Math.random();rs=(rs+0x6D2B79F5)|0;let t=Math.imul(rs
 function mk(li){return{li,L:LV[li],t:0,score:0,rep:5,en:100,tasks:[],q:[],p:{x:480,y:345,dir:1,walk:0,busy:null},spawnT:.6,evT:14+R()*6,ev:{printer:0,wifi:0,dinas:0,nadine:0,listrik:0,sidak:0},gath:null,once:{},th:0,mk:0,cnt:{},revs:0,dels:0,mc:0,typo:0,bugEsc:0,ak:0,tolak:3,decl:0,akB:0,wa:null,combo:0,last:null,fx:[],bub:[],lembur:false,done:0,fail:0,nid:1,earn:0,sf:(LV[li].sf||[]).map(i=>({...SF[i],x:SF[i].hx,y:SF[i].hy,mor:100,en:100,busy:null,away:0,walk:0,dir:1}))}}
 G=mk(0);
 
-/* ---------- Audio ---------- */
-let ac=null;
-function sfx(k){if(muted)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const P={pick:[[660,.06]],drop:[[440,.07]],done:[[660,.08],[880,.08],[1320,.12]],fail:[[220,.18],[160,.22]],new:[[880,.05],[990,.05]],bad:[[180,.12]],work:[[520,.04]]}[k]||[];let t=ac.currentTime;for(const [f,d] of P){const o=ac.createOscillator(),g=ac.createGain();o.type=k==='fail'||k==='bad'?'sawtooth':'triangle';o.frequency.value=f;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02);t+=d}}catch(e){}}
+/* ---------- Audio: musik & efek, dibuat langsung dengan WebAudio (tanpa file) ---------- */
+let ac=null,master=null,mBus=null,sBus=null,nbuf=null,hum=null;
+const VOL=()=>prog.vol||(prog.vol={m:.6,s:.8});
+const mf=m=>440*2**((m-69)/12);
+function audioOn(){
+  try{
+    if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=new A();
+      master=ac.createGain();const cp=ac.createDynamicsCompressor();cp.threshold.value=-14;cp.ratio.value=4;master.connect(cp).connect(ac.destination);
+      mBus=ac.createGain();sBus=ac.createGain();mBus.connect(master);sBus.connect(master);
+      nbuf=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=nbuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+      setVol();setInterval(sched,25)}
+    if(ac.state==='suspended')ac.resume();
+  }catch(e){}
+}
+function setVol(){if(!ac)return;const v=VOL();master.gain.value=muted?0:1.8;mBus.gain.value=v.m*.45;sBus.gain.value=v.s*.9}
+function osc(type,f,t,d,v,bus,o){o=o||{};const s=ac.createOscillator(),g=ac.createGain();s.type=type;s.frequency.setValueAtTime(f,t);
+  if(o.to)s.frequency.exponentialRampToValueAtTime(o.to,t+(o.tt||d));
+  if(o.vib){const l=ac.createOscillator(),lg=ac.createGain();l.frequency.value=o.vib;lg.gain.value=f*.025;l.connect(lg).connect(s.frequency);l.start(t);l.stop(t+d+.1)}
+  const a=Math.min(o.a||.005,d*.5);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0008,t+d);
+  let n=s;if(o.lp){const fl=ac.createBiquadFilter();fl.type='lowpass';fl.frequency.value=o.lp;fl.Q.value=o.q||.7;n.connect(fl);n=fl}
+  n.connect(g).connect(bus||sBus);s.start(t);s.stop(t+d+.05)}
+function nz(t,d,v,ft,ff,bus,q,to){const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=nbuf;s.loop=true;f.type=ft;f.frequency.setValueAtTime(ff,t);if(to)f.frequency.exponentialRampToValueAtTime(to,t+d);f.Q.value=q||1;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+Math.min(.01,d*.3));g.gain.exponentialRampToValueAtTime(.0008,t+d);s.connect(f).connect(g).connect(bus||sBus);s.start(t,Math.random()*.5);s.stop(t+d+.05)}
+function sfx(k,n){
+  if(muted||!ac||ac.state!=='running')return;
+  try{const t=ac.currentTime,O=(ty,f,dt,d,v,o)=>osc(ty,f,t+dt,d,v,sBus,o);
+  switch(k){
+    case'pick':O('triangle',660,0,.07,.12);break;
+    case'drop':O('triangle',440,0,.08,.12);break;
+    case'work':O('triangle',520,0,.05,.06);break;
+    case'ready':O('sine',1320,0,.15,.08);O('sine',1760,.06,.2,.06);break;
+    case'done':[660,880,1320].forEach((f,i)=>O('triangle',f,i*.07,.13,.12));break;
+    case'combo':{const b=79+Math.min(n||2,9)*2;[0,4,7,12].forEach((x,i)=>O('square',mf(b+x),.2+i*.045,.09,.04,{lp:3200}))}break;
+    case'new':O('triangle',880,0,.06,.1);O('triangle',990,.06,.06,.1);break;
+    case'bad':O('sawtooth',180,0,.14,.07,{lp:900});break;
+    case'nadine':[[76,0],[81,.1],[88,.2]].forEach(([m,d])=>{O('sine',mf(m),d,.4,.13);O('sine',mf(m+12),d,.18,.03)});break;
+    case'phone':for(let r=0;r<2;r++)for(let i=0;i<9;i++)O('square',i%2?1450:1150,r*.5+i*.04,.045,.03,{lp:2600});break;
+    case'wa':for(let i=0;i<3;i++){O('sine',1568,i*.17,.12,.1);O('sine',2093,i*.17+.05,.14,.08)}break;
+    case'print':for(let i=0;i<6;i++)nz(t+i*.085,.06,.13,'bandpass',1100+i*90,sBus,3);break;
+    case'jam':nz(t,.3,.22,'lowpass',500);O('square',85,0,.3,.05,{lp:400});break;
+    case'brak':[0,.2].forEach(d=>{nz(t+d,.14,.32,'lowpass',800);O('sine',130,d,.14,.22,{to:45})});break;
+    case'stamp':O('sine',150,0,.2,.35,{to:42,tt:.12});nz(t,.06,.2,'lowpass',1600);break;
+    case'ehem':O('sawtooth',230,0,.15,.08,{lp:850,q:4,to:190});O('sawtooth',210,.2,.24,.08,{lp:800,q:4,to:150});break;
+    case'fail':case'trombone':[[233,0],[220,.27],[208,.54]].forEach(([f,d])=>O('sawtooth',f,d,.25,.08,{lp:950,vib:6}));O('sawtooth',196,.81,.75,.08,{lp:850,vib:5});break;
+    case'slurp':nz(t,.5,.16,'bandpass',380,sBus,6,1900);break;
+    case'key':nz(t,.025,.05,'highpass',2600+Math.random()*2200);break;
+    case'step':O('sine',85+Math.random()*25,0,.06,.05);nz(t,.03,.025,'lowpass',900);break;
+    case'rooster':O('sawtooth',560,0,.16,.05,{lp:2400,to:880});O('sawtooth',880,.18,.55,.05,{lp:2600,to:640,vib:10});break;
+    case'krl':O('sine',mf(76),0,.7,.14);O('sine',mf(88),0,.25,.03);O('sine',mf(72),.5,1,.14);O('sine',mf(84),.5,.3,.03);break;
+    case'horn':for(const f of[415,520]){O('square',f,0,.12,.035,{lp:1600});O('square',f,.2,.3,.035,{lp:1600})}break;
+    case'mic':O('sine',2300,0,.9,.035,{to:3300});nz(t+1,.06,.22,'lowpass',450);nz(t+1.3,.06,.22,'lowpass',450);break;
+    case'powerdown':O('sawtooth',420,0,.9,.08,{lp:1400,to:38});break;
+    case'powerup':O('sawtooth',55,0,.7,.06,{lp:1600,to:620});O('sine',1320,.7,.2,.06);break;
+    case'bell':O('sine',1568,0,.9,.05);O('sine',1568*2.76,0,.4,.015);break;
+  }}catch(e){}
+}
+const SFXDEMO=['nadine','phone','stamp','print','wa','brak','ehem','trombone','slurp','krl','rooster','horn'];
+/* --- musik: sequencer 16 langkah per birama, 4 akor bergilir --- */
+const CHD={M:[0,4,7],m:[0,3,7],7:[0,4,7,10],m7:[0,3,7,10],M7:[0,4,7,11]},TNS={M:'m',7:'m7',M7:'m7'};
+const STY={
+  menu:{bpm:112,prog:[[50,'m7'],[55,'7'],[48,'M7'],[57,'7']],bass:'x..x..x.x..x..x.',tak:'x..x..x...x..x..',tv:.05,h:'x.x.x.x.x.x.x.x.',hv:.012,pad:'x..x..x...x.x...',pv:.09,pd:.3,lead:[-1,-1,-1,-1,6,-1,5,-1,4,-1,-1,-1,5,-1,-1,-1],leadB:[-1,-1,4,-1,5,-1,6,-1,7,-1,-1,-1,-1,-1,-1,-1],lw:'triangle',lv:.08,ld:.3},
+  staf:{bpm:128,prog:[[48,'M'],[57,'m'],[53,'M'],[55,'M']],bass:'x.x.x.x.x.x.x.x.',bo:'oct',bw:'square',blp:700,k:'x...x...x...x...',s:'....x.......x...',h:'..x...x...x...x.',lead:[0,2,4,2,5,4,2,4,0,2,4,2,6,5,4,2],leadB:[7,-1,6,-1,5,-1,4,-1,2,4,5,4,2,-1,0,-1],lw:'square',llp:2600,lv:.04,ld:.12},
+  ks:{bpm:138,prog:[[57,'m'],[53,'M'],[48,'M'],[55,'M']],bass:'x.xxx.xxx.xxx.xx',bo:'oct',bw:'square',blp:650,bl:.9,k:'x...x...x...x...',s:'....x.......x..x',h:'xxxxxxxxxxxxxxxx',hv:.014,lead:[0,4,7,4,2,4,7,4,0,4,7,4,2,4,7,4],leadB:[7,6,5,4,5,4,2,0,2,4,5,7,6,5,4,2],lw:'square',llp:2400,lv:.032,ld:.1},
+  fn:{bpm:100,sw:.2,prog:[[50,'m7'],[55,'7'],[48,'M7'],[57,'7']],bass:'x...x...x...x...',walk:1,bl:3,h:'x...x.x.x...x.x.',hv:.02,s:'....x.......x...',sv:.03,brush:1,pad:'x.....x...x.....',pv:.07,pd:.55,pa:.02,lead:[-1,-1,4,5,6,-1,-1,-1,5,-1,4,-1,-1,-1,-1,-1],leadB:[-1,-1,-1,-1,7,-1,6,5,4,-1,-1,-1,3,-1,-1,-1],lw:'triangle',lv:.06,ld:.32,vib:5},
+  kb:{bpm:112,prog:[[48,'M'],[53,'M'],[55,'M'],[48,'M']],bass:'x...x...x...x...',k:'x.......x.......',kv:.45,s:'x.x.x.xxx.x.x.x.',sv:.06,pad:'x...x...x...x...',pw:'sawtooth',plp:1500,pv:.05,pd:.3,lead:[0,-1,-1,2,4,-1,4,-1,7,-1,-1,-1,4,-1,-1,-1],leadB:[5,-1,4,-1,2,-1,4,-1,0,-1,-1,-1,-1,-1,-1,-1],lw:'sawtooth',llp:2200,lv:.045,ld:.26},
+  townhall:{bpm:88,prog:[[53,'M'],[58,'M'],[48,'M'],[53,'M']],bass:'x.......x.......',k:'x.......x...x...',kv:.5,pad:'x.......x.......',pw:'sawtooth',plp:1300,pv:.06,pd:1.2,pa:.08,lead:[0,-1,-1,-1,2,-1,4,-1,5,-1,-1,-1,4,-1,-1,-1],leadB:[4,-1,2,-1,0,-1,2,-1,4,-1,-1,-1,-1,-1,-1,-1],lw:'sawtooth',llp:1800,lv:.05,ld:.5},
+  makan:{bpm:130,prog:[[57,'m'],[50,'m'],[52,'M'],[57,'m']],bass:'x..x..x.x..x..x.',dut:'x..x..x...x..x..',tak:'..x....x..x....x',tv:.11,lead:[4,-1,5,4,3,-1,2,-1,3,-1,2,1,0,-1,-1,-1],leadB:[-1,-1,2,3,4,-1,5,-1,6,5,4,-1,2,-1,-1,-1],lw:'sine',lo:24,lv:.07,ld:.22,vib:6},
+  sidak:{bpm:96,prog:[[57,'m'],[57,'m'],[53,'M'],[52,'M']],bass:'x.x.x.x.x.x.x.x.',bl:1,h:'x.x.x.x.x.x.x.x.',hv:.012,pad:'x...x.x.....x...',pw:'triangle',pv:.05,pd:.08,lead:[-1,-1,-1,-1,-1,-1,-1,-1,4,3,2,-1,1,-1,0,-1],leadB:[7,-1,-1,6,-1,-1,5,-1,-1,-1,-1,-1,-1,-1,-1,-1],lw:'square',llp:1200,lv:.035,ld:.16},
+  pagi:{bpm:96,prog:[[48,'M'],[55,'M'],[57,'m'],[53,'M']],bass:'x.......x.......',bw:'sine',h:'x.x.x.x.x.x.x.x.',hv:.01,lead:[0,2,4,7,4,2,0,2,4,7,4,2,0,2,4,7],lw:'triangle',lv:.045,ld:.22},
+  malam:{bpm:70,prog:[[53,'M'],[48,'M'],[50,'m'],[46,'M']],bass:'x.......x.......',bw:'sine',bvv:.12,lead:[7,-1,4,-1,5,-1,4,-1,2,-1,-1,-1,0,-1,-1,-1],lw:'sine',lo:24,lv:.05,ld:.7,lb:1,crk:1},
+};
+function playStep(S,i,t,sd,tense,bell){
+  const B=mBus,bar=(i>>4)%S.prog.length,j=i&15;let [r,ty]=S.prog[bar];if(tense)ty=TNS[ty]||ty;
+  const iv=CHD[ty],tn=[...iv,...iv.map(x=>x+12),...iv.map(x=>x+24)];
+  if(S.k&&S.k[j]==='x')osc('sine',150,t,.28,S.kv||.4,B,{to:42,tt:.12});
+  if(S.s&&S.s[j]==='x'){nz(t,S.brush?.2:.12,S.sv||.09,'bandpass',S.brush?3000:1800,B,.8);if(!S.brush)osc('triangle',190,t,.08,(S.sv||.09)*.6,B)}
+  if(S.h&&S.h[j]==='x')nz(t,.035,S.hv||.02,'highpass',7000,B);
+  if(S.dut&&S.dut[j]==='x')osc('sine',210,t,.22,.32,B,{to:105,tt:.16});
+  if(S.tak&&S.tak[j]==='x'){nz(t,.05,S.tv||.1,'bandpass',2600,B,2);osc('triangle',560,t,.04,(S.tv||.1)*.6,B)}
+  if(S.bass&&S.bass[j]==='x'){const c=S.bass.slice(0,j).split('x').length-1;
+    const off=S.walk?[0,iv[1],7,j>=12?11:9][c%4]:S.bo==='oct'?(c%2?12:0):(c%2?7:0);
+    osc(S.bw||'triangle',mf(r-12+off),t,sd*(S.bl||1.7),S.bvv||.17,B,{lp:S.blp||900})}
+  if(S.pad&&S.pad[j]==='x')for(const x of iv)osc(S.pw||'sine',mf(r+x),t,S.pd||.3,(S.pv||.05)*2/iv.length,B,{lp:S.plp||2200,a:S.pa||.01});
+  const L=bar&1&&S.leadB?S.leadB:S.lead;
+  if(L&&L[j]>=0){const f=mf(r+(S.lo||12)+tn[L[j]]);osc(S.lw||'square',f,t,S.ld||.15,S.lv||.05,B,{lp:S.llp||3000,vib:S.vib});if(S.lb)osc('sine',f*2.76,t,(S.ld||.5)*.4,(S.lv||.05)*.25,B)}
+  if(S.crk&&j%4===0&&Math.random()<.6)for(let q=0;q<3;q++)nz(t+q*.05,.03,.018,'bandpass',4600,B,9);
+  if(bell&&j===0&&!((i>>4)&1)){osc('sine',1568,t,.9,.05,B);osc('sine',1175,t+.25,1,.05,B)}
+}
+const mus={cur:null,i:0,next:0};
+function wantMus(){
+  if(state==='cut')return CUT&&CUT.night?'malam':'pagi';
+  if(G&&(state==='play'||state==='rcount'||state==='pause')){if(G.ev.listrik>0)return'off';if(G.gath)return G.gath.k==='th'?'townhall':'makan';if(G.ev.sidak>0)return'sidak';return kb()?'kb':fn()?'fn':ks()?'ks':'staf'}
+  return'menu';
+}
+function humSet(on){
+  if(on&&!hum){const o=ac.createOscillator(),f=ac.createBiquadFilter(),g=ac.createGain();o.type='sawtooth';o.frequency.value=50;f.type='lowpass';f.frequency.value=180;g.gain.value=.05;o.connect(f).connect(g).connect(mBus);o.start();hum={o,g}}
+  else if(!on&&hum){try{hum.g.gain.setTargetAtTime(0,ac.currentTime,.05);hum.o.stop(ac.currentTime+.3)}catch(e){}hum=null}
+}
+function sched(){
+  if(!ac||ac.state!=='running')return;
+  const w=wantMus(),now=ac.currentTime;
+  if(w!==mus.cur){if(w==='off')sfx('powerdown');else if(mus.cur==='off')sfx('powerup');mus.cur=w;mus.i=0;mus.next=Math.max(mus.next,now+.06)}
+  if(mus.next<now)mus.next=now+.05;
+  humSet(w==='off');
+  mBus.gain.setTargetAtTime(VOL().m*.45*(state==='pause'?.35:1),now,.15);
+  const S=STY[w];if(!S)return;
+  const play=state==='play'&&G,tense=play&&G.rep<=1&&w!=='townhall'&&w!=='makan';
+  const tm=play?(G.lembur?1.12:1+.12*clamp((G.t/G.L.dur-.8)/.2,0,1)):1;
+  while(mus.next<now+.15){const sd=60/(S.bpm*tm)/4,sw=S.sw||0;playStep(S,mus.i,mus.next,sd,tense,play&&G.lembur);mus.next+=sd*(mus.i%2?1-sw:1+sw);mus.i++}
+}
+function cutSfx(){if(!CUT)return;const k=CUT.sc[CUT.i];sfx({rumah:'rooster',krl:'krl',ojol:'horn',sambut:'new',makan:'ready',pijat:'pick'}[k]||'pick')}
+function sound(){
+  state='menu';
+  show(`<h2>Suara</h2><p class="sub">Musik dan efek dibuat langsung oleh game, tanpa file rekaman. Musik berubah mengikuti jabatan, kejadian kantor, dan jam pulang.</p>
+  <p><label class="lb" for="v-m">Musik</label><br><input type="range" id="v-m" min="0" max="1" step="0.05" value="${VOL().m}" style="width:100%;min-height:44px;accent-color:#b3261e"></p>
+  <p><label class="lb" for="v-s">Efek suara</label><br><input type="range" id="v-s" min="0" max="1" step="0.05" value="${VOL().s}" style="width:100%;min-height:44px;accent-color:#b3261e"></p>
+  <p class="cat" style="color:#8a786c">Tombol speaker di pojok kanan atas saat bermain membisukan semuanya.</p>
+  <div class="row"><button class="b alt" data-a="sndtest">Coba efek</button><button class="b" data-a="menu">Kembali</button></div>`);
+  for(const [i,k] of[['v-m','m'],['v-s','s']])document.getElementById(i).addEventListener('input',e=>{VOL()[k]=+e.target.value;setVol();saveP()});
+}
+let demoI=0;
 
 /* ---------- Game helpers ---------- */
 const hand=()=>G.tasks.filter(t=>t.w==='hand');
@@ -279,7 +397,7 @@ function plan(s){
   if(k==='komputer')return[s.hx,s.hy,()=>swork(s,stepT(cur,k)*sysM(),stepV(cur,k),()=>{if(!G.tasks.includes(cur))return;if(Math.random()<s.err*(UP().diklat?.5:1))cur.bug=true;s.en=Math.max(0,s.en-6);stepDone(cur,s)})];
   const S=ST[k];
   if(S.man)return[...at(k),()=>swork(s,stepT(cur,k),stepV(cur,k),()=>{if(!G.tasks.includes(cur))return;s.en=Math.max(0,s.en-S.e*.8);stepDone(cur,s)})];
-  if(S.auto)return[...at(k),()=>{if(k==='printer'&&G.ev.printer){swork(s,1.4,'Brak! Brak!',()=>{G.ev.printer=0});return}if(G.tasks.filter(x=>x.w==='st'&&x.st===k).length<S.cap){Object.assign(cur,{w:'st',st:k,prog:0,ready:false});sfx('drop')}}];
+  if(S.auto)return[...at(k),()=>{if(k==='printer'&&G.ev.printer){sfx('brak');swork(s,1.4,'Brak! Brak!',()=>{G.ev.printer=0});return}if(G.tasks.filter(x=>x.w==='st'&&x.st===k).length<S.cap){Object.assign(cur,{w:'st',st:k,prog:0,ready:false});sfx('drop')}}];
   return null;
 }
 function staffTick(s,dt){
@@ -305,7 +423,7 @@ function spawn(fty,fsrc){
   else if(src==='stake')bub(665,112,'Telepon: '+q);
   else if(src==='insp')bub(665,150,'Inspektorat: '+q);
   else bub(250,290,'Nadine: disposisi masuk. "'+q+'"');
-  sfx('new');
+  sfx(src==='stake'||src==='insp'?'phone':src==='dispo'?'nadine':'new');
 }
 function trigger(k){
   if(k==='printer'){if(G.ev.printer||(UP().printer&&Math.random()<.5))return;G.ev.printer=1;bub(588,112,'*kertas nyangkut*');}
@@ -318,7 +436,7 @@ function trigger(k){
   if(k==='sidak'){if(G.once.sd||inbox().length>=5)return;G.once.sd=1;G.ev.sidak=30;spawn('audit','insp')}
   if(k==='listrik'){if(G.once.ls||G.ev.listrik>0)return;G.once.ls=1;G.ev.listrik=9;bub(560,140,'Listrik padam! Genset? Masih proses pengadaan.',3)}
   if(k==='wa'){if(G.wa)return;G.wa={m:[pick(WA),pick(WA),pick(WA)],n:100+(Math.random()*300|0)};}
-  sfx('bad');
+  if(k!=='listrik')sfx({printer:'jam',wa:'wa',townhall:'mic',sidak:'phone',makan:'new'}[k]||'bad');
 }
 const x0=w=>w?w.x:ST.keluar.px,y0=w=>w?w.y-70:ST.keluar.py-70;
 function complete(t,w){
@@ -329,7 +447,7 @@ function complete(t,w){
   if(fn()&&TY[t.ty].ak){G.ak+=TY[t.ty].ak;fx(x0(w),y0(w)-22,'+'+TY[t.ty].ak+' Angka Kredit','#2563a8')}
   G.score+=pts;G.done++;G.mc=Math.max(G.mc,G.combo);if(G.cnt[t.ty])G.cnt[t.ty].d++;
   const x=w?w.x:ST.keluar.px,y=w?w.y-70:ST.keluar.py-70;
-  fx(x,y,(t.bug?'Ada typo! ':'')+'+'+pts+(G.combo>1?'  Combo x'+G.combo:''),t.bug?'#b36b00':'#1f7a3a');sfx('done');
+  fx(x,y,(t.bug?'Ada typo! ':'')+'+'+pts+(G.combo>1?'  Combo x'+G.combo:''),t.bug?'#b36b00':'#1f7a3a');sfx('done');if(G.combo>1)sfx('combo',G.combo);
 }
 function failT(t){
   const [x,y]=posOf(t);
@@ -342,9 +460,9 @@ function failT(t){
 function finishAuto(t){
   if(t.st==='atasan'){
     const pr=t.bug?1:t.rev?0:(t.src==='stake'?.4:.12);
-    if(Math.random()<pr){if(t.bug)G.bugEsc++;G.revs++;t.s.splice(t.i,0,...(t.s.slice(0,t.i).includes('printer')?['komputer','printer']:['komputer']));t.rev=true;t.pat=Math.min(t.pm,t.pat+t.pm*.3);t.ready=true;bub(840,128,'Revisi! '+(t.bug?'Ini siapa yang ngetik? Typo semua.':pick(REV)));t.bug=false;sfx('bad');return}
+    if(Math.random()<pr){if(t.bug)G.bugEsc++;G.revs++;t.s.splice(t.i,0,...(t.s.slice(0,t.i).includes('printer')?['komputer','printer']:['komputer']));t.rev=true;t.pat=Math.min(t.pm,t.pat+t.pm*.3);t.ready=true;bub(840,128,'Revisi! '+(t.bug?'Ini siapa yang ngetik? Typo semua.':pick(REV)));t.bug=false;sfx('ehem');return}
   }
-  t.i++;t.ready=true;
+  sfx(t.st==='atasan'?'stamp':'ready');t.i++;t.ready=true;
 }
 function enq(tg){if(G.q.length>=7){say('Satu-satu dulu...');return}G.q.push(tg)}
 function work(d,label,f){G.p.busy={e:0,d,label,f};sfx('work')}
@@ -358,13 +476,13 @@ function act(tg){
   }
   if((tg.st==='komputer'||(tg.st==='atasan'&&kb()))&&G.ev.listrik>0){say('Listrik padam. Komputer mati, Nadine juga.');return G.q.shift()}
   if(tg.st==='rapat'&&G.gath&&G.gath.k==='th'){G.gath.on=1;work(6,'Townhall: menyimak arahan...',()=>{G.score+=60;G.th=1;fx(p.x,p.y-95,'+60 Hadir townhall','#1f7a3a');for(const s of G.sf)s.mor=Math.min(100,s.mor+10);G.gath=null;tg.ch=1;act(tg)});G.p.busy.fr=1;return}
-  if(tg.st==='pantry'&&G.gath&&G.gath.k==='mk'){G.gath.on=1;return work(2.5,'Makan bersama tim...',()=>{G.en=100;G.score+=40;G.mk=1;fx(p.x,p.y-95,'+40 Kebersamaan','#1f7a3a');for(const s of G.sf)s.mor=Math.min(100,s.mor+30);G.gath=null;tg.ch=1;act(tg)})}
-  if(tg.st==='pantry'&&!hand().some(t=>t.s[t.i]==='pantry'&&(!tg.id||t.id===tg.id))){if(tg.ch)return G.q.shift();return work(1.4,'Ngopi dulu...',()=>{G.en=100;fx(p.x,p.y-80,'Energi penuh','#1f7a3a');G.q.shift()})}
-  if(tg.st==='printer'&&G.ev.printer)return work(1,'Brak! Brak!',()=>{G.ev.printer=0;fx(588,150,'Printer pulih','#1f7a3a');tg.ch=1;act(tg)});
+  if(tg.st==='pantry'&&G.gath&&G.gath.k==='mk'){G.gath.on=1;return sfx('slurp'),work(2.5,'Makan bersama tim...',()=>{G.en=100;G.score+=40;G.mk=1;fx(p.x,p.y-95,'+40 Kebersamaan','#1f7a3a');for(const s of G.sf)s.mor=Math.min(100,s.mor+30);G.gath=null;tg.ch=1;act(tg)})}
+  if(tg.st==='pantry'&&!hand().some(t=>t.s[t.i]==='pantry'&&(!tg.id||t.id===tg.id))){if(tg.ch)return G.q.shift();return sfx('slurp'),work(1.4,'Ngopi dulu...',()=>{G.en=100;fx(p.x,p.y-80,'Energi penuh','#1f7a3a');G.q.shift()})}
+  if(tg.st==='printer'&&G.ev.printer)return sfx('brak'),work(1,'Brak! Brak!',()=>{G.ev.printer=0;fx(588,150,'Printer pulih','#1f7a3a');tg.ch=1;act(tg)});
   if(tg.st==='atasan'&&kb()){
     const t=G.tasks.find(t=>t.w==='st'&&t.st==='atasan'&&!t.ready)||hand().find(t=>t.s[t.i]==='atasan'&&(!tg.id||t.id===tg.id));
     if(!t){if(!tg.ch)say('Tidak ada yang perlu di-TTE.');return G.q.shift()}
-    return work(.7*(G.ev.nadine>0?2:1),'TTE di Nadine...',()=>{if(G.tasks.includes(t)){if(t.bug){t.bug=false;G.typo++;G.revs++;t.s.splice(t.i,0,'komputer');fx(p.x,p.y-80,'Dikembalikan: typo','#b36b00')}else{t.i++;fx(p.x,p.y-80,'TTE','#1f7a3a')}if(t.w==='st')t.ready=true}tg.ch=1;act(tg)});
+    return work(.7*(G.ev.nadine>0?2:1),'TTE di Nadine...',()=>{if(G.tasks.includes(t)){if(t.bug){t.bug=false;G.typo++;G.revs++;t.s.splice(t.i,0,'komputer');sfx('ehem');fx(p.x,p.y-80,'Dikembalikan: typo','#b36b00')}else{t.i++;sfx('stamp');fx(p.x,p.y-80,'TTE','#1f7a3a')}if(t.w==='st')t.ready=true}tg.ch=1;act(tg)});
   }
   if(tg.st==='meja'){
     const t=G.tasks.find(t=>t.w==='st'&&t.st==='meja'&&(!tg.id||t.id===tg.id));
@@ -387,7 +505,7 @@ function act(tg){
   const S=ST[tg.st];let did=false;
   const cand=hand().filter(t=>t.s[t.i]===tg.st&&(!tg.id||t.id===tg.id));
   if(tg.st==='keluar'){for(const t of cand){complete(t);did=true}}
-  else if(S.auto){for(const t of cand){if(G.tasks.filter(x=>x.w==='st'&&x.st===tg.st).length<S.cap){Object.assign(t,{w:'st',st:tg.st,prog:0,ready:false});did=true;sfx('drop')}else{say('Mejanya penuh berkas!');break}}}
+  else if(S.auto){for(const t of cand){if(G.tasks.filter(x=>x.w==='st'&&x.st===tg.st).length<S.cap){Object.assign(t,{w:'st',st:tg.st,prog:0,ready:false});did=true;sfx(tg.st==='printer'?'print':'drop')}else{say('Mejanya penuh berkas!');break}}}
   else if(S.man&&cand.length){
     const t=cand[0];
     return work(stepT(t,tg.st)*mod(tg.st)*(fn()&&TY[t.ty].butir?.8:1),stepV(t,tg.st),()=>{if(G.tasks.includes(t)&&t.w==='hand'){if(!stepDone(t,p))fx(p.x,p.y-80,'Beres','#1f7a3a')}G.en=Math.max(0,G.en-S.e*(UP().termos?.6:1));tg.ch=1;act(tg)});
@@ -423,10 +541,10 @@ function upd(dt){
     if(t.w==='st'&&!t.ready){const paused=(g.ev.listrik>0&&(t.st==='printer'||t.st==='server'))||(t.st==='printer'&&g.ev.printer)||(t.st==='atasan'&&(g.ev.dinas>0||kb()));if(!paused){t.prog+=dt/(ST[t.st].t*mod(t.st));if(t.prog>=1)finishAuto(t)}}
   }
   for(const t of g.tasks.filter(t=>t.pat<=0))failT(t);
-  if(p.busy){p.busy.e+=dt;p.walk=0;if(p.busy.e>=p.busy.d){const f=p.busy.f;p.busy=null;f()}}
+  if(p.busy){p.busy.e+=dt;p.walk=0;if(g.q[0]&&g.q[0].st==='komputer'&&(g.kT=(g.kT||0)-dt)<=0){g.kT=.06+Math.random()*.1;sfx('key')}if(p.busy.e>=p.busy.d){const f=p.busy.f;p.busy=null;f()}}
   else if(g.q.length){
     const tg=g.q[0],S=ST[tg.st],dx=S.px-p.x,dy=S.py-p.y,d=Math.hypot(dx,dy),sp=speed()*dt;
-    if(d<=sp){p.x=S.px;p.y=S.py;p.walk=0;act(tg)}else{p.x+=dx/d*sp;p.y+=dy/d*sp;if(Math.abs(dx)>2)p.dir=dx<0?-1:1;p.walk+=dt}
+    if(d<=sp){p.x=S.px;p.y=S.py;p.walk=0;act(tg)}else{p.x+=dx/d*sp;p.y+=dy/d*sp;if(Math.abs(dx)>2)p.dir=dx<0?-1:1;p.walk+=dt;if((g.stT=(g.stT||0)-dt)<=0){g.stT=.3;sfx('step')}}
   }else p.walk=0;
   for(const f of g.fx){f.t-=dt;f.y-=dt*28}g.fx=g.fx.filter(f=>f.t>0);
   for(const b of g.bub)b.t-=dt;g.bub=g.bub.filter(b=>b.t>0);
@@ -709,11 +827,11 @@ function itemAt(p){
   const k=hitSt(p.x,p.y);if(k&&(ST[k].auto||k==='meja')){const r=G.tasks.find(t=>t.w==='st'&&t.st===k&&t.ready&&t.ow==null);if(r)return{kind:'ready',id:r.id,st:k}}
   return null;
 }
-cv.addEventListener('pointerdown',e=>{
+cv.addEventListener('pointerdown',e=>{audioOn();
   if(state==='cut'){cutTap(pt(e));return}
   if(state!=='play')return;const p=pt(e);
   if(Math.hypot(p.x-900,p.y-24)<18){if(!RC)pause();return}
-  if(Math.hypot(p.x-938,p.y-24)<18){muted=!muted;return}
+  if(Math.hypot(p.x-938,p.y-24)<18){muted=!muted;setVol();return}
   if(G.wa&&inR(p,waR)){G.wa=null;sfx('pick');return}
   if(fn()){const ib=inbox();for(let i=0;i<ib.length;i++){const r=cardR(i);if(Math.hypot(p.x-(r.x+r.w-12),p.y-(r.y+13))<12&&!TY[ib[i].ty].butir){decline(ib[i]);return}}}
   if(ks()){const ib=inbox();for(let i=0;i<ib.length;i++)if(!TY[ib[i].ty].own)for(let j=0;j<G.sf.length;j++){const b=btnP(i,j);if(Math.hypot(p.x-b.x,p.y-b.y)<12){delegate(ib[i],G.sf[j].i,true);return}}}
@@ -740,7 +858,7 @@ function endPtr(e){
 }
 cv.addEventListener('pointerup',endPtr);cv.addEventListener('pointercancel',()=>{down=null;drag=null});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play'&&!RC)pause()});
-addEventListener('keydown',e=>{if(state==='cut'){if(e.key==='Escape')skipCut();else if(e.key===' '||e.key==='Enter'){e.preventDefault();nextCut()}return}if(e.key==='Escape'||e.key==='p'){if(state==='play'&&!RC)pause();else if(state==='pause')resume()}});
+addEventListener('keydown',e=>{audioOn();if(state==='cut'){if(e.key==='Escape')skipCut();else if(e.key===' '||e.key==='Enter'){e.preventDefault();nextCut()}return}if(e.key==='Escape'||e.key==='p'){if(state==='play'&&!RC)pause();else if(state==='pause')resume()}});
 
 /* ---------- Screens ---------- */
 const stars=n=>'★'.repeat(n)+'☆'.repeat(3-n);
@@ -756,7 +874,7 @@ function menu(){
   <p class="wk">Minggu 2 · Kasubbag <small>${prog.un<6?'(menunggu SK pelantikan)':'(punya staf!)'}</small></p><div class="days">${[5,6,7,8,9].map(dayB).join('')}</div>
   <p class="wk">Minggu 3 · Fungsional <small>${prog.un<11?'(menunggu penyetaraan jabatan)':'(kejar angka kredit)'}</small></p><div class="days">${[10,11,12,13,14].map(dayB).join('')}</div>
   <p class="wk">Minggu 4 · Kabag <small>${prog.un<16?'(menunggu seleksi terbuka)':'(ruang kaca!)'}</small></p><div class="days">${[15,16,17,18,19].map(dayB).join('')}</div>
-  <div class="row"><button class="b" data-a="go">Mulai ${LV[cur].d} (${['Staf','Kasubbag','Fungsional','Kabag'][cur/5|0]})</button><button class="b alt" data-a="shop">Toko Tukin</button><button class="b alt" data-a="help">Cara main</button>${document.fullscreenEnabled?`<button class="b alt" data-a="fs">${document.fullscreenElement?'Keluar layar penuh':'Layar penuh'}</button>`:''}<button class="b alt" data-a="cs" aria-pressed="${prog.cs!==false}">Cerita: ${prog.cs===false?'Mati':'Aktif'}</button>${canRace()?'<button class="b alt" data-a="race">Balapan SKP</button>':''}<span class="tk">Tukin: ${prog.tukin}</span></div>`);
+  <div class="row"><button class="b" data-a="go">Mulai ${LV[cur].d} (${['Staf','Kasubbag','Fungsional','Kabag'][cur/5|0]})</button><button class="b alt" data-a="shop">Toko Tukin</button><button class="b alt" data-a="help">Cara main</button><button class="b alt" data-a="snd">Suara</button>${document.fullscreenEnabled?`<button class="b alt" data-a="fs">${document.fullscreenElement?'Keluar layar penuh':'Layar penuh'}</button>`:''}<button class="b alt" data-a="cs" aria-pressed="${prog.cs!==false}">Cerita: ${prog.cs===false?'Mati':'Aktif'}</button>${canRace()?'<button class="b alt" data-a="race">Balapan SKP</button>':''}<span class="tk">Tukin: ${prog.tukin}</span></div>`);
 }
 function help(){
   show(`<h2>Cara main</h2><ol>
@@ -871,13 +989,13 @@ function pfPrev(){const c=document.getElementById('pf-cv');if(!c)return;const ol
 function pfSave(){const nm=(draft.nm||'').trim().replace(/\s+/g,' ');if(!nm){document.getElementById('pf-err').textContent='Nama wajib diisi. Seperti NIP, tidak bisa kosong.';return}prog.pf={nm,g:draft.g,hj:draft.g==='P'&&!!draft.hj,foto:draft.foto||''};saveP();loadFoto();menu()}
 ov.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
-  if(!ac)sfx('pick');
+  audioOn();sfx('pick');
   if(b.dataset.d){intro(+b.dataset.d);return}
   if(b.dataset.a==='pfsave'){pfSave();return}
   if(b.dataset.a==='prof'){profile(false);return}
   if(b.dataset.buy){const u=UPS.find(x=>x.k===b.dataset.buy);if(u&&prog.tukin>=u.c&&!prog.up[u.k]){prog.tukin-=u.c;prog.up[u.k]=1;saveP();sfx('done')}shop();return}
   const a=b.dataset.a,li=G?G.li:0;
-  ({...RACT,fs:()=>{const d=document.documentElement;const p=document.fullscreenElement?document.exitFullscreen():d.requestFullscreen({navigationUI:'hide'}).then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(_){}});Promise.resolve(p).catch(()=>{}).then(()=>setTimeout(menu,250))},cs:()=>{prog.cs=prog.cs===false;saveP();menu()},go:()=>intro(Math.min(prog.un,LV.length)-1),shop,help,menu,start,resume,retry:()=>intro(li,1),next:()=>intro(Math.min(li+1,LV.length-1))})[a]?.();
+  ({...RACT,snd:sound,sndtest:()=>{sfx(SFXDEMO[demoI++%SFXDEMO.length],4)},fs:()=>{const d=document.documentElement;const p=document.fullscreenElement?document.exitFullscreen():d.requestFullscreen({navigationUI:'hide'}).then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(_){}});Promise.resolve(p).catch(()=>{}).then(()=>setTimeout(menu,250))},cs:()=>{prog.cs=prog.cs===false;saveP();menu()},go:()=>intro(Math.min(prog.un,LV.length)-1),shop,help,menu,start,resume,retry:()=>intro(li,1),next:()=>intro(Math.min(li+1,LV.length-1))})[a]?.();
 });
 
 /* ---------- Balapan SKP (multiplayer via room) ---------- */
@@ -1026,10 +1144,10 @@ const KID1={sh:'#f2c94c',hair:'#2a1d14',s:1.2},KID2={sh:'#7fc6ee',lh:1,hair:'#2a
 function runCut(k,done,o){
   if(prog.cs===false||RC){done();return}
   CUT={k,sc:k==='pagi'?['rumah','krl','ojol']:['sambut','makan','pijat'],i:0,t:0,done,night:k==='malam',o:o||{}};
-  hide();state='cut';drag=null;down=null;sfx('new');
+  hide();state='cut';drag=null;down=null;cutSfx();
 }
 function cutUpd(dt){if(!CUT)return;CUT.t+=dt;if(CUT.t>=CDUR[CUT.sc[CUT.i]])nextCut()}
-function nextCut(){if(!CUT)return;CUT.i++;CUT.t=0;if(CUT.i>=CUT.sc.length){const d=CUT.done;CUT=null;d()}else sfx('pick')}
+function nextCut(){if(!CUT)return;CUT.i++;CUT.t=0;if(CUT.i>=CUT.sc.length){const d=CUT.done;CUT=null;d()}else cutSfx()}
 function skipCut(){if(!CUT)return;CUT.i=CUT.sc.length-1;nextCut()}
 function cutTap(p){if(p.x>=836&&p.y<=52)skipCut();else nextCut()}
 const me0=()=>({...look(),sh:G.L.sh,bt:G.L.bt,kh:!G.L.bt&&G.L.sh==='#a8935a',id:1,tie:!!G.L.rk&&!isP()});
