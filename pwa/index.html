@@ -266,6 +266,9 @@ function sfx(k,n){
     case'mic':O('sine',2300,0,.9,.035,{to:3300});nz(t+1,.06,.22,'lowpass',450);nz(t+1.3,.06,.22,'lowpass',450);break;
     case'powerdown':O('sawtooth',420,0,.9,.08,{lp:1400,to:38});break;
     case'powerup':O('sawtooth',55,0,.7,.06,{lp:1600,to:620});O('sine',1320,.7,.2,.06);break;
+    case'rain':nz(t,3.6,.07,'highpass',2500);nz(t,3.6,.05,'lowpass',500);break;
+    case'alarm':for(let i=0;i<8;i++)O('square',2000,i*.18,.09,.035,{lp:3500});break;
+    case'meow':O('sawtooth',620,0,.5,.06,{lp:1800,to:900,tt:.2});O('sawtooth',900,.25,.3,.05,{lp:1700,to:560});break;
     case'bell':O('sine',1568,0,.9,.05);O('sine',1568*2.76,0,.4,.015);break;
   }}catch(e){}
 }
@@ -323,7 +326,7 @@ function sched(){
   const tm=play?(G.lembur?1.12:1+.12*clamp((G.t/G.L.dur-.8)/.2,0,1)):1;
   while(mus.next<now+.15){const sd=60/(S.bpm*tm)/4,sw=S.sw||0;playStep(S,mus.i,mus.next,sd,tense,play&&G.lembur);mus.next+=sd*(mus.i%2?1-sw:1+sw);mus.i++}
 }
-function cutSfx(){if(!CUT)return;const k=CUT.sc[CUT.i];sfx({rumah:'rooster',krl:'krl',ojol:'horn',sambut:'new',makan:'ready',pijat:'pick'}[k]||'pick')}
+function cutSfx(){if(!CUT)return;const k=CUT.sc[CUT.i];sfx({rumah:'rooster',krl:'krl',ojol:'horn',sambut:'new',makan:'ready',pijat:'pick',hujan:'rain',telat:'alarm',motor:'horn',bus:'horn',absen:'bad',apel:'mic',kucing:'meow',tv:'pick',pr:'pick',tidur:'pick',hp:'wa'}[k]||'pick')}
 function sound(){
   state='menu';
   show(`<h2>Suara</h2><p class="sub">Musik dan efek dibuat langsung oleh game, tanpa file rekaman. Musik berubah mengikuti jabatan, kejadian kantor, dan jam pulang.</p>
@@ -1149,14 +1152,16 @@ const RACT={
 
 /* ---------- Cerita pagi & malam ---------- */
 let CUT=null;
-const CDUR={rumah:4.2,krl:3.8,ojol:3.8,sambut:3,makan:3.2,pijat:3.2};
+const CDUR={rumah:4.2,krl:3.8,ojol:3.8,sambut:3,makan:3.2,pijat:3.2,hujan:4,telat:3.6,motor:3.8,bus:3.6,absen:3.8,apel:3.8,kucing:3.4,tv:3.4,pr:3.4,tidur:3.4,hp:3.6};
+const CSET={pagi:[['rumah','hujan','telat'],['krl','motor','bus'],['ojol','absen','apel']],malam:[['sambut','kucing'],['makan','tv','pr'],['pijat','tidur','hp']]},lastCut={};
+function pickCut(k){if(k==='pagi'&&!lastCut.pagi&&G&&G.li===0){lastCut.pagi='rumah,krl,ojol';return['rumah','krl','ojol']}let sc;for(let n=0;n<8;n++){sc=CSET[k].map(a=>pick(a));if(sc[1]==='motor'&&sc[2]==='ojol')continue;if(sc.join()!==lastCut[k])break}lastCut[k]=sc.join();return sc}
 const isP=()=>!!(prog.pf&&prog.pf.g==='P');
 const ortu=()=>isP()?'Ibu':'Ayah',pang=()=>isP()?'Bu':'Yah';
 const spouse=()=>isP()?{sh:'#4f6d8f',hair:'#1d1a18'}:{sh:'#e48aa6',hj:'#9c3b5a'};
 const KID1={sh:'#f2c94c',hair:'#2a1d14',s:1.2},KID2={sh:'#7fc6ee',lh:1,hair:'#2a1d14',s:1.08},AS=1.9;
 function runCut(k,done,o){
   if(prog.cs===false||RC){done();return}
-  CUT={k,sc:k==='pagi'?['rumah','krl','ojol']:['sambut','makan','pijat'],i:0,t:0,done,night:k==='malam',o:o||{}};
+  CUT={k,sc:pickCut(k),i:0,t:0,done,night:k==='malam',o:{...(o||{}),rev:pick(REV),wa:[pick(WA),pick(WA),pick(WA)],n:120+(Math.random()*300|0)}};
   hide();state='cut';drag=null;down=null;cutSfx();
 }
 function cutUpd(dt){if(!CUT)return;CUT.t+=dt;if(CUT.t>=CDUR[CUT.sc[CUT.i]])nextCut()}
@@ -1271,10 +1276,146 @@ function scPijat(t,u){
   if(u<.7)cbub(300,380,'Aduh... yang kiri, yang kiri. Nah, di situ.');else{tx('z',250,400-(t*20%30),24,'#fff','center',800);tx('Z',275,375-(t*20%30),32,'#fff','center',800)}
   caption('21.00 · Dipijat. Satu-satunya tunjangan yang tidak pernah dipotong.');
 }
+/* --- variasi adegan: tiap pagi dan malam dirangkai acak dari beberapa pilihan --- */
+function rain(t){ctx.strokeStyle='rgba(255,255,255,.45)';ctx.lineWidth=2;ctx.beginPath();for(let i=0;i<110;i++){const x=(i*83)%(W+60),y=((i*137)+t*900)%(H+40)-30;ctx.moveTo(x,y);ctx.lineTo(x-7,y+24)}ctx.stroke()}
+function payung(x,y,r,c){ctx.strokeStyle='#3b3b46';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,y+r*1.5);ctx.arc(x+6,y+r*1.5,6,Math.PI,0,true);ctx.stroke();ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,Math.PI,0);for(let i=0;i<4;i++)ctx.arc(x+r-r/4-i*r/2,y,r/4,0,Math.PI,true);ctx.fill();circ(x,y-r,3,'#3b3b46')}
+function moto(x,y,c,o,s,hc){ctx.save();ctx.translate(x,y);ctx.scale(s,s);circ(-46,0,16,'#222');circ(-46,0,6,'#999');circ(46,0,16,'#222');circ(46,0,6,'#999');rr(-54,-34,112,22,10,c);rr(-40,-40,60,10,5,'#111');rr(30,-52,26,26,7,c);rr(50,-60,5,20,2,'#555');ctx.restore();
+  if(o){person(x-20*s,y-20*s,{...o,s,sit:1,dir:1});helmet(x-20*s,y-20*s,hc||'#2f7fd1',s)}}
+function car(x,y,c){rr(x-45,y-78,90,34,12,c);rr(x-38,y-72,36,24,5,'#bfe0f0');rr(x+4,y-72,34,24,5,'#bfe0f0');rr(x-72,y-50,144,40,12,c);circ(x-44,y-8,15,'#222');circ(x+44,y-8,15,'#222');circ(x-44,y-8,6,'#999');circ(x+44,y-8,6,'#999');rr(x+62,y-42,10,8,3,'#ffe39a')}
+function heads(wx,wy,sd){for(let k=0;k<3;k++){const hx=wx+12+k*25,hy=wy+44+((sd+k)%3)*6;circ(hx,hy+24,13,['#4f8a5b','#5b6b8a','#8a5b6b','#6b5a50'][(sd+k)%4]);circ(hx,hy,9,'#e2ad7f');ctx.fillStyle=(sd+k)%3===0?'#3b4c8a':'#1d1a18';ctx.beginPath();ctx.arc(hx,hy-((sd+k)%3===0?0:2),(sd+k)%3===0?10.5:9.5,Math.PI,0);ctx.fill()}}
+function kucing(x,y,t,run){const b=run?Math.abs(Math.sin(t*16))*-5:0;ctx.save();ctx.translate(x,y+b);ctx.fillStyle='rgba(0,0,0,.2)';ctx.beginPath();ctx.ellipse(0,4-b,26,5,0,0,7);ctx.fill();
+  ctx.strokeStyle='#e8913a';ctx.lineWidth=7;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(22,-16);ctx.quadraticCurveTo(40,-30+Math.sin(t*8)*6,34,-48);ctx.stroke();
+  const l=run?Math.sin(t*16)*6:0;ctx.fillStyle='#e8913a';ctx.fillRect(-16+l,-12,6,14);ctx.fillRect(12-l,-12,6,14);ctx.beginPath();ctx.ellipse(0,-18,26,13,0,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(-6,-13,12,6,0,0,7);ctx.fill();
+  circ(-26,-32,14,'#e8913a');ctx.fillStyle='#e8913a';for(const d of[-1,1]){ctx.beginPath();ctx.moveTo(-26+d*4,-44);ctx.lineTo(-26+d*13,-52);ctx.lineTo(-26+d*13,-38);ctx.closePath();ctx.fill()}
+  circ(-31,-34,2,'#1d1a18');circ(-22,-34,2,'#1d1a18');circ(-26,-28,2,'#d9606f');ctx.restore()}
+function bedroom(){interior(true);ctx.fillStyle='rgba(10,12,40,.55)';ctx.fillRect(0,0,W,H);rr(170,416,420,84,8,'#3b4c8a');rr(170,404,420,20,8,'#4a5d9e');rr(200,436,120,32,12,'#eef0f2','#c9ccd6',1)}
+function lying(){ctx.save();ctx.translate(400,452);ctx.rotate(-Math.PI/2);person(0,0,{...me0(),s:1.8,dir:1});ctx.restore();rr(336,418,240,54,16,'#6f86c6')}
+function scHujan(t,u){
+  grad('#6f7f8f','#aab6c0',0,470);for(const [cx,cy,r] of[[140,90,40],[200,80,50],[270,96,38],[620,70,44],[690,64,52],[760,80,40]])circ(cx,cy,r,'#5d6b79');
+  ctx.fillStyle='#6f9a5a';ctx.fillRect(0,470,W,130);ctx.fillStyle='#8f8470';ctx.fillRect(0,500,W,40);
+  for(const [px,pw] of[[520,70],[760,90]]){ctx.fillStyle='rgba(190,215,235,.7)';ctx.beginPath();ctx.ellipse(px,522,pw,9,0,0,7);ctx.fill();ctx.strokeStyle='rgba(255,255,255,.6)';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(px,522,(t*40%30)+8,(t*12%9)+2,0,0,7);ctx.stroke()}
+  house(40,470,false);
+  const walk=u>.35,px=walk?430+(u-.35)/.65*600:430;
+  person(355,512,{...spouse(),s:AS,dir:1});
+  person(250,516,{...KID1,dir:1});wave(250,516,{...KID1,dir:1},t);person(195,516,{...KID2,dir:1});wave(195,516,{...KID2,dir:1},t,1.5);
+  person(px,516,{...me0(),s:AS,dir:1,walk:walk?t:0});payung(px+4,376,62,'#b3261e');
+  rain(t);
+  if(u<.45)cbub(355,378,'Payungnya, '+pang()+'! Sepatunya bungkus plastik saja.');else cbub(230,420,'Dadah '+ortu()+'! Jangan kehujanan!');
+  caption('05.40 · Hujan subuh. Absen tidak kenal cuaca.');
+}
+function scTelat(t,u){
+  interior(false);
+  rr(70,380,250,96,10,'#e9e2d6','#c9bfb5',2);rr(80,366,80,30,12,'#fff','#ddd',1);rr(150,392,170,70,10,'#e48a6a');
+  const sh=Math.sin(t*70)*3;rr(360,420,70,60,4,'#8a5a32');ctx.save();ctx.translate(395+sh,384);circ(-18,-30,9,'#d42a20');circ(18,-30,9,'#d42a20');circ(0,0,32,'#d42a20');circ(0,0,24,'#fff');tx('05.55',0,1,15,'#b3261e','center',800);ctx.restore();
+  if((t*6|0)%2){tx('KRIIING!',395,318,18,'#b3261e','center',800)}
+  const px=Math.min(980,180+u*820);person(px,516,{...me0(),s:AS,dir:1,walk:t*1.6});rr(px+8,516-52*AS,18,13,3,'#e0a85a','#a8743a',1.5);
+  person(840,512,{...spouse(),s:AS,dir:-1});person(700,516,{...KID1,dir:-1});
+  if(u<.5)cbub(840,378,'Sudah jam berapa ini, '+pang()+'?!');else cbub(700,420,ortu()+', kaus kakinya beda warna!');
+  caption('05.55 · Alarm bunyi lima kali. Yang terdengar cuma yang kelima.');
+}
+function scMotor(t,u){
+  grad('#f6c48a','#ffe9c7',0,430);circ(780,150,40,'#fff3c4');
+  for(let i=0;i<9;i++){const x=i*112-20,h=110+(i*61)%150;rr(x,430-h,96,h,3,['#c9a98f','#b8a8b4','#d8b895','#b7a888'][i%4]);ctx.fillStyle='rgba(255,255,255,.5)';for(let j=0;j<6;j++)ctx.fillRect(x+10+(j%3)*28,430-h+14+(j/3|0)*28,18,14)}
+  ctx.fillStyle='#5b5f66';ctx.fillRect(0,430,W,170);ctx.fillStyle='#fff';for(let i=0;i<8;i++)ctx.fillRect(i*140+20,512,70,5);
+  const j=k=>Math.sin(t*30+k)*1.2;
+  [['#c0392b',90],['#2f7fd1',300],['#e9e9e9',520],['#1f9d55',750]].forEach(([c,x],k)=>car(x,500+j(k),c));
+  const step=Math.min(1,Math.max(0,(u-.55)*6)),mx=470+step*24;
+  moto(180,572+j(5),'#7a3fc0',{sh:'#d08a2c',hair:'#111'},1.3,'#f2c94c');moto(mx,572+j(6),'#2a2f3a',me0(),1.3);moto(820,572+j(7),'#c0392b',{sh:'#4f8a5b',hair:'#111'},1.3,'#1f2937');
+  for(let i=0;i<3;i++){const a=(t*1.2+i/3)%1;ctx.globalAlpha=.5*(1-a);circ(mx-80-a*40,560-a*20,8+a*14,'#ddd');ctx.globalAlpha=1}
+  if(u<.5)cbub(690,360,'Tiiin! Tiiin!');else cbub(mx,430,'Maju tiga meter. Alhamdulillah.');
+  caption('06.40 · Macet. Maju tiga meter, berhenti sepuluh menit.');
+}
+function scBus(t,u){
+  grad('#8ecdf0','#e9f6fc',0,440);
+  for(let i=0;i<10;i++){const x=((i*130-t*160)%1300+1300)%1300-130,h=120+(i*61)%140;rr(x,440-h,110,h,3,['#c9b48f','#a9b8c4','#d8c3a5','#b7c9a8'][i%4]);ctx.fillStyle='rgba(255,255,255,.6)';for(let j=0;j<6;j++)ctx.fillRect(x+12+(j%3)*32,440-h+14+(j/3|0)*30,20,16)}
+  ctx.fillStyle='#5b5f66';ctx.fillRect(0,440,W,160);ctx.fillStyle='#fff';for(let i=0;i<10;i++){const x=((i*140-t*560)%1400+1400)%1400-140;ctx.fillRect(x,560,80,6)}
+  const b=Math.sin(t*14)*1.5;ctx.save();ctx.translate(0,b);
+  rr(70,230,820,240,26,'#e8eef4','#8a96a3',2);ctx.fillStyle='#2f7fd1';ctx.fillRect(72,400,816,26);ctx.fillStyle='#f2c94c';ctx.fillRect(72,426,816,6);tx('BUS KOTA · JURUSAN KANTOR',480,413,15,'#fff','center',800);
+  rr(820,250,60,120,10,'#bfe0f0','#55606e',3);
+  for(let w=0;w<7;w++){const wx=100+w*102,wy=258;rr(wx,wy,86,120,8,'#cfe8f5','#55606e',3);ctx.save();ctx.beginPath();ctx.rect(wx+3,wy+3,80,114);ctx.clip();
+    if(w===3){person(wx+40,wy+190,{...me0(),s:AS,dir:1});ctx.strokeStyle=G.L.sh;ctx.lineWidth=10;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(wx+60,wy+108);ctx.lineTo(wx+64,wy+30);ctx.stroke();circ(wx+64,wy+26,6,'#d9a074');ctx.strokeStyle='#888';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(wx+64,wy+3);ctx.lineTo(wx+64,wy+20);ctx.stroke()}
+    else{heads(wx+2,wy+56,w*3);heads(wx+2,wy+12,w*5+1)}
+    ctx.restore()}
+  circ(190,472,26,'#2a2a2a');circ(190,472,10,'#999');circ(760,472,26,'#2a2a2a');circ(760,472,10,'#999');ctx.restore();
+  if(u>.2)cbub(850,240,'Belakang masih kosong! Geser, geser!');
+  caption('06.20 · Bus kota. Dapat tempat duduk adalah rezeki pagi.');
+}
+function scAbsen(t,u){
+  grad('#ece6da','#dcd4c4',0,430);ctx.fillStyle='#bfb4a2';ctx.fillRect(0,430,W,170);ctx.strokeStyle='rgba(0,0,0,.08)';ctx.lineWidth=2;ctx.beginPath();for(let x=0;x<W;x+=80){ctx.moveTo(x,430);ctx.lineTo(x-60,600)}ctx.stroke();
+  rr(80,90,420,56,6,'#b3261e');tx('INSTANSI PEMERINTAH FIKTIF',290,118,22,'#fff','center',800);rr(140,160,300,30,6,'#f6f6f2');tx('Datang tepat waktu adalah ibadah',290,175,13,'#7a1a14','center',700);
+  const ok=u>.58;rr(612,260,80,120,10,'#2a2f3a');rr(622,272,60,34,4,ok?'#7ee0a1':'#ff8a80');tx(ok?'OK':'ULANGI',652,289,12,'#1d1a18','center',800);circ(652,340,14,'#5a6170');circ(652,340,9,ok?'#34c759':'#f2a20c');
+  rr(730,300,120,44,8,'#1b1b1f');tx(ok?'07.29.58':'07.29.4'+(u*20%10|0),790,322,20,'#ffd36b','center',800);
+  const q=[[330,{sh:'#4f8a5b',hair:'#111'}],[410,{sh:'#c85a7c',hj:'#3b4c8a'}],[480,{sh:'#5b6b8a',hair:'#2a1d14',gl:1}]];
+  for(const [x,o] of q)person(x,520,{...o,s:1.7,dir:1});
+  const px=580;person(px,520,{...me0(),s:AS,dir:1});ctx.strokeStyle=G.L.sh;ctx.lineWidth=11;ctx.lineCap='round';const fy=340+(ok?0:Math.sin(t*14)*4);ctx.beginPath();ctx.moveTo(px+18,520-76);ctx.lineTo(642,fy);ctx.stroke();circ(645,fy,7,'#d9a074');
+  if(!ok)cbub(652,250,'"Silakan ulangi." (ketiga kalinya)');else cbub(652,250,'"Terima kasih." Dua detik sebelum telat.');
+  caption('07.29 · Absen sidik jari. Jari kering, mesin ragu.');
+}
+function scApel(t,u){
+  grad('#9fd3f0','#e6f4fb',0,400);circ(820,90,36,'#fff3c4');
+  rr(300,170,600,230,4,'#f3e3c3','#a88a5c',2);ctx.fillStyle='#b5543a';ctx.fillRect(290,160,620,16);for(let j=0;j<10;j++)rr(320+(j%5)*112,196+(j/5|0)*90,80,56,3,'#9fd3f0');
+  ctx.fillStyle='#cfc6b0';ctx.fillRect(0,400,W,200);
+  ctx.fillStyle='#ccc';ctx.fillRect(118,120,6,350);const fw=Math.sin(t*5)*4;ctx.fillStyle='#d42a20';ctx.beginPath();ctx.moveTo(124,126);ctx.quadraticCurveTo(160,126+fw,196,128);ctx.lineTo(196,148);ctx.quadraticCurveTo(160,146+fw,124,146);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(124,146);ctx.quadraticCurveTo(160,146+fw,196,148);ctx.lineTo(196,168);ctx.quadraticCurveTo(160,166+fw,124,166);ctx.fill();
+  person(230,470,{sh:'#1f2937',tie:1,gl:1,hair:'#555',s:1.8,dir:1});rr(200,400,64,74,4,'#8a5a32');rr(196,396,72,10,3,'#6d4526');ctx.strokeStyle='#333';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(250,400);ctx.lineTo(262,372);ctx.stroke();circ(263,369,5,'#333');
+  const SH=['#a8935a','#a8935a','#3f6fa8','#a8935a','#9c3b2a','#a8935a'];
+  for(let r=0;r<3;r++)for(let c=0;c<6;c++){const x=400+c*92+r*14,y=470+r*48;if(r===1&&c===2){person(x,y,{...me0(),s:1.5,dir:-1});if(u>.5){ctx.fillStyle='#7fc6ee';ctx.beginPath();ctx.arc(x-12,y-96,4,0,7);ctx.fill()}}else person(x,y,{sh:SH[(c+r)%6],kh:SH[(c+r)%6]==='#a8935a',hair:'#1d1a18',hj:(c*3+r)%4===0?'#2f6f5e':0,s:1.5,dir:-1,id:1})}
+  cbub(240,330,u<.5?'Saya tidak akan lama...':'...dan yang ketujuh belas...');
+  caption('07.30 · Apel pagi. Amanatnya "singkat saja", empat puluh menit.');
+}
+function scKucing(t,u){
+  grad('#141b3a','#3a3f6b',0,470);stars0(t);circ(820,90,28,'#fff7d6');
+  ctx.fillStyle='#3e5f3a';ctx.fillRect(0,470,W,130);ctx.fillStyle='#6b6050';ctx.fillRect(0,500,W,40);house(40,470,true);
+  const px=Math.max(520,980-u*1000),kx=Math.min(px-80,260+u*700),run=kx<px-80;
+  person(300,512,{...spouse(),s:AS,dir:1});ctx.strokeStyle=spouse().sh;ctx.lineWidth=7;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(318,512-76);ctx.lineTo(306,512-98);ctx.stroke();circ(305,512-100,4,'#d9a074');
+  kucing(kx,520,t,run);person(px,516,{...me0(),s:AS,dir:-1,walk:px>520?t:0});
+  if(u<.45)cbub(kx-20,440,'Meooong!');else cbub(300,378,'Sst... anak-anak sudah tidur. Makanannya di meja.');
+  caption(CUT.o.lembur?'20.15 · Pulang lembur. Yang masih bangun cuma si Belang.':'18.35 · Yang paling setia menyambut: si Belang.');
+}
+function scTv(t,u){
+  interior(true);ctx.fillStyle='rgba(20,20,50,.35)';ctx.fillRect(0,0,W,H);
+  rr(40,300,190,130,8,'#1b1b1f');const fl=.75+.25*Math.sin(t*9)*Math.sin(t*3.1);ctx.globalAlpha=fl;rr(50,310,170,100,4,'#9fd3f0');ctx.globalAlpha=1;
+  rr(50,384,170,26,0,'#b3261e');ctx.save();ctx.beginPath();ctx.rect(50,384,170,26);ctx.clip();tx('BERITA: Rapat koordinasi membahas jadwal rapat koordinasi',220-(t*70%560),397,12,'#fff','left',800);ctx.restore();
+  person(136,380,{sh:'#1f2937',tie:1,s:.9,sit:1,hair:'#333'});rr(80,430,110,40,4,'#5c361e');
+  ctx.fillStyle=`rgba(159,211,240,${.12*fl})`;ctx.beginPath();ctx.moveTo(220,310);ctx.lineTo(760,250);ctx.lineTo(760,560);ctx.lineTo(220,410);ctx.fill();
+  rr(300,346,440,80,22,'#5b6b8a');
+  person(370,474,{...me0(),s:AS,sit:1,dir:-1});person(470,474,{...spouse(),s:AS,sit:1,dir:-1});person(570,462,{...KID1,s:1.4,sit:1,dir:-1});person(640,462,{...KID2,s:1.25,sit:1,dir:-1});
+  rr(290,420,460,60,18,'#4a5878');rr(548,432,12,22,3,'#222');
+  if(u<.5)cbub(570,330,ortu()+', kantornya kayak kantor '+ortu()+'!');else cbub(370,320,'Bukan. Kantor '+ortu()+' rapatnya lebih banyak.');
+  caption('19.30 · Nonton TV bareng. Remote dikuasai yang paling kecil.');
+}
+function scPr(t,u){
+  interior(false);ctx.strokeStyle='#555';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(480,0);ctx.lineTo(480,60);ctx.stroke();ctx.fillStyle='#f2c94c';ctx.beginPath();ctx.moveTo(450,90);ctx.lineTo(510,90);ctx.lineTo(492,60);ctx.lineTo(468,60);ctx.closePath();ctx.fill();
+  person(400,462,{...KID1,s:1.4,sit:1,dir:1});person(560,474,{...me0(),s:AS,sit:1,dir:-1});
+  rr(260,430,460,22,6,'#8a5a32');ctx.fillStyle='#6d4526';ctx.fillRect(280,452,14,80);ctx.fillRect(686,452,14,80);
+  ctx.save();ctx.translate(470,424);ctx.rotate(-.06);rr(-50,-8,100,12,2,'#fff','#c9bfb5',1);tx('7 × 8 = ?',-28,-3,11,'#2563a8','left',800);ctx.restore();
+  ctx.strokeStyle='#f2c94c';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(430,420);ctx.lineTo(446+Math.sin(t*10)*3,404);ctx.stroke();
+  if(u>.5){tx('?',600,330-(t*10%10),34,'#b3261e','center',800);tx('?',630,310-(t*12%10),24,'#b3261e','center',800)}
+  if(u<.5)cbub(400,330,ortu()+', kenapa kantor '+ortu()+' rapatnya banyak sekali?');else cbub(560,320,'Hmm... kerjakan PR-mu dulu, ya.');
+  caption('19.45 · Menemani PR. Matematika kelas 4 ternyata susah.');
+}
+function scTidur(t,u){
+  bedroom();lying();
+  for(const [x,y,r] of[[330,350,8],[360,320,12]])circ(x,y,r,'#fff');
+  ctx.fillStyle='#fff';ctx.beginPath();for(const [x,y,r] of[[520,210,70],[600,180,80],[690,210,70],[560,260,60],[650,262,64]]){ctx.moveTo(x+r,y);ctx.arc(x,y,r,0,7)}ctx.fill();
+  rr(500,170,190,96,8,'#fffef9','#d9d2c4',2);tx('NOTA DINAS',595,190,13,'#2b1d16','center',800);wrap(CUT.o.rev||'Margin kiri kurang 0,5 cm.',170,11).slice(0,3).forEach((l,i)=>tx(l,510,212+i*14,11,'#6b5a50','left',600));
+  ctx.save();ctx.translate(650,240);ctx.rotate(-.2);rr(-46,-14,92,28,6,null,'#c0392b',3);tx('REVISI',0,1,16,'#c0392b','center',800);ctx.restore();
+  tx('z',250,380-(t*20%30),24,'#fff','center',800);tx('Z',275,355-(t*20%30),32,'#fff','center',800);
+  if(u>.55)cbub(300,420,'Siap, Pak... segera... Bookman Old Style...');
+  caption('22.00 · Tidur. Di mimpi pun masih diminta revisi.');
+}
+function scHp(t,u){
+  bedroom();lying();
+  ctx.fillStyle='rgba(180,220,255,.16)';ctx.beginPath();ctx.moveTo(300,380);ctx.lineTo(220,470);ctx.lineTo(360,470);ctx.fill();
+  ctx.save();ctx.translate(300,372);ctx.rotate(.3);rr(-16,-26,32,52,6,'#1b1b1f');rr(-13,-22,26,42,3,'#cdeee0');ctx.restore();
+  const m=CUT.o.wa||WA.slice(0,3);
+  m.forEach((s,i)=>{const a=clamp(u*3.4-i,0,1);if(!a)return;ctx.globalAlpha=Math.min(1,a*2);const y=300-i*62-a*20;rr(380,y,360,46,10,'#fff');rr(380,y,8,46,[10,0,0,10],'#1f7a5a');tx('Grup Kantor (Resmi) 2',396,y+13,10,'#1f7a5a','left',800);tx(fitT(s,330,12,600),396,y+31,12,'#2b1d16','left',600);ctx.globalAlpha=1});
+  rr(560,70,180,30,15,'#1f7a5a');tx((CUT.o.n||214)+Math.floor(u*12)+' pesan belum dibaca',650,85,12,'#fff','center',800);
+  caption('22.30 · Grup WA kantor masih ramai. "Siap, terima kasih infonya."');
+}
 function drawCut(now){
   if(!CUT)return;const k=CUT.sc[CUT.i],t=CUT.t,u=clamp(t/CDUR[k],0,1);
   ctx.fillStyle='#120c0a';ctx.fillRect(0,0,CW,H);ctx.save();ctx.translate(OX/2,0);ctx.save();ctx.beginPath();ctx.rect(0,0,W,H);ctx.clip();
-  ({rumah:scRumah,krl:scKrl,ojol:scOjol,sambut:scSambut,makan:scMakan,pijat:scPijat})[k](t,u);
+  ({rumah:scRumah,krl:scKrl,ojol:scOjol,sambut:scSambut,makan:scMakan,pijat:scPijat,hujan:scHujan,telat:scTelat,motor:scMotor,bus:scBus,absen:scAbsen,apel:scApel,kucing:scKucing,tv:scTv,pr:scPr,tidur:scTidur,hp:scHp})[k](t,u);
   ctx.restore();
   if(t<.35){ctx.fillStyle=`rgba(0,0,0,${1-t/.35})`;ctx.fillRect(0,0,W,H)}
   ctx.restore();cutUI();ctx.restore();
