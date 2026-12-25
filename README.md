@@ -1,0 +1,27 @@
+# Office Rush
+
+Game manajemen waktu bertema kantor pemerintah. Satu berkas sumber: `index.html`.
+
+## Tiga tempat terbit
+
+| Versi | Cara membangun | Cara memperbarui |
+|---|---|---|
+| Artifact Claude (termasuk Balapan SKP) | tidak perlu | diperbarui lewat Claude |
+| Blogspot (office-rush.blogspot.com) | `node scripts/blogger.mjs` | tempel `dist/tema-blogger.xml` di Blogger > Tema > Edit HTML |
+| PWA (GitHub Pages) | `node scripts/pwa.mjs` | commit dan push ke `main`; GitHub Actions menerbitkan folder `pwa/` |
+
+Jalankan perintah dari folder ini. Butuh Node.js 18 atau lebih baru.
+
+## PWA
+
+- `pwa/` berisi game, `manifest.webmanifest`, `sw.js` (offline), dan ikon.
+- Service worker mengambil halaman dari jaringan dulu, jadi pembaruan sampai saat pemain online; saat offline, pakai salinan terakhir.
+- Ikon dibuat dari `scripts/ikon.html` dan cukup dibuat sekali.
+- Mode Balapan SKP hanya ada di artifact Claude; di PWA dan Blogspot tombolnya tersembunyi.
+- Progres pemain tersimpan di browser/perangkat masing-masing, terpisah antara artifact, Blogspot, dan PWA.
+
+## Menyiapkan GitHub Pages (sekali saja)
+
+1. Buat repository baru di GitHub, misalnya `office-rush`.
+2. Di repository: Settings > Pages > Source: **GitHub Actions**.
+3. Push folder ini ke branch `main`. Alamatnya: `https://<username>.github.io/office-rush/`.

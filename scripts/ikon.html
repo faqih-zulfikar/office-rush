@@ -1,0 +1,19 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:transparent}canvas{display:block}</style></head><body>
+<canvas id="c" width="512" height="512"></canvas>
+<script>
+// Ikon Office Rush. Buka dengan ?m=1 untuk versi maskable (konten di zona aman 60%).
+const m=new URLSearchParams(location.search).get('m')==='1',c=document.getElementById('c'),x=c.getContext('2d');
+const rr=(X,Y,w,h,r,f)=>{x.beginPath();x.roundRect(X,Y,w,h,r);x.fillStyle=f;x.fill()};
+if(m){x.fillStyle='#b3261e';x.fillRect(0,0,512,512)}else rr(0,0,512,512,112,'#b3261e');
+const g=x.createRadialGradient(256,120,40,256,256,360);g.addColorStop(0,'rgba(255,255,255,.18)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,512,512);
+x.save();const s=m?.72:1;x.translate(256,262);x.scale(s,s);x.translate(-256,-262);
+// garis gerak
+x.fillStyle='rgba(255,231,179,.75)';for(const [y,w] of[[200,70],[250,100],[300,60]])rr(62-w*.2,y,w,18,9,'rgba(255,231,179,.75)');
+// map berkas
+rr(150,140,120,44,14,'#d8a91f');rr(150,166,250,196,22,'#f2c94c');rr(176,196,196,16,8,'#fff');rr(176,226,140,16,8,'rgba(255,255,255,.8)');
+// jam kecil
+x.beginPath();x.arc(372,330,62,0,7);x.fillStyle='#fff';x.fill();x.lineWidth=12;x.strokeStyle='#6e140e';x.stroke();
+x.lineCap='round';x.lineWidth=12;x.beginPath();x.moveTo(372,330);x.lineTo(372,292);x.moveTo(372,330);x.lineTo(400,346);x.stroke();
+x.restore();
+if(!m){x.font='800 54px "Baloo 2", system-ui, sans-serif';x.fillStyle='#fff';x.textAlign='center';x.fillText('OFFICE RUSH',256,452)}
+</script></body></html>
