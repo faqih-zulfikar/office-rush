@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Arsitektur Office Rush</title>
+<meta name="claude:search" content="Diagram arsitektur game Office Rush: satu file HTML Canvas dibangun dengan skrip Node.js menjadi tema Blogger, PWA di GitHub Pages, dan artifact Claude. Multiplayer Balapan SKP lewat Supabase Realtime atau room Claude, statistik anonim lewat RPC PostgreSQL. Diagram kotak dan panah bergaya kantor merah dan kuning.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#6e140e,#2a0806);--card:light-dark(#fffaf3,#1d1412);--ink:light-dark(#2b1d16,#f4e9df);--mute:light-dark(#6b5a50,#c9b6a8);--box:light-dark(#ffffff,#2a1e1a);--grp:light-dark(#fff4cc,#3a2e12);--red:light-dark(#b3261e,#ff8a80);--kh:#f2c94c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);background-image:radial-gradient(circle at 50% 0,light-dark(#9a2017,#4a0e0a),var(--bg) 70%);color:var(--ink);font:16px/1.55 "Baloo 2",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+header{max-width:1240px;margin:0 auto;padding:28px 16px 12px;color:#fff}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0;font-weight:800}
+header p{margin:6px 0 0;max-width:70ch;color:#ffe7b3}
+main{max-width:1240px;margin:0 auto;padding:8px 16px 32px}
+figure{margin:0;background:var(--card);border-radius:18px;padding:clamp(10px,2vw,24px);box-shadow:0 18px 50px rgba(0,0,0,.35)}
+.wrap{overflow-x:auto}
+svg{display:block;width:100%;min-width:760px;height:auto;color:var(--ink);font-family:"Baloo 2",system-ui,sans-serif}
+figcaption{margin-top:12px;color:var(--mute);font-size:15px;max-width:90ch}
+.bx{fill:var(--box);stroke:currentColor;stroke-width:1.6}
+.src{fill:var(--grp);stroke:var(--red);stroke-width:2.5}
+.grp{fill:none;stroke:var(--red);stroke-width:2;stroke-dasharray:7 6}
+.ln{fill:none;stroke:currentColor;stroke-width:1.8}
+.ln.r{stroke:var(--red);stroke-width:2.2}
+.t{fill:currentColor;font-size:15px;font-weight:800}
+.s{fill:var(--mute);font-size:12.5px;font-weight:600}
+.l{fill:currentColor;font-size:12px;font-weight:700}
+.l.r{fill:var(--red)}
+.h{fill:var(--red);font-size:13px;font-weight:800}
+.band{fill:var(--grp);stroke:none}
+.ar{fill:currentColor}.ar.r{fill:var(--red)}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:16px}
+.notes div{background:var(--card);border-radius:14px;padding:14px 16px}
+.notes b{display:block;color:var(--red);font-size:17px}
+.notes span{color:var(--mute);font-size:15px}
+</style>
+</head>
+<body>
+<header>
+<h1>Satu file HTML, tiga tempat main</h1>
+<p>Game Office Rush ditulis sebagai satu halaman Canvas. Skrip build mengemasnya untuk Blogspot dan PWA, lalu Supabase dipakai untuk balapan multiplayer dan statistik anonim.</p>
+</header>
+<main>
+<figure id="fig">
+<div class="wrap">
+<svg viewBox="0 30 1320 660" role="img" aria-label="Arsitektur Office Rush: index.html dibangun skrip Node.js menjadi tema Blogger dan PWA di GitHub Pages, serta diunggah langsung sebagai artifact Claude. Blogspot dan PWA terhubung ke Supabase Realtime untuk Balapan SKP dan ke RPC PostgreSQL untuk statistik; artifact memakai room Claude.">
+<defs>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ar"/></marker>
+<marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ar r"/></marker>
+</defs>
+
+<!-- judul kolom -->
+<text class="h" x="145" y="62" text-anchor="middle">Kode sumber</text>
+<text class="h" x="390" y="62" text-anchor="middle">Build (Node.js)</text>
+<text class="h" x="710" y="62" text-anchor="middle">Tempat main</text>
+<text class="h" x="1140" y="62" text-anchor="middle">Layanan daring</text>
+
+<!-- kode sumber -->
+<rect class="src" x="40" y="90" width="210" height="500" rx="14"/>
+<text class="t" x="145" y="124" text-anchor="middle">index.html</text>
+<text class="s" x="145" y="146" text-anchor="middle">satu file, tanpa framework</text>
+<g class="s" text-anchor="middle">
+<text x="145" y="200">Canvas 2D</text><text x="145" y="218">karakter dan ruangan</text><text x="145" y="236">digambar prosedural</text>
+<text x="145" y="290">Web Audio API</text><text x="145" y="308">musik dan efek</text><text x="145" y="326">disintesis langsung</text>
+<text x="145" y="380">JavaScript murni</text><text x="145" y="398">logika game, cutscene,</text><text x="145" y="416">SKP, Toko Tukin</text>
+<text x="145" y="470">Tanpa file gambar</text><text x="145" y="488">atau rekaman suara</text>
+</g>
+
+<!-- build -->
+<rect class="bx" x="300" y="115" width="180" height="90" rx="12"/>
+<text class="t" x="390" y="150" text-anchor="middle">blogger.mjs</text>
+<text class="s" x="390" y="172" text-anchor="middle">bungkus ke tema XML</text>
+<rect class="bx" x="300" y="295" width="180" height="90" rx="12"/>
+<text class="t" x="390" y="330" text-anchor="middle">pwa.mjs</text>
+<text class="s" x="390" y="352" text-anchor="middle">service worker, manifest</text>
+<rect class="bx" x="300" y="475" width="180" height="90" rx="12"/>
+<text class="t" x="390" y="510" text-anchor="middle">tanpa build</text>
+<text class="s" x="390" y="532" text-anchor="middle">file diunggah apa adanya</text>
+
+<path class="ln" d="M250 160H298" marker-end="url(#a)"/>
+<path class="ln" d="M250 340H298" marker-end="url(#a)"/>
+<path class="ln" d="M250 520H298" marker-end="url(#a)"/>
+
+<!-- tempat main -->
+<rect class="bx" x="600" y="105" width="220" height="110" rx="12"/>
+<text class="t" x="710" y="138" text-anchor="middle">Blogspot</text>
+<text class="s" x="710" y="160" text-anchor="middle">office-rush.blogspot.com</text>
+<text class="s" x="710" y="180" text-anchor="middle">tema Blogger, main di browser</text>
+<rect class="bx" x="600" y="285" width="220" height="110" rx="12"/>
+<text class="t" x="710" y="318" text-anchor="middle">GitHub Pages</text>
+<text class="s" x="710" y="340" text-anchor="middle">PWA, bisa dipasang dan offline</text>
+<text class="s" x="710" y="360" text-anchor="middle">plus halaman /dasbor</text>
+<rect class="bx" x="600" y="465" width="220" height="110" rx="12"/>
+<text class="t" x="710" y="498" text-anchor="middle">Claude Artifact</text>
+<text class="s" x="710" y="520" text-anchor="middle">dimainkan di claude.ai</text>
+<text class="s" x="710" y="540" text-anchor="middle">tanpa koneksi ke server luar</text>
+
+<path class="ln" d="M480 160H598" marker-end="url(#a)"/>
+<text class="l" x="540" y="148" text-anchor="middle">tempel di</text>
+<text class="l" x="540" y="182" text-anchor="middle">Edit HTML</text>
+<path class="ln" d="M480 340H598" marker-end="url(#a)"/>
+<text class="l" x="540" y="328" text-anchor="middle">git push</text>
+<text class="l" x="540" y="362" text-anchor="middle">GitHub Actions</text>
+<path class="ln" d="M480 520H598" marker-end="url(#a)"/>
+<text class="l" x="540" y="508" text-anchor="middle">unggah</text>
+
+<!-- supabase -->
+<rect class="grp" x="1000" y="85" width="290" height="345" rx="16"/>
+<text class="h" x="1145" y="110" text-anchor="middle">Supabase</text>
+<rect class="bx" x="1020" y="125" width="250" height="120" rx="12"/>
+<text class="t" x="1145" y="156" text-anchor="middle">Realtime</text>
+<text class="s" x="1145" y="178" text-anchor="middle">kanal per kode room</text>
+<text class="s" x="1145" y="198" text-anchor="middle">Presence: fase balapan</text>
+<text class="s" x="1145" y="218" text-anchor="middle">Broadcast: skor langsung</text>
+<rect class="bx" x="1020" y="270" width="250" height="140" rx="12"/>
+<text class="t" x="1145" y="301" text-anchor="middle">PostgreSQL</text>
+<text class="s" x="1145" y="323" text-anchor="middle">skema office_rush</text>
+<text class="s" x="1145" y="345" text-anchor="middle">RPC or_catat: simpan kejadian</text>
+<text class="s" x="1145" y="365" text-anchor="middle">RPC or_statistik: baca,</text>
+<text class="s" x="1145" y="385" text-anchor="middle">wajib kunci dasbor</text>
+
+<!-- room claude -->
+<rect class="bx" x="1020" y="465" width="250" height="110" rx="12"/>
+<text class="t" x="1145" y="498" text-anchor="middle">Room Claude</text>
+<text class="s" x="1145" y="520" text-anchor="middle">Balapan SKP antar</text>
+<text class="s" x="1145" y="540" text-anchor="middle">pengguna artifact</text>
+
+<!-- jalur ke layanan: Blogspot dan PWA berbagi bus -->
+<path class="ln r" d="M820 160H870V340"/>
+<path class="ln r" d="M820 340H870"/>
+<path class="ln r" d="M870 185H1018" marker-end="url(#ar)"/>
+<text class="l r" x="935" y="173" text-anchor="middle">Balapan SKP</text>
+<text class="l r" x="935" y="203" text-anchor="middle">WebSocket</text>
+<path class="ln r" d="M870 340H1018" marker-end="url(#ar)"/>
+<text class="l r" x="935" y="328" text-anchor="middle">statistik anonim</text>
+<text class="l r" x="935" y="358" text-anchor="middle">tiap 15 detik</text>
+<path class="ln" d="M820 520H1018" marker-end="url(#a)"/>
+<text class="l" x="920" y="508" text-anchor="middle">window.claude</text>
+
+<!-- perangkat pemain -->
+<rect class="band" x="40" y="620" width="1250" height="50" rx="12"/>
+<text class="l" x="665" y="650" text-anchor="middle">Di perangkat pemain: progres karier, profil, dan foto tersimpan di localStorage. Nama dan foto tidak pernah dikirim ke server.</text>
+</svg>
+</div>
+<figcaption>Garis merah adalah satu-satunya lalu lintas ke server luar. Blogspot dan PWA memakai Supabase dengan kunci publishable. Artifact Claude tidak menghubungi server luar sama sekali, jadi balapan di sana lewat room Claude dan statistik dimatikan.</figcaption>
+</figure>
+<section class="notes">
+<div><b>Satu sumber</b><span>Semua versi lahir dari index.html yang sama, sehingga perbaikan cukup dilakukan sekali.</span></div>
+<div><b>Balapan adil</b><span>Pemain di satu room memakai seed acak yang sama, jadi urutan tugasnya identik.</span></div>
+<div><b>Privasi</b><span>Statistik hanya berisi ID perangkat acak, kejadian, hari, skor, dan jenis perangkat. Pemain bisa mematikannya.</span></div>
+</section>
+</main>
+</body>
+</html>

@@ -68,12 +68,18 @@ details{margin-top:10px;font-size:12.5px}summary{cursor:pointer;color:var(--text
 .err{color:var(--bad);font-weight:600;margin:0;min-height:1.2em}
 .empty{color:var(--text-secondary);font-size:13px;padding:10px 0}
 @media(max-width:600px){header{padding:10px 12px}main{padding:12px}.k6{grid-template-columns:1fr 1fr;gap:10px}.kpi .v{font-size:24px}.card{padding:14px}.feed li{grid-template-columns:52px 1fr}.feed .p{grid-column:2}}
+.kl{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600}.kl i{width:9px;height:9px;border-radius:50%;flex:none}
+.flt{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 10px}
+.flt input,.flt select{font:inherit;font-size:13px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface-1);color:var(--text-primary);min-height:36px}
+.flt input{flex:1 1 200px;max-width:320px}
+.defs{display:grid;gap:6px;font-size:12.5px;color:var(--text-secondary);margin-top:12px}.defs b{color:var(--text-primary);font-weight:600}
+#pt td:first-child b{font-weight:600}#pt td{vertical-align:top}
 .hm-lg{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-secondary);margin-top:8px}.hm-lg i{width:18px;height:10px;border-radius:2px}
 </style>
 </head>
 <body>
 <header>
-  <div class="logo"><i>OR</i><div>Analitik Office Rush<small>Aktivitas pemain, anonim</small></div></div>
+  <div class="logo"><i>OR</i><div>Analitik Office Rush<small>Aktivitas pemain</small></div></div>
   <div class="rng" role="group" aria-label="Rentang waktu" id="rng"></div>
   <span class="upd" id="upd"></span>
   <button class="btn" id="out" hidden>Keluar</button>
@@ -94,7 +100,15 @@ const MGU=['Staf','Kasubbag','Fungsional','Kabag'],HR=['Senin','Selasa','Rabu','
 const dayN=li=>li==null?'':`${HR[li%5]} (${MGU[li/5|0]||'?'})`;
 const PLAT={artifact:'Artifact Claude',blogspot:'Blogspot',pwa:'Aplikasi terpasang (PWA)',web:'Web GitHub Pages','?':'Tidak diketahui'};
 const ALAT={hp:'HP',tablet:'Tablet',laptop:'Laptop / PC','?':'Tidak diketahui'};
-const TOKO={sepatu:'Sepatu pantofel',termos:'Termos kopi',keyboard:'Keyboard mekanik',printer:'Printer baru',map:'Map ordner',kopi:'Kopi untuk tim',diklat:'Diklat staf'};
+const TOKO={sepatu:'Sepatu pantofel',termos:'Termos kopi',keyboard:'Keyboard mekanik',printer:'Printer baru',map:'Map ordner',kopi:'Kopi untuk tim',diklat:'Diklat staf',gorengan:'Gorengan Pak Soleh',senyap:'Senyap grup WA',martabak:'Martabak lembur',mifi:'Modem MiFi',ups:'UPS komputer',agenda:'Buku agenda kulit'};
+/* Keaktifan dihitung server (or_statistik): rutin = aktif 7 hari terakhir dan main di 4+ hari berbeda dalam 28 hari. Urutan ordinal, jadi satu hue gelap→terang. */
+const KELAS=[['rutin','Rutin','--seq-700','aktif dalam 7 hari terakhir dan main di 4 hari atau lebih dalam 28 hari'],['aktif','Aktif','--seq-550','aktif dalam 7 hari terakhir'],['jarang','Jarang','--seq-250','terakhir aktif 8–30 hari lalu'],['pasif','Pasif','--text-secondary','lebih dari 30 hari tidak membuka game']];
+const KL=Object.fromEntries(KELAS.map(k=>[k[0],k]));
+const JAB=li=>li==null?'–':MGU[li/5|0]||'?';
+const tglF=w=>new Date(w).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'});
+const lengkap=w=>new Date(w).toLocaleString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});
+function rel(w){const s=(Date.now()-new Date(w))/1000;if(s<90)return 'baru saja';if(s<3600)return Math.round(s/60)+' menit lalu';if(s<86400)return Math.round(s/3600)+' jam lalu';const h=Math.round(s/86400);return h===1?'kemarin':h<30?h+' hari lalu':tglF(w)}
+let pq=localStorage.getItem(KK+'.q')||'',pk=localStorage.getItem(KK+'.k')||'';
 const dur=s=>{s=Math.round(s||0);const m=s/60|0,d=s%60;return m>=10?`${m} mnt`:m?`${m} mnt ${d} dtk`:`${d} dtk`};
 
 $('#rng').innerHTML=RNG.map(([h,l])=>`<button data-h="${h}" aria-pressed="${h===hari}">${l}</button>`).join('');
@@ -174,13 +188,15 @@ function evText(e){
     case'selesai':return (d.ok?(d.st>0?'lulus ':'belum capai target ')+dayN(e.li):'kepercayaan habis di '+dayN(e.li))+` · SKP ${fmt(d.sk)}${d.st?' · '+'★'.repeat(d.st):''}${d.lb?' · lembur':''}`;
     case'keluar':return 'keluar di tengah '+dayN(e.li);case'beli':return 'membeli '+(TOKO[d.k]||d.k);
     case'balap':return 'mulai Balapan SKP '+dayN(e.li);case'balapselesai':return 'selesai balapan · SKP '+fmt(d.sk);
-    case'profil':return 'membuat profil baru';default:return e.ev}
+    case'profil':return d.baru===0?'mengganti nama profil':'membuat profil baru';case'resign':return 'mengajukan e-Resign';default:return e.ev}
 }
 
 function render(){
   const s=data,R=s.ringkas,P=s.sebelum,ak=s.aktif;
   const lc=lineChart('lc',s.harian,[{k:'pengguna',l:'Pengguna',c:'var(--series-1)'},{k:'sesi',l:'Sesi',c:'var(--series-2)'}]);
   const lv=new Map(s.level.map(l=>[l.li,l]));
+  const ids={};for(const p of s.pemain||[])(ids[p.id]=ids[p.id]||[]).push(p.nama);const nmMap=new Map(Object.entries(ids).filter(([,v])=>v.length===1).map(([k,v])=>[k,v[0]]));
+  const fa=document.activeElement&&document.activeElement.id,sel=fa==='pq'?[$('#pq').selectionStart,$('#pq').selectionEnd]:null;
   let lvRows='';for(let w=0;w<4;w++){lvRows+=`<tr class="wk"><td colspan="8">Minggu ${w+1} · ${MGU[w]}</td></tr>`;for(let i=w*5;i<w*5+5;i++){const l=lv.get(i);if(!l){lvRows+=`<tr><td>${HR[i%5]}</td><td colspan="7"><small>belum dimainkan</small></td></tr>`;continue}const lp=pct(l.lulus,l.selesai);
     lvRows+=`<tr><td>${HR[i%5]}</td><td>${fmt(l.mulai)}</td><td>${fmt(l.selesai)}</td><td>${l.selesai?lp+'%':'–'}<span class="pb" aria-hidden="true"><i style="width:${lp}%"></i></span></td><td>${l.skor!=null?fmt(l.skor):'–'}</td><td>${l.bintang!=null?String(l.bintang).replace('.',','):'–'}</td><td>${fmt(l.lembur)}</td><td>${fmt(l.keluar)}</td></tr>`}}
   app.innerHTML=`
@@ -213,9 +229,36 @@ function render(){
     <div class="card"><h2>Toko Tukin</h2><p class="sub">Barang yang paling sering dibeli</p>${bars(s.toko,k=>TOKO[k]||k,'kali')}
       <p class="sub" style="margin-top:16px">Balapan SKP dimulai: <b style="color:var(--text-primary)">${fmt(R.balap)}</b> kali</p></div>
   </section>
-  <section class="card"><h2>Aktivitas terbaru</h2><p class="sub">20 kejadian terakhir. Setiap pemain hanya dikenali dari 4 huruf ID perangkat acak.</p>
-    ${s.terbaru.length?`<ul class="feed">${s.terbaru.map(e=>`<li><time>${jamF(e.w)}</time><span>Pemain <b>${esc(e.id)}</b> ${esc(evText(e))}</span><span class="p">${esc(ALAT[e.alat]||e.alat||'')}<span class="tag">${esc(PLAT[e.plat]||e.plat||'')}</span></span></li>`).join('')}</ul>`:'<p class="empty">Belum ada aktivitas.</p>'}</section>`;
-  lc.bind();
+  ${pemainHTML(s)}
+  <section class="card"><h2>Aktivitas terbaru</h2><p class="sub">20 kejadian terakhir. Pemain tampil dengan nama profilnya bila sudah terdaftar, selain itu dengan 4 huruf ID perangkat.</p>
+    ${s.terbaru.length?`<ul class="feed">${s.terbaru.map(e=>`<li><time>${jamF(e.w)}</time><span>${nmMap.has(e.id)?`<b>${esc(nmMap.get(e.id))}</b>`:`Pemain <b>${esc(e.id)}</b>`} ${esc(evText(e))}</span><span class="p">${esc(ALAT[e.alat]||e.alat||'')}<span class="tag">${esc(PLAT[e.plat]||e.plat||'')}</span></span></li>`).join('')}</ul>`:'<p class="empty">Belum ada aktivitas.</p>'}</section>`;
+  lc.bind();bindPemain();
+  if(fa&&document.getElementById(fa)){const el=document.getElementById(fa);el.focus({preventScroll:true});if(sel)el.setSelectionRange(sel[0],sel[1])}
+}
+function pemainHTML(s){
+  if(!s.kelas)return '<section class="card"><h2>Pemain terdaftar</h2><p class="empty">Data pemain belum tersedia. Pasang migration 20261226000001_office_rush_pemain di Supabase.</p></section>';
+  const K=s.kelas,rows=KELAS.map(([k,l,c])=>({k,l,c,n:K[k]||0})),mx=Math.max(1,...rows.map(r=>r.n));
+  return `<section class="g c11" style="grid-template-columns:minmax(0,1fr) minmax(0,2.4fr)">
+    <div class="card"><h2>Keaktifan pemain</h2><p class="sub">Semua perangkat sepanjang waktu, dilihat dari kapan terakhir aktif</p>
+      <div class="big">${fmt(K.bernama)}</div><p class="sub" style="margin-top:6px">pemain bernama dari ${fmt(K.total)} perangkat</p>
+      <div class="bars">${rows.map(r=>`<div class="bar" data-tip="${r.l}: ${fmt(r.n)} perangkat (${pct(r.n,K.total)}%)"><span class="kl"><i style="background:var(${r.c})"></i>${r.l}</span><div class="t" style="width:${r.n/mx*100}%;background:var(${r.c})"></div><span class="n">${fmt(r.n)}</span></div>`).join('')}</div>
+      <div class="defs">${KELAS.map(([,l,,d])=>`<div><b>${l}</b>: ${d}</div>`).join('')}</div></div>
+    <div class="card"><h2>Pemain terdaftar</h2><p class="sub">Pemain yang mengisi nama profil, urut dari yang terakhir aktif. Nama baru tercatat sejak pemain membuka versi game terbaru.</p>
+      <div class="flt"><input id="pq" type="search" placeholder="Cari nama…" aria-label="Cari nama pemain" value="${esc(pq)}">
+        <select id="pk" aria-label="Saring keaktifan"><option value="">Semua keaktifan</option>${KELAS.map(([k,l])=>`<option value="${k}"${pk===k?' selected':''}>${l}</option>`).join('')}</select><span class="upd" id="pn"></span></div>
+      <div class="scroll"><table id="pt"><thead><tr><th>Nama</th><th>Keaktifan</th><th>Terakhir main</th><th>Terdaftar</th><th>Hari aktif (28 hr)</th><th>Hari dimainkan</th><th>Lulus</th><th>Jabatan tertinggi</th><th>Perangkat</th></tr></thead><tbody id="pb"></tbody></table></div></div>
+  </section>`;
+}
+function bindPemain(){
+  const pb=$('#pb');if(!pb)return;
+  const isi=()=>{const q=pq.trim().toLowerCase(),L=(data.pemain||[]).filter(p=>(!pk||p.kelas===pk)&&(!q||p.nama.toLowerCase().includes(q)));
+    $('#pn').textContent=fmt(L.length)+' pemain';
+    pb.innerHTML=L.length?L.map(p=>{const k=KL[p.kelas]||KL.pasif,mt=p.main_terakhir;return `<tr><td><b>${esc(p.nama)}</b> <small>${esc(p.id)}</small></td><td><span class="kl"><i style="background:var(${k[2]})"></i>${k[1]}</span></td>
+      <td title="${mt?esc(lengkap(mt)):''}">${mt?esc(rel(mt)):'<small>belum main · buka '+esc(rel(p.terakhir))+'</small>'}</td><td title="${esc(lengkap(p.daftar))}">${esc(tglF(p.daftar))}</td>
+      <td>${fmt(p.hari28)}</td><td>${fmt(p.main)}</td><td>${fmt(p.lulus)}</td><td>${esc(JAB(p.li))}</td><td>${esc(ALAT[p.alat]||p.alat||'?')} <small>${esc(PLAT[p.plat]||p.plat||'')}</small></td></tr>`}).join(''):`<tr><td colspan="9"><span class="empty">${(data.pemain||[]).length?'Tidak ada pemain yang cocok.':'Belum ada pemain bernama.'}</span></td></tr>`};
+  $('#pq').addEventListener('input',e=>{pq=e.target.value;localStorage.setItem(KK+'.q',pq);isi()});
+  $('#pk').addEventListener('change',e=>{pk=e.target.value;localStorage.setItem(KK+'.k',pk);isi()});
+  isi();
 }
 function showTip(e,html){tip.innerHTML=html;tip.hidden=false;const w=tip.offsetWidth,h=tip.offsetHeight;tip.style.left=Math.min(innerWidth-w-8,e.clientX+14)+'px';tip.style.top=Math.max(8,e.clientY-h-12)+'px'}
 app.addEventListener('pointermove',e=>{if(e.target.closest('#lc'))return;const t=e.target.closest('[data-tip]');if(t)showTip(e,esc(t.dataset.tip));else tip.hidden=true});
