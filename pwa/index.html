@@ -240,7 +240,7 @@ function lariMulai(li){const pf=prog.pf||{};hide();state='lari';drag=null;down=n
     inn.innerHTML='<a href="'+RPNS_ART+'" target="_blank" rel="noopener" style="color:#f2c94c">Buka Running PNS</a>';
     try{const h=await em.render(inn,{server:'Artifacts',tool:'render_artifact',input:{slug:RPNS_ART,input:{or:1,li,nm:pf.nm||'',g:pf.g==='P'?'P':'L',hj:!!pf.hj,uni:UNI_HARI[LV[li].d]||''}}});
       if(!LARI){try{h.remove()}catch(e){}return}LARI.h=h;h.onMessage&&h.onMessage(m=>lariTerima(m));h.onStatus&&h.onStatus(q=>{if(q&&(q.status==='blocked'||q.status==='fallback'))cadangan()})}catch(e){cadangan()}})()}
-  else{const f=document.createElement('iframe');f.src=k.url+'&emb=1';f.title='Running PNS';f.allow='autoplay; fullscreen';f.addEventListener('load',()=>{try{f.focus()}catch(e){}});inn.appendChild(f);LARI.f=f}}
+  else{const f=document.createElement('iframe');f.src=k.url+'&emb=1';f.title='Running PNS';f.allow='camera; autoplay; fullscreen';f.addEventListener('load',()=>{try{f.focus()}catch(e){}});inn.appendChild(f);LARI.f=f}}
 function lariTerima(m){if(!LARI)return;const d=m&&typeof m.t==='string'?m:m&&(m.data||m.json||m.message);if(!d)return;
   if(d.t==='rpns-siap'){const b=document.getElementById('lariBox');if(b)b.classList.add('siap');return}
   if(d.t==='rpns-batal'){lariTutup(true);return}
