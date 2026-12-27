@@ -1,5 +1,5 @@
 // Dibuat oleh scripts/pwa.mjs. Jangan diedit langsung.
-const CACHE = 'office-rush-617abd7d7e';
+const CACHE = 'office-rush-1f85d756db';
 const INTI = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png'];
 
 self.addEventListener('install', (e) => {
