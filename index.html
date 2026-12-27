@@ -44,7 +44,7 @@ button.b:focus-visible,a.b:focus-visible,.day:focus-visible{outline:3px solid va
 .leg span{display:flex;gap:6px;align-items:center;font-size:.92em}
 .leg i{width:12px;height:12px;border-radius:3px;flex:none}
 .new{background:var(--kh);color:var(--ink);border-radius:6px;padding:0 6px;font-size:.8em;font-weight:800}
-.hrc{display:flex;gap:10px;align-items:center;justify-content:space-between;border:2px solid var(--kh);background:#fffbea;border-radius:12px;padding:8px 10px;margin:6px 0}.hrc small{display:block;color:#6b5a50}.hrc.off{border-color:#e3d9d0;background:#faf6f2;opacity:.8}
+.hrc{display:flex;gap:10px;align-items:center;justify-content:space-between;border:2px solid var(--kh);background:#fffbea;border-radius:12px;padding:8px 10px;margin:6px 0}.hrc small{display:block;color:#6b5a50}.hrc .b{flex:none}.hrc.off{border-color:#e3d9d0;background:#faf6f2;opacity:.8}
 .hrn{display:flex;gap:18px;flex-wrap:wrap;margin:8px 0}.hrn small{display:block;color:#6b5a50}.hrn b{font-size:1.6em}.hrn .up1{color:#1f7a3a;font-weight:800}
 .skp.hrp{font-family:"Baloo 2",system-ui,sans-serif;font-size:14px}.hrt{font-weight:800;margin:0}
 .pgn{border:2px dashed #c99a2e;background:#fff8e1;border-radius:12px;padding:6px 10px;margin:6px 0;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}.pgn span{display:inline-flex;gap:5px;align-items:center}.pgn i{font-style:normal;font-size:1.3em}.pgn small{color:#7a5b00}
@@ -93,12 +93,14 @@ a.b{text-decoration:none;display:inline-flex;align-items:center;justify-content:
 @media (orientation:portrait) and (max-width:820px) and (pointer:coarse){body{padding:0}footer,#rot{display:none}#wrap{position:fixed;left:50%;top:50%;width:min(100vh,189.67vw);width:min(100dvh,189.67vw);border-radius:0;box-shadow:none;transform:translate(-50%,-50%) rotate(90deg)}#ov{padding:1.5%}.pn{padding:10px 16px}.pn h1{font-size:34px}.days{gap:6px;margin:6px 0}.day{padding:3px 2px;min-height:40px}.row{margin-top:8px}}
 /* layar judul (ukuran mengikuti bingkai game, bukan layar, karena di HP tegak game diputar) */
 #judul{position:absolute;inset:0;z-index:2;container-type:size;color:#fff;background:linear-gradient(90deg,#6e140ef7 0,#7d1810ee 34%,#7d181000 62%)}#judul[hidden]{display:none}
-#judul .jd{position:absolute;inset:0 auto 0 0;width:47cqw;padding:3cqh 0 3cqh 4cqw;display:flex;flex-direction:column;justify-content:center;gap:3cqh}
-#judul h1{margin:0;line-height:0}#judul svg{width:100%;max-height:44cqh;overflow:visible}
+#judul .jd{position:absolute;inset:0 auto 0 0;width:47cqw;padding:3cqh 0 3cqh 4cqw;display:flex;flex-direction:column;justify-content:center;gap:2.2cqh}
+#judul h1{margin:0;line-height:0}#judul svg{width:100%;max-height:37cqh;overflow:visible}
 #judul p{margin:0;font-size:clamp(13px,3.3cqh,22px);line-height:1.4;text-wrap:pretty}
 #judul #jMulai{align-self:flex-start;font-size:clamp(18px,4.4cqh,28px);min-height:max(44px,9cqh);padding:4px 5cqh;background:var(--kh);color:var(--deep);font-weight:800;box-shadow:0 5px 0 #a3790f}
 #judul #jMulai:focus-visible{outline-color:#fff}
 #judul .dev{font-size:clamp(12px,2.5cqh,16px);line-height:1.4}#judul .dev a{display:inline-block;color:var(--kh);font-weight:700;padding:2px 0}#judul a:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#fcBox{position:fixed;inset:0;z-index:1000;background:#4a0c08;display:flex;flex-direction:column}#fcBox .lt{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;color:#fff;font-weight:800}#fcIn{flex:1;position:relative;min-height:0}#fcIn iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#4a0c08}#fcIn .fb{max-width:520px;margin:12vh auto;padding:0 16px;text-align:center}#fcIn .fb a{color:#f2c94c}#fcBox.siap .lt{display:none}
+#judul .jb{display:flex;flex-wrap:wrap;gap:10px;align-items:center}#judul .jb{display:grid;grid-template-columns:1fr 1fr;width:min(100%,64cqh)}#judul #jMulai{grid-column:1/-1;width:100%}#judul .jl{padding-inline:6px!important}#judul .jl{font-size:clamp(14px,3.3cqh,21px);min-height:max(44px,8cqh);padding:4px 3cqh;border:2px solid var(--kh)}
 #lariBox.putar{inset:auto;left:50%;top:50%;width:100vh;width:100dvh;height:100vw;transform:translate(-50%,-50%) rotate(var(--pt,90deg))}#lariBox.datar.siap .lt{display:none}
 footer{font-size:13px;opacity:.8;text-align:center;max-width:900px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -116,7 +118,7 @@ footer{font-size:13px;opacity:.8;text-align:center;max-width:900px}
       <g transform="translate(408 160) rotate(-14)" fill="none" stroke="#fff"><circle r="42" stroke-width="5"/><circle r="34" stroke-width="2"/><text text-anchor="middle" y="11" font-family="'Baloo 2',system-ui,sans-serif" font-weight="800" font-size="32" fill="#fff" stroke="none">ACC</text></g>
     </svg></h1>
     <p>Jadilah staf teladan (katanya). Antar setiap berkas dari disposisi sampai Ekspedisi sebelum tenggat habis dan Kabag kehilangan kesabaran.</p>
-    <button class="b" id="jMulai">Mulai main</button>
+    <div class="jb"><button class="b" id="jMulai">Mulai main</button><button class="b jl" id="jRP">Running PNS</button><button class="b jl" id="jFC">PNS Fight Club</button></div>
     <div class="dev">Dikembangkan oleh Faqih<br><a href="https://longlifelearner007.blogspot.com/" target="_blank" rel="noopener">longlifelearner007.blogspot.com</a></div>
   </div></div>
 </main>
@@ -277,6 +279,48 @@ function lariTerima(m){if(!LARI)return;const d=m&&typeof m.t==='string'?m:m&&(m.
 function lariTutup(back){const L=LARI;LARI=null;if(L&&L.h){try{L.h.remove()}catch(e){}}const b=document.getElementById('lariBox');if(b)b.remove();if(back&&L){G=mk(L.li);pagiAsk(L.li)}}
 addEventListener('message',e=>{if(LARI&&LARI.f&&e.source===LARI.f.contentWindow)lariTerima(e.data)});
 const uniKirim=li=>(LV[li].srg.sh+LV[li].srg.pants).replace(/#/g,'');/* 12 digit hex: atasan + celana */
+/* ---------- PNS Fight Club: duel Jumat sore dan mode bebas ----------
+   Dibuka di dalam Office Rush dengan pola yang sama seperti lari pagi. Hasil datang sebagai {t:'pnsfc-duel',hasil,mu,li}.
+   prog.fcw = minggu yang duelnya sudah dimenangkan (direset saat e-Resign), prog.fcn = total menang, prog.fcj = juara turnamen, prog.fc=false = jangan tawarkan. */
+const FC_ART='https://claude.ai/artifact/9cJyjQs59dfyoyXNZ3vFmh',FCL=[['dimas','Dimas','Staf junior itu minggu depan jadi bawahanmu. Hari ini, saingan.'],['rani','Rani','Senior, teliti, dan sudah tujuh tahun menunggu predikat itu.'],['bayu','Bayu','Sesama fungsional. Baginya ini soal angka kredit.'],['insp','Inspektur','Inspektorat ingin menguji langsung apakah kinerjamu nyata.']];
+const fcHadiah=w=>200+w*50;
+let DUEL=null;
+function fcUrl(q){const lokal=/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname);return(lokal?location.origin+'/pns-fight-club/':'https://faqih-zulfikar.github.io/pns-fight-club/')+(q?'#'+new URLSearchParams({or:'1',emb:'1',...q}):'')}
+const rpUrl=()=>fcUrl().replace('pns-fight-club','running-pns');
+/* mode 'lari' = Running PNS lengkap (bukan lari pagi): tanpa parameter, bilah kembali selalu tampil */
+function fcBuka(mode,li,balik){const rp=mode==='lari',NM=rp?'Running PNS':'PNS Fight Club',ART=rp?RPNS_ART:FC_ART,pf=prog.pf||{},w=li/5|0,q={mode,li:String(li),lawan:FCL[w][0],nm:pf.nm||'',g:pf.g==='P'?'P':'L',hj:pf.hj?'1':'0'};
+  DUEL={mode,li,balik,st:state};state='duel';drag=null;down=null;
+  const box=document.createElement('div');box.id='fcBox';box.innerHTML='<div class="lt"><span>'+NM+(mode==='duel'?' · Duel Jumat sore':'')+'</span><button class="b alt" id="fcX">'+(mode==='duel'?'Batal':'Kembali ke Office Rush')+'</button></div><div id="fcIn"></div>';document.body.appendChild(box);
+  document.getElementById('fcX').onclick=()=>fcTutup('batal');const inn=document.getElementById('fcIn');
+  const cadangan=()=>{if(DUEL)inn.innerHTML='<div class="fb"><p>'+NM+' tidak bisa dibuka di sini.</p><p><a href="'+(inClaude()?ART:rp?rpUrl():fcUrl())+'" target="_blank" rel="noopener">Buka '+NM+' di tab baru</a></p></div>'};
+  if(inClaude()){(async()=>{const D=DUEL;let em=null;try{em=await window.claude.use('embed')}catch(e){}if(DUEL!==D)return;if(!em||!em.render)return cadangan();
+    inn.innerHTML='<a href="'+ART+'" target="_blank" rel="noopener" style="color:#f2c94c">Buka '+NM+'</a>';
+    try{const h=await em.render(inn,{server:'Artifacts',tool:'render_artifact',input:rp?{slug:ART}:{slug:ART,input:{or:1,...q}}});if(DUEL!==D){try{h.remove()}catch(e){}return}D.h=h;h.onMessage&&h.onMessage(m=>{if(DUEL===D)fcTerima(m)});h.onStatus&&h.onStatus(s=>{if(s&&(s.status==='blocked'||s.status==='fallback'))cadangan()})}catch(e){cadangan()}})()}
+  else{const f=document.createElement('iframe');f.src=rp?rpUrl():fcUrl(q);f.title=NM;f.allow=rp?'camera; autoplay; fullscreen':'autoplay; fullscreen; gamepad';f.addEventListener('load',()=>{try{f.focus()}catch(e){}});inn.appendChild(f);DUEL.f=f}}
+function fcTerima(m){if(!DUEL)return;const d=m&&typeof m.t==='string'?m:m&&(m.data||m.json||m.message);if(!d)return;
+  if(d.t==='pnsfc-siap'){const b=document.getElementById('fcBox');if(b)b.classList.add('siap')}
+  else if(d.t==='pnsfc-batal')fcTutup('batal');
+  else if(d.t==='pnsfc-tamat'){if(!prog.fcj){prog.fcj=1;saveP();cekPG({})}}
+  else if(d.t==='pnsfc-duel'&&DUEL.mode==='duel')fcTutup(d.hasil==='menang'?'menang':'kalah',!!d.mu)}
+function fcTutup(h,mu){const D=DUEL;if(!D)return;DUEL=null;if(D.h){try{D.h.remove()}catch(e){}}const b=document.getElementById('fcBox');if(b)b.remove();state=D.st;try{window.focus()}catch(e){}D.balik(h,mu)}
+addEventListener('message',e=>{if(DUEL&&DUEL.f&&e.source===DUEL.f.contentWindow)fcTerima(e.data)});
+/* tawaran Jumat sore; lanjut() meneruskan ke cerita malam, promosi, lalu dokumen SKP */
+let DLJ=null;
+const duelBoleh=(li,st)=>st>0&&li%5===4&&prog.fc!==false&&!RC&&!HR&&!(prog.fcw||{})[li/5|0];
+function duelTawar(li,lanjut){DLJ=lanjut;state='end';const w=li/5|0,L=FCL[w];
+  show(`<h2>Jumat sore, Basement B2</h2><p>Kuota SKP <b>Sangat Baik</b> minggu ini tinggal satu, dan kamu bukan satu-satunya yang lulus target. <b>${L[1]}</b> sudah menunggu di bawah.</p><p class="sub">${L[2]}</p>
+  <p>Menang: <b>+${fcHadiah(w)} tukin</b> dan predikat Sangat Baik di dokumen SKP. Kalah atau pulang saja: tidak ada yang hilang, kariermu tetap jalan.</p>
+  <div class="row"><button class="b" data-a="duel">Turun ke basement</button><button class="b alt" data-a="duelskip">Pulang saja</button></div>
+  <p class="cat"><button class="lnk" data-a="dueloff">Jangan tawarkan duel lagi</button> (bisa diaktifkan lagi di menu)</p>`)}
+function duelLanjut(){const f=DLJ;DLJ=null;if(f)f()}
+function duelMulai(li){const w=li/5|0;lacak('duel',li,{m:'mulai'});hide();fcBuka('duel',li,(h,mu)=>{state='end';if(h==='batal')return duelTawar(li,DLJ);
+  lacak('duel',li,{m:h,mu:mu?1:0});const L=FCL[w];if(G)G.dl=h;
+  if(h==='menang'&&!(prog.fcw||{})[w]){tt0();prog.fcw={...(prog.fcw||{}),[w]:1};prog.fcn=(prog.fcn||0)+1;prog.tukin+=fcHadiah(w);prog.tt+=fcHadiah(w);saveP();cekPG({})}
+  sfx(h==='menang'?'fanfare':'bad');
+  show(h==='menang'?`<h2>Kuota terakhir jadi milikmu</h2><p>${mu?L[1]+' menerima SK mutasi, berlaku sampai Senin pagi.':L[1]+' menjabat tanganmu, lalu pamit mencari es batu.'}</p><p class="big">+${fcHadiah(w)} tukin</p><p>Predikat SKP hari ini ditetapkan <b>Sangat Baik</b>. Soal cara penetapannya, tidak perlu dibahas di grup WA.</p><div class="row"><button class="b" data-a="duelskip">Pulang</button></div>`
+    :`<h2>Kuotanya untuk ${L[1]}</h2><p>Predikatmu tetap sesuai hasil kerja. Lebam di pipi dicatat sebagai "terbentur lemari arsip".</p><div class="row"><button class="b" data-a="duelskip">Pulang</button></div>`)})}
+function fcBebas(judul){lacak('fightclub',null,null);if(!judul)hide();fcBuka('bebas',0,()=>{if(judul)document.getElementById('jFC').focus({preventScroll:true});else menu()})}
+function rpBebas(judul){lacak('runningpns',null,null);if(!judul)hide();fcBuka('lari',0,()=>{if(judul)document.getElementById('jRP').focus({preventScroll:true});else menu()})}
 let PGP=null,PGW=0;
 function rpnsLink(li){const same=!inClaude()&&location.hostname.endsWith('github.io'),pf=prog.pf||{},h=new URLSearchParams({li:String(li),nm:pf.nm||'',g:pf.g==='P'?'P':'L',hj:pf.hj?'1':'0',uni:uniKirim(li)});
   if(!inClaude())h.set('ke',location.origin+location.pathname);
@@ -432,7 +476,7 @@ function humSet(on){
 }
 function sched(){
   if(!ac||ac.state!=='running')return;
-  if(state==='lari'){mBus.gain.setTargetAtTime(0,ac.currentTime,.08);humSet(false);mus.cur=null;lg.t=0;return}
+  if(state==='lari'||state==='duel'){mBus.gain.setTargetAtTime(0,ac.currentTime,.08);humSet(false);mus.cur=null;lg.t=0;return}
   const w=wantMus(),now=ac.currentTime;
   if(w!==mus.cur){if(w==='off')sfx('powerdown');else if(mus.cur==='off')sfx('powerup');mus.cur=w;mus.i=0;mus.next=Math.max(mus.next,now+.06)}
   if(mus.next<now)mus.next=now+.05;
@@ -1150,12 +1194,12 @@ function menu(){
   const cur=Math.min(prog.un,LV.length)-1;state='menu';G=mk(cur);
   const dayB=i=>{const l=LV[i];return`<button class="day" data-d="${i}" ${i+1>prog.un?'disabled':''}><b>${l.d}</b><span class="st">${stars(prog.stars[i]||0)}</span><small>${i+1>prog.un?'Terkunci':'Terbaik '+(prog.best[i]||0)}</small></button>`};
   const pf=prog.pf||{nm:'Pegawai'};
-  show(`<div class="me">${avHTML(pf,'av')}<div><b>Halo, ${esc(pf.nm)}</b><small>${jab(LV[Math.min(prog.un,LV.length)-1])}</small></div><button class="b alt" data-a="prof">Ubah profil</button></div><h1>OFFICE RUSH</h1><p class="sub">Simulator pegawai teladan (katanya). Antar setiap berkas ke tempatnya sebelum Kabag, stakeholder, dan disposisi kehilangan kesabaran.</p>${pgHTML()}${hrCard()}
+  show(`<div class="me">${avHTML(pf,'av')}<div><b>Halo, ${esc(pf.nm)}</b><small>${jab(LV[Math.min(prog.un,LV.length)-1])}</small></div><button class="b alt" data-a="prof">Ubah profil</button></div><h1>OFFICE RUSH</h1><p class="sub">Simulator pegawai teladan (katanya). Antar setiap berkas ke tempatnya sebelum Kabag, stakeholder, dan disposisi kehilangan kesabaran.</p>${pgHTML()}${hrCard()}<div class="hrc"><div><b>Running PNS</b><small>Lari menembus Jakarta sebelum pukul 07.30. Main bebas, hasilnya tidak masuk hari kerja.</small></div><button class="b" data-a="rp">Masuk</button></div><div class="hrc"><div><b>PNS Fight Club</b><small>Game pertarungan di Basement B2: turnamen, 2 pemain, dan latihan. Langsung main, tanpa menunggu Jumat.</small></div><button class="b" data-a="fc">Masuk</button></div>
   <p class="wk">Minggu 1 · Staf</p><div class="days">${[0,1,2,3,4].map(dayB).join('')}</div>
   <p class="wk">Minggu 2 · Kasubbag <small>${prog.un<6?'(menunggu SK pelantikan)':'(punya staf!)'}</small></p><div class="days">${[5,6,7,8,9].map(dayB).join('')}</div>
   <p class="wk">Minggu 3 · Fungsional <small>${prog.un<11?'(menunggu penyetaraan jabatan)':'(kejar angka kredit)'}</small></p><div class="days">${[10,11,12,13,14].map(dayB).join('')}</div>
   <p class="wk">Minggu 4 · Kabag <small>${prog.un<16?'(menunggu seleksi terbuka)':'(ruang kaca!)'}</small></p><div class="days">${[15,16,17,18,19].map(dayB).join('')}</div>
-  <div class="row"><button class="b" data-a="go">Mulai ${LV[cur].d} (${['Staf','Kasubbag','Fungsional','Kabag'][cur/5|0]})</button><button class="b alt" data-a="shop">Toko Tukin</button><button class="b alt" data-a="piagam">Piagam ${Object.keys(prog.pg||{}).length}/${PG.length}</button><button class="b alt" data-a="help">Cara main</button><button class="b alt" data-a="snd">Suara</button>${document.fullscreenEnabled?`<button class="b alt" data-a="fs">${document.fullscreenElement?'Keluar layar penuh':'Layar penuh'}</button>`:''}<button class="b alt" data-a="cs" aria-pressed="${prog.cs!==false}">Cerita: ${prog.cs===false?'Mati':'Aktif'}</button><button class="b alt" data-a="lp" aria-pressed="${prog.lp!==false}">Lari pagi: ${prog.lp===false?'Mati':'Tawarkan'}</button>${canRace()?'<button class="b alt" data-a="race">Balapan SKP</button>':''}<button class="b alt" data-a="resign">e-Resign</button>${anPlat()==='pwa'?'<button class="b alt" data-a="keluar">Keluar</button>':''}<span class="tk">Tukin: ${prog.tukin}</span></div>`);
+  <div class="row"><button class="b" data-a="go">Mulai ${LV[cur].d} (${['Staf','Kasubbag','Fungsional','Kabag'][cur/5|0]})</button><button class="b alt" data-a="shop">Toko Tukin</button><button class="b alt" data-a="piagam">Piagam ${Object.keys(prog.pg||{}).length}/${PG.length}</button><button class="b alt" data-a="help">Cara main</button><button class="b alt" data-a="snd">Suara</button>${document.fullscreenEnabled?`<button class="b alt" data-a="fs">${document.fullscreenElement?'Keluar layar penuh':'Layar penuh'}</button>`:''}<button class="b alt" data-a="cs" aria-pressed="${prog.cs!==false}">Cerita: ${prog.cs===false?'Mati':'Aktif'}</button><button class="b alt" data-a="lp" aria-pressed="${prog.lp!==false}">Lari pagi: ${prog.lp===false?'Mati':'Tawarkan'}</button><button class="b alt" data-a="fcp" aria-pressed="${prog.fc!==false}">Duel Jumat: ${prog.fc===false?'Mati':'Tawarkan'}</button>${canRace()?'<button class="b alt" data-a="race">Balapan SKP</button>':''}<button class="b alt" data-a="resign">e-Resign</button>${anPlat()==='pwa'?'<button class="b alt" data-a="keluar">Keluar</button>':''}<span class="tk">Tukin: ${prog.tukin}</span></div>`);
 }
 function help(){
   show(`<h2>Cara main</h2><ol>
@@ -1235,6 +1279,7 @@ function skpDoc(st,pv,pn){
   <div class="nilai"><div><small>Poin kinerja</small><div class="big">${s}</div></div><div><small>Capaian target</small><div class="big sm">${pct}%</div></div><div><small>Predikat</small><div class="stars">${stars(st)}</div></div></div>
   ${L.fn?`<p class="cat"><b>Angka kredit diperoleh: ${g.ak}</b> (target ${L.akT})${g.akB?', bonus kenaikan jenjang +'+g.akB+' poin':''}. Tugas non-butir ditolak: ${g.decl}.</p>`:''}
   ${g.th||g.mk||g.once.sd?`<p class="cat">Kegiatan kantor: ${[g.th===1?'hadir townhall Eselon I':g.th===-1?'absen townhall Eselon I':'',g.mk===1?'ikut makan bersama tim':g.mk===-1?'tidak ikut makan bersama':'',g.once.sd?'menghadapi sidak Inspektorat':''].filter(Boolean).join(', ')}.</p>`:''}
+  ${g.dl==='menang'?'<p class="cat"><b>Predikat Sangat Baik</b> ditetapkan melalui mekanisme khusus di Basement B2. Berita acara tidak dibuat.</p>':''}
   <p class="cat"><i>Catatan pejabat penilai:</i> ${pick(MEN[pv])}</p>
   <div class="ttd"><div>Ditandatangani secara elektronik melalui <b>Naskah Dinas Elektronik</b>.<br><small>Sah tanpa tanda tangan basah. Tetap diminta cetak 3 rangkap.</small></div><div class="qrw"><div class="qr">${qr}</div>${L.rk===2?'Kepala Biro':'Kepala Bagian'}</div></div>
   <div class="stamp">${pn}</div></div>`;
@@ -1252,10 +1297,11 @@ function end(ok){
   const TR={4:'<p><b>Minggu pertama tuntas!</b> SK pelantikan Kasubbag akhirnya terbit. Minggu depan kamu punya staf.</p>',9:'<p><b>Minggu kedua tuntas!</b> Lalu terbit kebijakan penyederhanaan birokrasi: jabatan Kasubbag disetarakan menjadi fungsional. Selamat (?) menjadi Analis Kebijakan.</p>',14:'<p><b>Minggu ketiga tuntas!</b> Angka kreditmu cukup untuk mendaftar seleksi terbuka, dan kamu lolos. Selamat menjadi Kabag Umum!</p>',19:'<p><b>Empat minggu tuntas!</b> Jabatan berikutnya: Kepala Biro. Formasinya... kita doakan saja.</p>'};
   const last=st>0?(TR[g.li]||'')+(g.li===4&&prog.kpr&&!prog.kc?'<p><b>Bank langsung menelepon.</b> KPR rumah disetujui dengan SK Kasubbag sebagai jaminan. Mulai besok 15% tukin harian dipotong cicilan, 240 kali.</p>':''):'';
   const out=()=>{state='end';show(`<h2>${ok?(st?'Hari '+L.d+' selesai':'Target belum tercapai'):'Kepercayaan habis'}</h2>
-  ${skpDoc(st,pv,pn)}
+  ${skpDoc(st,pv,g.dl==='menang'?'Sangat Baik':pn)}
   <p>Tukin bertambah ${Math.max(0,s-kp-(g.ojk||0))}${g.ojk?` setelah dipotong ${[g.tlp?g.tlp+' karena terlambat':'',g.ojk-(g.tlp||0)?g.ojk-(g.tlp||0)+' ongkos ojol':''].filter(Boolean).join(' dan ')}`:''}${kp?` (${s} dipotong cicilan KPR ke-${prog.kc} dari 240: ${kp})`:''}${g.lembur?'. Uang lembur: Rp0.':'.'}</p>${last}${pgHTML()}
   <div class="row">${more?`<button class="b" data-a="next">${{4:'Mulai jadi Kasubbag',9:'Mulai jadi Fungsional',14:'Mulai jadi Kabag'}[g.li]||'Hari berikutnya'}</button>`:''}<button class="b ${more?'alt':''}" data-a="retry">Ulangi</button><button class="b alt" data-a="shop">Toko Tukin</button><button class="b alt" data-a="menu">Menu</button></div>`)};
-  runCut('malam',naik?()=>promoCut(g.li,out):out,{st,ok,lembur:g.lembur});
+  const pulang=()=>runCut('malam',naik?()=>promoCut(g.li,out):out,{st,ok,lembur:g.lembur});
+  if(ok&&duelBoleh(g.li,st))duelTawar(g.li,pulang);else pulang();
 }
 let draft=null;
 function profile(first){
@@ -1286,7 +1332,7 @@ ov.addEventListener('click',e=>{
   if(b.dataset.buy){const u=UPS.find(x=>x.k===b.dataset.buy);if(u&&prog.tukin>=u.c&&!prog.up[u.k]){prog.tukin-=u.c;prog.up[u.k]=1;saveP();sfx('done');lacak('beli',null,{k:u.k});cekPG({})}shop();return}
   const a=b.dataset.a,li=G?G.li:0;
   if(state==='pause'&&(a==='menu'||a==='retry'))lacak('keluar',li,{t:Math.round(G.t)});
-  ({...RACT,...HACT,snd:sound,sndtest:()=>{sfx(SFXDEMO[demoI++%SFXDEMO.length],4)},fs:()=>{const d=document.documentElement;const p=document.fullscreenElement?document.exitFullscreen():d.requestFullscreen({navigationUI:'hide'}).then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(_){}});Promise.resolve(p).catch(()=>{}).then(()=>setTimeout(menu,250))},cs:()=>{prog.cs=prog.cs===false;saveP();menu()},resign:resignForm,resok:resignGo,keluar:()=>{try{window.close()}catch(e){}setTimeout(()=>{if(!document.hidden&&state==='menu')show(`<h2>Sampai jumpa!</h2><p>Kemajuanmu sudah tersimpan. HP ini tidak mengizinkan game menutup dirinya sendiri, jadi tutup lewat tombol Beranda atau daftar aplikasi terbaru (geser ke atas).</p><div class="row"><button class="b" data-a="menu">Kembali ke menu</button></div>`)},400)},an:()=>{prog.an=prog.an===false;if(prog.an===false)AN.q=[];saveP();help()},go:()=>intro(Math.min(prog.un,LV.length)-1),shop,help,menu,start,resume,retry:()=>{if(LV[li].d==='Selasa')acakSrg();intro(li,1)},lewatpagi:()=>intro(li,2),lari:()=>lariMulai(li),masuk:()=>intro(li,1),kodepagi:()=>kodeMasuk((document.getElementById('kodeIn')||{}).value,li),lpoff:()=>{prog.lp=false;saveP();intro(li,2)},lp:()=>{prog.lp=prog.lp===false;saveP();menu()},next:()=>intro(Math.min(li+1,LV.length-1))})[a]?.();
+  ({...RACT,...HACT,snd:sound,sndtest:()=>{sfx(SFXDEMO[demoI++%SFXDEMO.length],4)},fs:()=>{const d=document.documentElement;const p=document.fullscreenElement?document.exitFullscreen():d.requestFullscreen({navigationUI:'hide'}).then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(_){}});Promise.resolve(p).catch(()=>{}).then(()=>setTimeout(menu,250))},cs:()=>{prog.cs=prog.cs===false;saveP();menu()},resign:resignForm,resok:resignGo,keluar:()=>{try{window.close()}catch(e){}setTimeout(()=>{if(!document.hidden&&state==='menu')show(`<h2>Sampai jumpa!</h2><p>Kemajuanmu sudah tersimpan. HP ini tidak mengizinkan game menutup dirinya sendiri, jadi tutup lewat tombol Beranda atau daftar aplikasi terbaru (geser ke atas).</p><div class="row"><button class="b" data-a="menu">Kembali ke menu</button></div>`)},400)},an:()=>{prog.an=prog.an===false;if(prog.an===false)AN.q=[];saveP();help()},go:()=>intro(Math.min(prog.un,LV.length)-1),shop,help,menu,start,resume,retry:()=>{if(LV[li].d==='Selasa')acakSrg();intro(li,1)},lewatpagi:()=>intro(li,2),fc:()=>fcBebas(),rp:()=>rpBebas(),fcp:()=>{prog.fc=prog.fc===false;saveP();menu()},duel:()=>duelMulai(li),duelskip:duelLanjut,dueloff:()=>{prog.fc=false;saveP();duelLanjut()},lari:()=>lariMulai(li),masuk:()=>intro(li,1),kodepagi:()=>kodeMasuk((document.getElementById('kodeIn')||{}).value,li),lpoff:()=>{prog.lp=false;saveP();intro(li,2)},lp:()=>{prog.lp=prog.lp===false;saveP();menu()},next:()=>intro(Math.min(li+1,LV.length-1))})[a]?.();
 });
 
 /* ---------- Balapan SKP (multiplayer via room) ---------- */
@@ -1546,6 +1592,8 @@ const PG=[
   {k:'sultan',i:'💰',n:'Sultan Tukin',d:'Kumpulkan total 10.000 tukin.',f:()=>(prog.tt||0)>=10000},
   {k:'belanja',i:'🛍️',n:'Belanja Pakai Uang Sendiri',d:'Punya 5 barang dari Toko Tukin.',f:()=>UPS.filter(u=>prog.up[u.k]).length>=5},
   {k:'lari',i:'🏃',n:'Sehat Jasmani',d:'Pakai kode lari pagi Running PNS.',f:()=>(prog.pu||[]).length>0},
+  {k:'duel',i:'🥊',n:'Kuota Terakhir',d:'Menangkan duel Jumat sore di Basement B2.',f:()=>(prog.fcn||0)>0},
+  {k:'fcjuara',i:'👊',n:'Penguasa Basement',d:'Juara turnamen PNS Fight Club.',f:()=>!!prog.fcj||!!semGet().fc},
   {k:'resign',i:'🍩',n:'Pernah Resign',d:'Mengajukan e-Resign, lalu kembali bekerja.',f:()=>!!prog.rsg},
   {k:'harian',i:'📅',n:'Peserta Tantangan',d:'Lulus satu Tantangan Harian.',f:c=>!!c.hr&&c.st>0},
   {k:'runtun3',i:'🔥',n:'Konsisten',d:'Ikut Tantangan Harian 3 hari berturut-turut.',f:()=>!!prog.hs&&prog.hs.len>=3},
@@ -2042,7 +2090,7 @@ function resignForm(){
 function resignGo(){
   const s=document.getElementById('rs-al'),al=s?s.value:RSG_AL[0],jb=jab(LV[Math.min(prog.un,LV.length)-1]),pf=prog.pf||{nm:'Pegawai'},own=UPS.filter(u=>prog.up[u.k]).map(u=>u.n);
   lacak('resign',state==='pause'&&G?G.li:null,{un:prog.un});
-  const fin=()=>{prog.un=1;prog.best=[];prog.stars=[];prog.tamat=0;prog.rsg=1;saveP();cekPG({});state='menu';G=mk(0);
+  const fin=()=>{prog.un=1;prog.best=[];prog.stars=[];prog.tamat=0;prog.fcw={};prog.rsg=1;saveP();cekPG({});state='menu';G=mk(0);
     show(`<h2>Resmi resign</h2><p class="sub">e-Resign: resign semudah itu. Klik, dan resmi resign.</p>
     <div class="skp">${kopIP('Sekretariat · Bagian Umum')}<h3>SURAT KEPUTUSAN PEMBERHENTIAN</h3><p class="per">Nomor: ${100+(Math.random()*900|0)}/SK-RSGN/BU/${new Date().getFullYear()} · diproses dalam 0,3 detik</p>
     <div class="idt"><dl><dt>Nama</dt><dd>${esc(pf.nm)}</dd><dt>Jabatan terakhir</dt><dd>${jb}</dd><dt>Alasan</dt><dd>${esc(al)}</dd><dt>Pesangon</dt><dd>Rp0</dd></dl>${avHTML(pf,'pas')}</div>
@@ -2148,6 +2196,8 @@ function drawCut(now){
 let JDL=false;
 function judulBuka(){JDL=true;ov.style.visibility='hidden';document.getElementById('judul').hidden=false;document.getElementById('jMulai').focus({preventScroll:true})}
 function judulTutup(){JDL=false;ov.style.visibility='';document.getElementById('judul').hidden=true;const b=ov.querySelector('button:not(:disabled),input');if(b)b.focus({preventScroll:true})}
+document.getElementById('jRP').onclick=()=>{audioOn();sfx('pick');rpBebas(true)};
+document.getElementById('jFC').onclick=()=>{audioOn();sfx('pick');fcBebas(true)};
 document.getElementById('jMulai').onclick=()=>{judulTutup();sfx('done')};
 const KALEM=matchMedia('(prefers-reduced-motion:reduce)').matches;
 function drawJudul(now){const t=KALEM?0:now;

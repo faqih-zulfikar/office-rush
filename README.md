@@ -30,4 +30,10 @@ Jalankan perintah dari folder ini. Butuh Node.js 18 atau lebih baru.
 
 - Tantangan Harian terbuka setelah Minggu 1. Hari, kejadian khusus, dan seed acak diturunkan dari tanggal WIB, jadi semua pemain mendapat hari yang sama. Tanpa barang toko, tanpa cerita, tanpa lembur, 3 percobaan sehari.
 - Papan peringkat memakai RPC `public.or_harian` di Supabase Bintang Amal (migration `20261227000000_office_rush_harian.sql`). Di artifact Claude hanya ada skor terbaik lokal.
-- Piagam (26 buah) tersimpan di `prog.pg` dan bertahan saat e-Resign. Setiap piagam memberi 150 tukin.
+- Piagam (28 buah) tersimpan di `prog.pg` dan bertahan saat e-Resign. Setiap piagam memberi 150 tukin.
+
+## PNS Fight Club
+
+- Setiap Jumat yang lulus target menawarkan duel satu laga (Dimas, Rani, Bayu, Inspektur menurut minggu), sebelum cerita malam dan promosi. Menang memberi tukin dan predikat Sangat Baik; kalah atau dilewati tidak mengubah apa pun. Hadiah sekali per minggu karier.
+- Mode bebas PNS Fight Club dan Running PNS bisa dibuka langsung dari layar judul dan menu.
+- Game dimuat dari `/pns-fight-club/` (repo terpisah) lewat iframe, atau sematan artifact di Claude. Terbitkan Fight Club lebih dulu sebelum Office Rush bila protokol pesannya berubah.
