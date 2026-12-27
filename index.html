@@ -57,7 +57,8 @@ ol,ul{margin:6px 0;padding-left:20px}
 #pf-cv{width:72px;height:90px}
 .pff{display:grid;gap:6px}.lb{font-weight:700}
 #pf-nm,#kodeIn{font:inherit;font-size:16px;padding:8px 10px;border:2px solid #e3d9d0;border-radius:10px;min-height:44px;color:var(--ink);background:#fff}
-#kodeIn{width:9.5em;text-transform:uppercase;letter-spacing:2px;font-weight:800}a.b{text-decoration:none;display:inline-flex;align-items:center;justify-content:center}.lnk{background:none;border:0;color:var(--red);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;min-height:44px;padding:0 4px}.pg ul{text-align:left;margin:6px 0;padding-left:20px}
+#kodeIn{width:9.5em;text-transform:uppercase;letter-spacing:2px;font-weight:800}#lariBox{position:fixed;inset:0;z-index:1000;background:#120c0a;display:flex;flex-direction:column}#lariBox .lt{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;color:#fff;font-weight:800}#lariIn{flex:1;position:relative;min-height:0}#lariIn iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#1a2440}#lariIn .fb{color:#fff;max-width:520px;margin:12vh auto;padding:0 16px;text-align:center}#lariIn .fb a{color:#f2c94c}
+a.b{text-decoration:none;display:inline-flex;align-items:center;justify-content:center}.lnk{background:none;border:0;color:var(--red);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;min-height:44px;padding:0 4px}.pg ul{text-align:left;margin:6px 0;padding-left:20px}
 #pf-nm:focus-visible,#kodeIn:focus-visible{outline:3px solid var(--kh);border-color:var(--red)}
 .seg{display:flex;gap:8px;flex-wrap:wrap}.seg label,.ck{display:flex;gap:6px;align-items:center;border:2px solid #e3d9d0;border-radius:10px;padding:6px 12px;min-height:44px;cursor:pointer}
 .ck[hidden]{display:none}
@@ -219,29 +220,47 @@ function efekPagi(r){const a=[];if(r.st>=2){a.push('+'+((r.st===3?60:30)+Math.mi
 
 /* ---------- Lari pagi (Running PNS) ---------- */
 const RPNS_ART='https://claude.ai/artifact/LTxJ34P3TAwSw2nCnNfq6m';
+let LARI=null;
+/* Lari pagi di dalam Office Rush: iframe (GitHub Pages/Blogspot) atau sematan artifact (Claude). Hasil datang sebagai pesan {t:'rpns-pagi',kode,li}. */
+function lariMulai(li){const pf=prog.pf||{};hide();state='lari';drag=null;down=null;LARI={li};
+  const box=document.createElement('div');box.id='lariBox';box.innerHTML='<div class="lt"><span>Lari pagi · Running PNS · '+LV[li].d+'</span><button class="b alt" id="lariX">Batal, kembali</button></div><div id="lariIn"></div>';document.body.appendChild(box);
+  document.getElementById('lariX').onclick=()=>lariTutup(true);
+  const inn=document.getElementById('lariIn'),k=rpnsLink(li);
+  const cadangan=()=>{if(!LARI)return;inn.innerHTML='<div class="fb"><p>Running PNS tidak bisa dibuka di sini.</p><p><a href="'+k.url+'" target="_blank" rel="noopener">Buka Running PNS di tab baru</a>, lalu tekan <b>Batal, kembali</b> dan masukkan kode pagi dari layar hasil.</p></div>'};
+  if(inClaude()){(async()=>{let em=null;try{em=await window.claude.use('embed')}catch(e){}if(!LARI)return;if(!em||!em.render)return cadangan();
+    inn.innerHTML='<a href="'+RPNS_ART+'" target="_blank" rel="noopener" style="color:#f2c94c">Buka Running PNS</a>';
+    try{const h=await em.render(inn,{server:'Artifacts',tool:'render_artifact',input:{slug:RPNS_ART,input:{or:1,li,nm:pf.nm||'',g:pf.g==='P'?'P':'L',hj:!!pf.hj,uni:UNI_HARI[LV[li].d]||''}}});
+      if(!LARI){try{h.remove()}catch(e){}return}LARI.h=h;h.onMessage&&h.onMessage(m=>lariTerima(m));h.onStatus&&h.onStatus(q=>{if(q&&(q.status==='blocked'||q.status==='fallback'))cadangan()})}catch(e){cadangan()}})()}
+  else{const f=document.createElement('iframe');f.src=k.url+'&emb=1';f.title='Running PNS';f.allow='autoplay; fullscreen';f.addEventListener('load',()=>{try{f.focus()}catch(e){}});inn.appendChild(f);LARI.f=f}}
+function lariTerima(m){if(!LARI)return;const d=m&&m.t==='rpns-pagi'?m:m&&(m.data||m.json||m.message);if(!d||d.t!=='rpns-pagi')return;const li=LARI.li;lariTutup(false);G=mk(li);state='pagi';PGW=li;kodeMasuk(String(d.kode||''),li)}
+function lariTutup(back){const L=LARI;LARI=null;if(L&&L.h){try{L.h.remove()}catch(e){}}const b=document.getElementById('lariBox');if(b)b.remove();if(back&&L){G=mk(L.li);pagiAsk(L.li)}}
+addEventListener('message',e=>{if(LARI&&LARI.f&&e.source===LARI.f.contentWindow)lariTerima(e.data)});
 const UNI_HARI={Senin:'khaki',Selasa:'khaki',Rabu:'putih',Kamis:'batik',Jumat:'batik'};
 let PGP=null,PGW=0;
 function rpnsLink(li){const same=!inClaude()&&location.hostname.endsWith('github.io'),pf=prog.pf||{},h=new URLSearchParams({li:String(li),nm:pf.nm||'',g:pf.g==='P'?'P':'L',hj:pf.hj?'1':'0',uni:UNI_HARI[LV[li].d]||''});
   if(!inClaude())h.set('ke',location.origin+location.pathname);
-  const base=inClaude()?RPNS_ART:same?location.origin+'/running-pns/':'https://faqih-zulfikar.github.io/running-pns/';
+  const loc=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  const base=inClaude()?RPNS_ART:same||loc?location.origin+'/running-pns/':'https://faqih-zulfikar.github.io/running-pns/';
   return{url:base+'#or&'+h.toString(),same}}
 function pagiAsk(li,err){state='pagi';PGW=li;drag=null;down=null;const L=LV[li],k=rpnsLink(li);
   show(`<div class="pg"><h2>Pagi hari ${L.d}</h2><p>Mau lari ke kantor dulu di <b>Running PNS</b>? Hasilnya terbawa ke hari kerja ini: tepat waktu memberi bonus SKP, telat berarti teguran ${L.rk===2?'Pimpinan':'Kabag'}, kopi sachet yang dipungut jadi cadangan energi.</p>
   <p class="sub">Seragammu hari ini otomatis dipakai juga di sana.</p>
-  <div class="row"><a class="b" id="lariA" href="${k.url}"${k.same?'':' target="_blank" rel="noopener"'}>Lari pagi dulu</a><button class="b alt" data-a="lewatpagi">Langsung ke kantor</button></div>
+  <div class="row"><button class="b" data-a="lari">Lari pagi dulu</button><button class="b alt" data-a="lewatpagi">Langsung ke kantor</button></div>
+  <p class="cat" style="margin:4px 0 0">Tidak terbuka? <a id="lariA" href="${k.url}" target="_blank" rel="noopener">Buka Running PNS di tab baru</a>.</p>
   <p style="margin-top:14px"><label class="lb" for="kodeIn">Sudah lari? Masukkan kode pagi dari layar hasil Running PNS</label></p>
   <div class="row"><input id="kodeIn" maxlength="8" autocomplete="off" placeholder="ABC-DEF"><button class="b alt" data-a="kodepagi">Pakai kode</button></div>
   <p class="err" id="kodeErr" role="alert">${err||''}</p>
   <p class="cat"><button class="lnk" data-a="lpoff">Jangan tawarkan lari pagi lagi</button> (bisa diaktifkan lagi di menu)</p></div>`);
-  const a=document.getElementById('lariA');if(!k.same)a.addEventListener('click',()=>{setTimeout(()=>{if(state==='pagi'){const h=ov.querySelector('h2');if(h)h.textContent='Selamat berlari!';const e=document.getElementById('kodeErr');if(e)e.textContent='';}},300)});
+  const a=document.getElementById('lariA');a.addEventListener('click',()=>{setTimeout(()=>{if(state==='pagi'){const h=ov.querySelector('h2');if(h)h.textContent='Selamat berlari!';const e=document.getElementById('kodeErr');if(e)e.textContent='';}},300)});
   document.getElementById('kodeIn').addEventListener('keydown',e=>{if(e.key==='Enter')kodeMasuk(e.target.value,li)});
   cekSem()}
 function kodeMasuk(k,li){const r=kodeBaca(k);
   const no=m=>{const e=document.getElementById('kodeErr');if(e)e.textContent=m;else pagiAsk(li,m)};
   if(!r)return no('Kodenya tidak dikenali. Periksa lagi 6 huruf di layar hasil Running PNS.');
   if(r.w!==li%5)return no('Kode ini untuk hari '+['Senin','Selasa','Rabu','Kamis','Jumat'][r.w]+', sedangkan hari ini '+LV[li].d+'.');
-  if((prog.pu||[]).includes(r.kode))return no('Kode ini sudah dipakai. Satu kali lari, satu hari kerja.');
-  prog.pu=[...(prog.pu||[]),r.kode].slice(-40);saveP();PGP={li,r};sfx('fanfare');
+  if((prog.pu||[]).includes(r.kode)){if(PGP&&PGP.li===li&&PGP.r.kode===r.kode)return pagiCard(r);return no('Kode ini sudah dipakai. Satu kali lari, satu hari kerja.')}
+  prog.pu=[...(prog.pu||[]),r.kode].slice(-40);saveP();PGP={li,r};sfx('fanfare');pagiCard(r)}
+function pagiCard(r){state='pagi';
   show(`<div class="pg"><h2>${r.st>=2?'Tiba tepat waktu!':'Telat apel...'}</h2><p style="font-size:26px;color:#e6a700;margin:0">${'★'.repeat(r.st)+'☆'.repeat(3-r.st)}</p><p>Naik KRL pukul <b>${jamTiba(r.m)}</b>. Bawaan dari jalan:</p><ul>${efekPagi(r).map(x=>'<li>'+x+'</li>').join('')}</ul><div class="row"><button class="b" data-a="masuk">Masuk kantor</button></div></div>`)}
 function cekSem(){if(state!=='pagi')return;const pg=semGet().pagi;if(!pg||!pg.kode||Date.now()-pg.t>3*3600e3||(prog.pu||[]).includes(kodeBaca(pg.kode)?.kode))return;const r=kodeBaca(pg.kode);if(r&&r.w===PGW%5)kodeMasuk(pg.kode,PGW)}
 addEventListener('focus',cekSem);document.addEventListener('visibilitychange',()=>{if(!document.hidden)cekSem()});
@@ -370,6 +389,7 @@ function humSet(on){
 }
 function sched(){
   if(!ac||ac.state!=='running')return;
+  if(state==='lari'){mBus.gain.setTargetAtTime(0,ac.currentTime,.08);humSet(false);mus.cur=null;lg.t=0;return}
   const w=wantMus(),now=ac.currentTime;
   if(w!==mus.cur){if(w==='off')sfx('powerdown');else if(mus.cur==='off')sfx('powerup');mus.cur=w;mus.i=0;mus.next=Math.max(mus.next,now+.06)}
   if(mus.next<now)mus.next=now+.05;
@@ -1209,7 +1229,7 @@ ov.addEventListener('click',e=>{
   if(b.dataset.buy){const u=UPS.find(x=>x.k===b.dataset.buy);if(u&&prog.tukin>=u.c&&!prog.up[u.k]){prog.tukin-=u.c;prog.up[u.k]=1;saveP();sfx('done');lacak('beli',null,{k:u.k})}shop();return}
   const a=b.dataset.a,li=G?G.li:0;
   if(state==='pause'&&(a==='menu'||a==='retry'))lacak('keluar',li,{t:Math.round(G.t)});
-  ({...RACT,snd:sound,sndtest:()=>{sfx(SFXDEMO[demoI++%SFXDEMO.length],4)},fs:()=>{const d=document.documentElement;const p=document.fullscreenElement?document.exitFullscreen():d.requestFullscreen({navigationUI:'hide'}).then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(_){}});Promise.resolve(p).catch(()=>{}).then(()=>setTimeout(menu,250))},cs:()=>{prog.cs=prog.cs===false;saveP();menu()},resign:resignForm,resok:resignGo,keluar:()=>{try{window.close()}catch(e){}setTimeout(()=>{if(!document.hidden&&state==='menu')show(`<h2>Sampai jumpa!</h2><p>Kemajuanmu sudah tersimpan. HP ini tidak mengizinkan game menutup dirinya sendiri, jadi tutup lewat tombol Beranda atau daftar aplikasi terbaru (geser ke atas).</p><div class="row"><button class="b" data-a="menu">Kembali ke menu</button></div>`)},400)},an:()=>{prog.an=prog.an===false;if(prog.an===false)AN.q=[];saveP();help()},go:()=>intro(Math.min(prog.un,LV.length)-1),shop,help,menu,start,resume,retry:()=>intro(li,1),lewatpagi:()=>intro(li,2),masuk:()=>intro(li,1),kodepagi:()=>kodeMasuk((document.getElementById('kodeIn')||{}).value,li),lpoff:()=>{prog.lp=false;saveP();intro(li,2)},lp:()=>{prog.lp=prog.lp===false;saveP();menu()},next:()=>intro(Math.min(li+1,LV.length-1))})[a]?.();
+  ({...RACT,snd:sound,sndtest:()=>{sfx(SFXDEMO[demoI++%SFXDEMO.length],4)},fs:()=>{const d=document.documentElement;const p=document.fullscreenElement?document.exitFullscreen():d.requestFullscreen({navigationUI:'hide'}).then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(_){}});Promise.resolve(p).catch(()=>{}).then(()=>setTimeout(menu,250))},cs:()=>{prog.cs=prog.cs===false;saveP();menu()},resign:resignForm,resok:resignGo,keluar:()=>{try{window.close()}catch(e){}setTimeout(()=>{if(!document.hidden&&state==='menu')show(`<h2>Sampai jumpa!</h2><p>Kemajuanmu sudah tersimpan. HP ini tidak mengizinkan game menutup dirinya sendiri, jadi tutup lewat tombol Beranda atau daftar aplikasi terbaru (geser ke atas).</p><div class="row"><button class="b" data-a="menu">Kembali ke menu</button></div>`)},400)},an:()=>{prog.an=prog.an===false;if(prog.an===false)AN.q=[];saveP();help()},go:()=>intro(Math.min(prog.un,LV.length)-1),shop,help,menu,start,resume,retry:()=>intro(li,1),lewatpagi:()=>intro(li,2),lari:()=>lariMulai(li),masuk:()=>intro(li,1),kodepagi:()=>kodeMasuk((document.getElementById('kodeIn')||{}).value,li),lpoff:()=>{prog.lp=false;saveP();intro(li,2)},lp:()=>{prog.lp=prog.lp===false;saveP();menu()},next:()=>intro(Math.min(li+1,LV.length-1))})[a]?.();
 });
 
 /* ---------- Balapan SKP (multiplayer via room) ---------- */
