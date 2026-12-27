@@ -296,7 +296,7 @@ const fcHadiah=w=>200+w*50;
 let DUEL=null;
 function fcUrl(q){const lokal=/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname);return(lokal?location.origin+'/pns-fight-club/':'https://faqih-zulfikar.github.io/pns-fight-club/')+(q?'#'+new URLSearchParams({or:'1',emb:'1',...q}):'')}
 const rpUrl=()=>fcUrl().replace('pns-fight-club','running-pns');
-/* mode 'lari' = Running PNS lengkap (bukan lari pagi): tanpa parameter, bilah kembali selalu tampil */
+/* mode 'lari' = Running PNS lengkap (bukan lari pagi): dari=or menampilkan tombol kembali di layar judulnya; bilah atas hilang setelah pesan rpns-siap */
 function fcBuka(mode,li,balik){const rp=mode==='lari',NM=rp?'Running PNS':'PNS Fight Club',ART=rp?RPNS_ART:FC_ART,pf=prog.pf||{},w=li/5|0,q={mode,li:String(li),lawan:FCL[w][0],nm:pf.nm||'',g:pf.g==='P'?'P':'L',hj:pf.hj?'1':'0'};
   DUEL={mode,li,balik,st:state};state='duel';drag=null;down=null;
   const box=document.createElement('div');box.id='fcBox';box.innerHTML='<div class="lt"><span>'+NM+(mode==='duel'?' · Duel Jumat sore':'')+'</span><button class="b alt" id="fcX">'+(mode==='duel'?'Batal':'Kembali ke Office Rush')+'</button></div><div id="fcIn"></div>';document.body.appendChild(box);
@@ -304,11 +304,11 @@ function fcBuka(mode,li,balik){const rp=mode==='lari',NM=rp?'Running PNS':'PNS F
   const cadangan=()=>{if(DUEL)inn.innerHTML='<div class="fb"><p>'+NM+' tidak bisa dibuka di sini.</p><p><a href="'+(inClaude()?ART:rp?rpUrl():fcUrl())+'" target="_blank" rel="noopener">Buka '+NM+' di tab baru</a></p></div>'};
   if(inClaude()){(async()=>{const D=DUEL;let em=null;try{em=await window.claude.use('embed')}catch(e){}if(DUEL!==D)return;if(!em||!em.render)return cadangan();
     inn.innerHTML='<a href="'+ART+'" target="_blank" rel="noopener" style="color:#f2c94c">Buka '+NM+'</a>';
-    try{const h=await em.render(inn,{server:'Artifacts',tool:'render_artifact',input:rp?{slug:ART}:{slug:ART,input:{or:1,...q}}});if(DUEL!==D){try{h.remove()}catch(e){}return}D.h=h;h.onMessage&&h.onMessage(m=>{if(DUEL===D)fcTerima(m)});h.onStatus&&h.onStatus(s=>{if(s&&(s.status==='blocked'||s.status==='fallback'))cadangan()})}catch(e){cadangan()}})()}
-  else{const f=document.createElement('iframe');f.src=rp?rpUrl():fcUrl(q);f.title=NM;f.allow=rp?'camera; autoplay; fullscreen':'autoplay; fullscreen; gamepad';f.addEventListener('load',()=>{try{f.focus()}catch(e){}});inn.appendChild(f);DUEL.f=f}}
+    try{const h=await em.render(inn,{server:'Artifacts',tool:'render_artifact',input:rp?{slug:ART,input:{dari:'or',nm:q.nm,g:q.g,hj:!!pf.hj}}:{slug:ART,input:{or:1,...q}}});if(DUEL!==D){try{h.remove()}catch(e){}return}D.h=h;h.onMessage&&h.onMessage(m=>{if(DUEL===D)fcTerima(m)});h.onStatus&&h.onStatus(s=>{if(s&&(s.status==='blocked'||s.status==='fallback'))cadangan()})}catch(e){cadangan()}})()}
+  else{const f=document.createElement('iframe');f.src=rp?rpUrl()+'#'+new URLSearchParams({dari:'or',nm:q.nm,g:q.g,hj:q.hj}):fcUrl(q);f.title=NM;f.allow=rp?'camera; autoplay; fullscreen':'autoplay; fullscreen; gamepad';f.addEventListener('load',()=>{try{f.focus()}catch(e){}});inn.appendChild(f);DUEL.f=f}}
 function fcTerima(m){if(!DUEL)return;const d=m&&typeof m.t==='string'?m:m&&(m.data||m.json||m.message);if(!d)return;
-  if(d.t==='pnsfc-siap'){const b=document.getElementById('fcBox');if(b)b.classList.add('siap')}
-  else if(d.t==='pnsfc-batal')fcTutup('batal');
+  if(d.t==='pnsfc-siap'||d.t==='rpns-siap'){const b=document.getElementById('fcBox');if(b)b.classList.add('siap')}
+  else if(d.t==='pnsfc-batal'||d.t==='rpns-batal')fcTutup('batal');
   else if(d.t==='pnsfc-tamat'){if(!prog.fcj){prog.fcj=1;saveP();cekPG({})}}
   else if(d.t==='pnsfc-duel'&&DUEL.mode==='duel')fcTutup(d.hasil==='menang'?'menang':'kalah',!!d.mu)}
 function fcTutup(h,mu){const D=DUEL;if(!D)return;DUEL=null;if(D.h){try{D.h.remove()}catch(e){}}const b=document.getElementById('fcBox');if(b)b.remove();state=D.st;try{window.focus()}catch(e){}D.balik(h,mu)}
