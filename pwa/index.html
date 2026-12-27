@@ -86,6 +86,15 @@ a.b{text-decoration:none;display:inline-flex;align-items:center;justify-content:
 @media (orientation:landscape) and (max-height:540px){body{padding:0;gap:0}footer{display:none}#wrap{width:min(100vw,100vh*1.8967);width:min(100vw,100dvh*1.8967);border-radius:0;box-shadow:none}#ov{padding:1.5%}.pn{padding:10px 16px}.pn h1{font-size:34px}.days{gap:6px;margin:6px 0}.day{padding:3px 2px;min-height:40px}.row{margin-top:8px}}
 /* HP tegak: game diputar 90 derajat agar tetap lanskap selebar layar (cocok saat kunci rotasi aktif) */
 @media (orientation:portrait) and (max-width:820px) and (pointer:coarse){body{padding:0}footer,#rot{display:none}#wrap{position:fixed;left:50%;top:50%;width:min(100vh,189.67vw);width:min(100dvh,189.67vw);border-radius:0;box-shadow:none;transform:translate(-50%,-50%) rotate(90deg)}#ov{padding:1.5%}.pn{padding:10px 16px}.pn h1{font-size:34px}.days{gap:6px;margin:6px 0}.day{padding:3px 2px;min-height:40px}.row{margin-top:8px}}
+/* layar judul (ukuran mengikuti bingkai game, bukan layar, karena di HP tegak game diputar) */
+#judul{position:absolute;inset:0;z-index:2;container-type:size;color:#fff;background:linear-gradient(90deg,#6e140ef7 0,#7d1810ee 34%,#7d181000 62%)}#judul[hidden]{display:none}
+#judul .jd{position:absolute;inset:0 auto 0 0;width:47cqw;padding:3cqh 0 3cqh 4cqw;display:flex;flex-direction:column;justify-content:center;gap:3cqh}
+#judul h1{margin:0;line-height:0}#judul svg{width:100%;max-height:44cqh;overflow:visible}
+#judul p{margin:0;font-size:clamp(13px,3.3cqh,22px);line-height:1.4;text-wrap:pretty}
+#judul #jMulai{align-self:flex-start;font-size:clamp(18px,4.4cqh,28px);min-height:max(44px,9cqh);padding:4px 5cqh;background:var(--kh);color:var(--deep);font-weight:800;box-shadow:0 5px 0 #a3790f}
+#judul #jMulai:focus-visible{outline-color:#fff}
+#judul .dev{font-size:clamp(12px,2.5cqh,16px);line-height:1.4}#judul .dev a{display:inline-block;color:var(--kh);font-weight:700;padding:2px 0}#judul a:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#lariBox.putar{inset:auto;left:50%;top:50%;width:100vh;width:100dvh;height:100vw;transform:translate(-50%,-50%) rotate(var(--pt,90deg))}#lariBox.datar.siap .lt{display:none}
 footer{font-size:13px;opacity:.8;text-align:center;max-width:900px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -103,6 +112,17 @@ footer{font-size:13px;opacity:.8;text-align:center;max-width:900px}
 <main id="wrap">
   <canvas id="cv" width="1138" height="600" aria-label="Lantai kantor Office Rush"></canvas>
   <div id="ov"></div>
+  <div id="judul"><div class="jd">
+    <h1><svg viewBox="0 0 470 226" role="img" aria-label="Office Rush">
+      <g font-family="'Baloo 2',system-ui,sans-serif" font-weight="800" stroke-linejoin="round" transform="rotate(-3 235 113)">
+        <g fill="#4a0c08" stroke="#4a0c08" stroke-width="12"><text x="14" y="103" font-size="112" textLength="420" lengthAdjust="spacingAndGlyphs">OFFICE</text><text x="14" y="217" font-size="128" textLength="326" lengthAdjust="spacingAndGlyphs">RUSH</text></g>
+        <text x="14" y="95" font-size="112" textLength="420" lengthAdjust="spacingAndGlyphs" fill="#fff">OFFICE</text><text x="14" y="209" font-size="128" textLength="326" lengthAdjust="spacingAndGlyphs" fill="#f2c94c">RUSH</text></g>
+      <g transform="translate(408 160) rotate(-14)" fill="none" stroke="#fff"><circle r="42" stroke-width="5"/><circle r="34" stroke-width="2"/><text text-anchor="middle" y="11" font-family="'Baloo 2',system-ui,sans-serif" font-weight="800" font-size="32" fill="#fff" stroke="none">ACC</text></g>
+    </svg></h1>
+    <p>Jadilah staf teladan (katanya). Antar setiap berkas dari disposisi sampai Ekspedisi sebelum tenggat habis dan Kabag kehilangan kesabaran.</p>
+    <button class="b" id="jMulai">Mulai main</button>
+    <div class="dev">Dikembangkan oleh Faqih<br><a href="https://longlifelearner007.blogspot.com/" target="_blank" rel="noopener">longlifelearner007.blogspot.com</a></div>
+  </div></div>
 </main>
 <p id="rot">Putar HP ke posisi lanskap supaya kantor terlihat lebih jelas.</p>
 <footer>Office Rush, prototipe MVP. Semua tokoh, instansi, dan revisi di sini fiktif. Kalau mirip kantor Anda, itu kebetulan.</footer>
@@ -161,27 +181,33 @@ const SR={
   dispo:{n:'Disposisi',c:'#2563a8',pm:1.3,m:1,q:['Untuk ditindaklanjuti sesuai ketentuan.','Pelajari dan laporkan.','Proses lebih lanjut.','Koordinasikan.']},
 };
 const LV=[
-  {d:'Senin',sh:'#a8935a',dur:100,ev:[7,10],ty:['surat','nota'],sr:['dispo','atasan'],evs:[],goal:450,exp:900,nw:['surat','nota'],intro:'Apel pagi baru bubar. Disposisi masuk lewat Naskah Dinas Elektronik dan muncul di papan Tugas Masuk. Kerjakan sesuai urutan ikon, lalu kirim lewat Ekspedisi. Nota Dinas cukup di-TTE Kabag, tidak perlu dicetak.'},
-  {d:'Selasa',sh:'#a8935a',dur:110,ev:[7,9.5],ty:['surat','nota','rapat'],sr:['dispo','atasan'],evs:['printer'],goal:550,exp:1100,nw:['rapat'],intro:'Mulai ada rapat. Surat keluar ke instansi lain masih harus dicetak, dan printer ruangan mulai menunjukkan sifat aslinya: macet. Ketuk printernya untuk "memperbaiki".'},
-  {d:'Rabu',sh:'#f3f1ea',dur:115,ev:[7.2,10],ty:['surat','nota','rapat'],sr:['dispo','atasan','stake'],evs:['printer','wifi'],goal:600,exp:1200,nw:['stake'],intro:'Stakeholder mulai menelepon. Poinnya besar, tapi mereka gemar minta revisi. Wi-Fi kantor juga ikut lemot.'},
-  {d:'Kamis',sh:'#3f6fa8',bt:1,dur:120,ev:[7.6,10.6],ty:['surat','nota','rapat','kajian'],sr:['dispo','atasan','stake'],evs:['printer','wifi','dinas','nadine'],goal:600,exp:1150,nw:['kajian','nadine'],intro:'Kajian datang: ambil data di Arsip dulu. Kabag kadang dinas luar mendadak, dan Naskah Dinas Elektronik sesekali sedang pemeliharaan.'},
-  {d:'Jumat',sh:'#9c3b2a',bt:1,dur:125,ev:[7.8,11],ty:['surat','nota','rapat','kajian','event'],sr:['dispo','atasan','stake'],evs:['printer','wifi','dinas','nadine','wa'],goal:700,exp:1350,nw:['event','wa'],intro:'Jumat, dan ada Event: undangan via Naskah Dinas Elektronik, ACC Kabag, cetak spanduk, pesan konsumsi di Pantry, acara di Ruang Rapat, lalu SPJ di Ekspedisi. Panjang, tapi poinnya besar.'},
-  {d:'Senin',rk:1,sh:'#a8935a',dur:110,ev:[5.8,8.2],ty:['surat','nota','rapat','event'],sr:['dispo','atasan'],evs:['printer'],sf:[0],goal:700,exp:1400,nw:['dele'],intro:'SK pelantikan akhirnya terbit. Kamu sekarang Kasubbag dengan satu staf: Dimas. Seret kartu ke mejanya, atau ketuk tombol D di kartu, untuk mendisposisikan lewat Naskah Dinas Elektronik. Langkah yang tidak bisa ia kerjakan dikembalikan ke Meja Kasubbag.'},
-  {d:'Selasa',rk:1,sh:'#a8935a',dur:115,ev:[5.2,7.6],ty:['surat','nota','rapat','event'],sr:['dispo','atasan','stake'],evs:['printer','wifi','nadine'],sf:[0,1],goal:900,exp:1800,nw:['rani','apres'],intro:'Rani bergabung. Senior, teliti, dan bisa mewakilimu rapat. Tapi semangat staf ada batasnya: ketuk meja staf saat tanganmu kosong untuk memberi apresiasi. Gratis, untungnya.'},
-  {d:'Rabu',rk:1,sh:'#f3f1ea',dur:120,ev:[5.4,7.8],ty:['surat','nota','rapat','kajian','aplikasi'],sr:['dispo','atasan','stake'],evs:['printer','wifi','izin','nadine'],sf:[0,1],goal:1100,exp:2150,nw:['aplikasi','izin'],intro:'Pengembangan Aplikasi dimulai: rapat kebutuhan, susun KAK, ACC Kabag, serahkan ke Tim IT / Vendor, lalu UAT. Kalau UAT menemukan bug, berkas balik ke vendor. Staf juga sesekali izin mendadak.'},
-  {d:'Kamis',rk:1,sh:'#3f6fa8',bt:1,dur:120,ev:[5.6,8],ty:['surat','nota','rapat','kajian','event','aplikasi','mendadak'],sr:['dispo','atasan','stake'],evs:['printer','wifi','izin','dinas','nadine'],sf:[0,1],goal:1050,exp:2050,nw:['mendadak'],intro:'Kabag gemar rapat mendadak. Kartu merah itu wajib kamu hadiri sendiri, dan tenggatnya pendek.'},
-  {d:'Jumat',rk:1,sh:'#9c3b2a',bt:1,dur:125,ev:[5.2,7.6],ty:['surat','nota','rapat','kajian','event','aplikasi','mendadak'],sr:['dispo','atasan','stake'],evs:['printer','wifi','izin','dinas','nadine','wa'],sf:[0,1],goal:1250,exp:2500,nw:['wa'],intro:'Jumat lagi, kini sebagai Kasubbag. Semua jenis tugas bisa datang, dan grup WA menandaimu langsung.'},
-  {d:'Senin',fn:1,akT:12,sh:'#a8935a',dur:110,ev:[6.8,9.6],ty:['kajian','policy','surat','nota'],sr:['dispo','atasan'],evs:['printer'],goal:750,exp:1500,nw:['fung','policy','tolak','ak'],intro:'Penyederhanaan birokrasi: jabatan Kasubbag disetarakan menjadi Analis Kebijakan Ahli Muda. Stafmu dipindah ke tim lain. Kini yang dihitung adalah Angka Kredit: hanya Kajian dan Policy Brief yang menambahnya. Tugas administratif boleh ditolak, tapi jatahnya cuma tiga.'},
-  {d:'Selasa',fn:1,akT:14,sh:'#a8935a',dur:115,ev:[7,9.8],ty:['kajian','policy','narsum','surat','nota','rapat'],sr:['dispo','atasan'],evs:['printer','wifi','nadine'],goal:800,exp:1550,nw:['narsum'],intro:'Namamu mulai dikenal. Undangan jadi Narasumber berdatangan, dan itu juga butir kegiatan. Siapkan bahan di PC Naskah Dinas Elektronik, lalu tampil di Ruang Rapat.'},
-  {d:'Rabu',fn:1,akT:16,sh:'#f3f1ea',dur:120,ev:[7.6,10.6],ty:['kajian','policy','narsum','surat','nota','rapat','event'],sr:['dispo','atasan','stake'],evs:['printer','wifi','nadine'],goal:850,exp:1650,nw:['event','stake'],intro:'"Kamu kan sekarang fleksibel," kata Kabag sambil menyerahkan urusan Event. Stakeholder juga ikut meminta kajian kilat.'},
-  {d:'Kamis',fn:1,akT:16,sh:'#3f6fa8',bt:1,dur:120,ev:[8,11],ty:['kajian','policy','narsum','surat','nota','event','aplikasi','mendadak'],sr:['dispo','atasan','stake'],evs:['printer','wifi','nadine','dinas'],goal:850,exp:1650,nw:['aplikasi','mendadak'],intro:'Analis juga diminta masuk tim pengembangan aplikasi. Rapat mendadak tetap wajib, fungsional atau bukan.'},
-  {d:'Jumat',fn:1,akT:18,sh:'#9c3b2a',bt:1,dur:125,ev:[7.8,10.8],ty:['kajian','policy','narsum','surat','nota','rapat','event','aplikasi','mendadak'],sr:['dispo','atasan','stake'],evs:['printer','wifi','nadine','dinas','wa'],goal:850,exp:1650,nw:['wa'],intro:'Jumat terakhir sebagai fungsional. Kabarnya ada seleksi terbuka jabatan Kabag. Kumpulkan angka kredit dan SKP terbaikmu.'},
-  {d:'Senin',rk:2,sh:'#a8935a',dur:115,ev:[5.2,7.6],ty:['surat','nota','rapat','kajian','policy'],sr:['dispo','atasan'],evs:['printer'],sf:[0,1,2],goal:850,exp:1650,nw:['kabag','tte','bayu'],intro:'Lulus seleksi terbuka! Kamu sekarang Kabag Umum, dan ruang kaca itu milikmu. Semua berkas yang butuh TTE kini mengantre di mejamu, jadi rajin-rajinlah kembali ke ruangan. Bayu, fungsional baru, hanya mau mengerjakan butir kegiatannya.'},
-  {d:'Selasa',rk:2,sh:'#a8935a',dur:120,ev:[5,7.4],ty:['surat','nota','rapat','kajian','policy','event'],sr:['dispo','atasan','stake'],evs:['printer','wifi','nadine'],sf:[0,1,2],goal:1150,exp:2300,nw:['event','stake'],intro:'Pimpinan mulai menitipkan Event, stakeholder menelepon langsung ke Kabag. Delegasikan, lalu jangan biarkan antrean TTE memanjang.'},
-  {d:'Rabu',rk:2,sh:'#f3f1ea',dur:120,ev:[5,7.4],ty:['surat','nota','rapat','kajian','policy','event','aplikasi'],sr:['dispo','atasan','stake'],evs:['printer','wifi','nadine','izin'],sf:[0,1,2],goal:1250,exp:2500,nw:['aplikasi','izin'],intro:'Proyek aplikasi kini tanggung jawab bagianmu. Bayu dan Rani bisa berurusan dengan vendor. Staf tetap sesekali izin.'},
-  {d:'Kamis',rk:2,sh:'#3f6fa8',bt:1,dur:125,ev:[5,7.4],ty:['surat','nota','rapat','kajian','policy','event','aplikasi','paparan','mendadak'],sr:['dispo','atasan','stake'],evs:['printer','wifi','nadine','izin'],sf:[0,1,2],goal:1300,exp:2600,nw:['paparan','mendadak'],intro:'Pimpinan minta paparan, dan rapat pimpinan bisa datang kapan saja. Dua-duanya wajib kamu sendiri.'},
-  {d:'Jumat',rk:2,sh:'#9c3b2a',bt:1,dur:125,ev:[4.8,7],ty:['surat','nota','rapat','kajian','policy','event','aplikasi','paparan','mendadak'],sr:['dispo','atasan','stake'],evs:['printer','wifi','nadine','izin','wa'],sf:[0,1,2],goal:1350,exp:2700,nw:['wa'],intro:'Jumat sebagai Kabag. Grup WA pimpinan aktif, staf ingin pulang cepat, dan antrean TTE tidak kenal akhir pekan.'},
+  {d:'Senin',dur:100,ev:[7,10],ty:['surat','nota'],sr:['dispo','atasan'],evs:[],goal:450,exp:900,nw:['surat','nota'],intro:'Apel pagi baru bubar. Disposisi masuk lewat Naskah Dinas Elektronik dan muncul di papan Tugas Masuk. Kerjakan sesuai urutan ikon, lalu kirim lewat Ekspedisi. Nota Dinas cukup di-TTE Kabag, tidak perlu dicetak.'},
+  {d:'Selasa',dur:110,ev:[7,9.5],ty:['surat','nota','rapat'],sr:['dispo','atasan'],evs:['printer'],goal:550,exp:1100,nw:['rapat'],intro:'Mulai ada rapat. Surat keluar ke instansi lain masih harus dicetak, dan printer ruangan mulai menunjukkan sifat aslinya: macet. Ketuk printernya untuk "memperbaiki".'},
+  {d:'Rabu',dur:115,ev:[7.2,10],ty:['surat','nota','rapat'],sr:['dispo','atasan','stake'],evs:['printer','wifi'],goal:600,exp:1200,nw:['stake'],intro:'Stakeholder mulai menelepon. Poinnya besar, tapi mereka gemar minta revisi. Wi-Fi kantor juga ikut lemot.'},
+  {d:'Kamis',dur:120,ev:[7.6,10.6],ty:['surat','nota','rapat','kajian'],sr:['dispo','atasan','stake'],evs:['printer','wifi','dinas','nadine'],goal:600,exp:1150,nw:['kajian','nadine'],intro:'Kajian datang: ambil data di Arsip dulu. Kabag kadang dinas luar mendadak, dan Naskah Dinas Elektronik sesekali sedang pemeliharaan.'},
+  {d:'Jumat',dur:125,ev:[7.8,11],ty:['surat','nota','rapat','kajian','event'],sr:['dispo','atasan','stake'],evs:['printer','wifi','dinas','nadine','wa'],goal:700,exp:1350,nw:['event','wa'],intro:'Jumat, dan ada Event: undangan via Naskah Dinas Elektronik, ACC Kabag, cetak spanduk, pesan konsumsi di Pantry, acara di Ruang Rapat, lalu SPJ di Ekspedisi. Panjang, tapi poinnya besar.'},
+  {d:'Senin',rk:1,dur:110,ev:[5.8,8.2],ty:['surat','nota','rapat','event'],sr:['dispo','atasan'],evs:['printer'],sf:[0],goal:700,exp:1400,nw:['dele'],intro:'SK pelantikan akhirnya terbit. Kamu sekarang Kasubbag dengan satu staf: Dimas. Seret kartu ke mejanya, atau ketuk tombol D di kartu, untuk mendisposisikan lewat Naskah Dinas Elektronik. Langkah yang tidak bisa ia kerjakan dikembalikan ke Meja Kasubbag.'},
+  {d:'Selasa',rk:1,dur:115,ev:[5.2,7.6],ty:['surat','nota','rapat','event'],sr:['dispo','atasan','stake'],evs:['printer','wifi','nadine'],sf:[0,1],goal:900,exp:1800,nw:['rani','apres'],intro:'Rani bergabung. Senior, teliti, dan bisa mewakilimu rapat. Tapi semangat staf ada batasnya: ketuk meja staf saat tanganmu kosong untuk memberi apresiasi. Gratis, untungnya.'},
+  {d:'Rabu',rk:1,dur:120,ev:[5.4,7.8],ty:['surat','nota','rapat','kajian','aplikasi'],sr:['dispo','atasan','stake'],evs:['printer','wifi','izin','nadine'],sf:[0,1],goal:1100,exp:2150,nw:['aplikasi','izin'],intro:'Pengembangan Aplikasi dimulai: rapat kebutuhan, susun KAK, ACC Kabag, serahkan ke Tim IT / Vendor, lalu UAT. Kalau UAT menemukan bug, berkas balik ke vendor. Staf juga sesekali izin mendadak.'},
+  {d:'Kamis',rk:1,dur:120,ev:[5.6,8],ty:['surat','nota','rapat','kajian','event','aplikasi','mendadak'],sr:['dispo','atasan','stake'],evs:['printer','wifi','izin','dinas','nadine'],sf:[0,1],goal:1050,exp:2050,nw:['mendadak'],intro:'Kabag gemar rapat mendadak. Kartu merah itu wajib kamu hadiri sendiri, dan tenggatnya pendek.'},
+  {d:'Jumat',rk:1,dur:125,ev:[5.2,7.6],ty:['surat','nota','rapat','kajian','event','aplikasi','mendadak'],sr:['dispo','atasan','stake'],evs:['printer','wifi','izin','dinas','nadine','wa'],sf:[0,1],goal:1250,exp:2500,nw:['wa'],intro:'Jumat lagi, kini sebagai Kasubbag. Semua jenis tugas bisa datang, dan grup WA menandaimu langsung.'},
+  {d:'Senin',fn:1,akT:12,dur:110,ev:[6.8,9.6],ty:['kajian','policy','surat','nota'],sr:['dispo','atasan'],evs:['printer'],goal:750,exp:1500,nw:['fung','policy','tolak','ak'],intro:'Penyederhanaan birokrasi: jabatan Kasubbag disetarakan menjadi Analis Kebijakan Ahli Muda. Stafmu dipindah ke tim lain. Kini yang dihitung adalah Angka Kredit: hanya Kajian dan Policy Brief yang menambahnya. Tugas administratif boleh ditolak, tapi jatahnya cuma tiga.'},
+  {d:'Selasa',fn:1,akT:14,dur:115,ev:[7,9.8],ty:['kajian','policy','narsum','surat','nota','rapat'],sr:['dispo','atasan'],evs:['printer','wifi','nadine'],goal:800,exp:1550,nw:['narsum'],intro:'Namamu mulai dikenal. Undangan jadi Narasumber berdatangan, dan itu juga butir kegiatan. Siapkan bahan di PC Naskah Dinas Elektronik, lalu tampil di Ruang Rapat.'},
+  {d:'Rabu',fn:1,akT:16,dur:120,ev:[7.6,10.6],ty:['kajian','policy','narsum','surat','nota','rapat','event'],sr:['dispo','atasan','stake'],evs:['printer','wifi','nadine'],goal:850,exp:1650,nw:['event','stake'],intro:'"Kamu kan sekarang fleksibel," kata Kabag sambil menyerahkan urusan Event. Stakeholder juga ikut meminta kajian kilat.'},
+  {d:'Kamis',fn:1,akT:16,dur:120,ev:[8,11],ty:['kajian','policy','narsum','surat','nota','event','aplikasi','mendadak'],sr:['dispo','atasan','stake'],evs:['printer','wifi','nadine','dinas'],goal:850,exp:1650,nw:['aplikasi','mendadak'],intro:'Analis juga diminta masuk tim pengembangan aplikasi. Rapat mendadak tetap wajib, fungsional atau bukan.'},
+  {d:'Jumat',fn:1,akT:18,dur:125,ev:[7.8,10.8],ty:['kajian','policy','narsum','surat','nota','rapat','event','aplikasi','mendadak'],sr:['dispo','atasan','stake'],evs:['printer','wifi','nadine','dinas','wa'],goal:850,exp:1650,nw:['wa'],intro:'Jumat terakhir sebagai fungsional. Kabarnya ada seleksi terbuka jabatan Kabag. Kumpulkan angka kredit dan SKP terbaikmu.'},
+  {d:'Senin',rk:2,dur:115,ev:[5.2,7.6],ty:['surat','nota','rapat','kajian','policy'],sr:['dispo','atasan'],evs:['printer'],sf:[0,1,2],goal:850,exp:1650,nw:['kabag','tte','bayu'],intro:'Lulus seleksi terbuka! Kamu sekarang Kabag Umum, dan ruang kaca itu milikmu. Semua berkas yang butuh TTE kini mengantre di mejamu, jadi rajin-rajinlah kembali ke ruangan. Bayu, fungsional baru, hanya mau mengerjakan butir kegiatannya.'},
+  {d:'Selasa',rk:2,dur:120,ev:[5,7.4],ty:['surat','nota','rapat','kajian','policy','event'],sr:['dispo','atasan','stake'],evs:['printer','wifi','nadine'],sf:[0,1,2],goal:1150,exp:2300,nw:['event','stake'],intro:'Pimpinan mulai menitipkan Event, stakeholder menelepon langsung ke Kabag. Delegasikan, lalu jangan biarkan antrean TTE memanjang.'},
+  {d:'Rabu',rk:2,dur:120,ev:[5,7.4],ty:['surat','nota','rapat','kajian','policy','event','aplikasi'],sr:['dispo','atasan','stake'],evs:['printer','wifi','nadine','izin'],sf:[0,1,2],goal:1250,exp:2500,nw:['aplikasi','izin'],intro:'Proyek aplikasi kini tanggung jawab bagianmu. Bayu dan Rani bisa berurusan dengan vendor. Staf tetap sesekali izin.'},
+  {d:'Kamis',rk:2,dur:125,ev:[5,7.4],ty:['surat','nota','rapat','kajian','policy','event','aplikasi','paparan','mendadak'],sr:['dispo','atasan','stake'],evs:['printer','wifi','nadine','izin'],sf:[0,1,2],goal:1300,exp:2600,nw:['paparan','mendadak'],intro:'Pimpinan minta paparan, dan rapat pimpinan bisa datang kapan saja. Dua-duanya wajib kamu sendiri.'},
+  {d:'Jumat',rk:2,dur:125,ev:[4.8,7],ty:['surat','nota','rapat','kajian','policy','event','aplikasi','paparan','mendadak'],sr:['dispo','atasan','stake'],evs:['printer','wifi','nadine','izin','wa'],sf:[0,1,2],goal:1350,exp:2700,nw:['wa'],intro:'Jumat sebagai Kabag. Grup WA pimpinan aktif, staf ingin pulang cepat, dan antrean TTE tidak kenal akhir pekan.'},
 ];
+/* Seragam default per hari. Selasa bebas: warna atasan dan celana diacak tiap hari Selasa dimulai (prog.sl), lalu ikut dibawa ke Running PNS. */
+const SRG={Senin:{sh:'#f6f5f0',pants:'#3d434b',km:1},Rabu:{sh:'#22335f',pants:'#bd9f66',km:1},Kamis:{sh:'#1f3c94',pants:'#bd9f66',bt:'korpri'},Jumat:{sh:'#7a4526',pants:'#1b1b20',bt:'coklat'}};
+const SLS=['#c0392b','#2f9e6e','#e0a030','#8e5ab5','#e07aa0','#3b9ad4','#e8743b','#5d7d3a'],SLC=['#2f3440','#5a3b24','#6b6f78','#1f3b57','#4a5a35','#7a2f3a','#bd9f66'];
+function srgHari(d,i){if(d!=='Selasa')return SRG[d];const a=i==null?(prog.sl||[5,0]):[i*5+3,i*3+1];return{sh:SLS[a[0]%SLS.length],pants:SLC[a[1]%SLC.length],km:1}}
+const pasangSrg=()=>LV.forEach(l=>{l.srg=srgHari(l.d);l.sh=l.srg.sh});
+function acakSrg(){prog.sl=[Math.random()*SLS.length|0,Math.random()*SLC.length|0];saveP();pasangSrg()}
 const EVX=[['jajan',1],['makan',2],['townhall',3],['listrik',4],['sidak',7]];
 LV.forEach((l,i)=>{for(const [k,f] of EVX)if(i>=f){l.evs=[...l.evs,k];if(i===f)l.nw=[...l.nw,k]}});
 const UPS=[
@@ -225,44 +251,53 @@ const semGet=()=>{try{return JSON.parse(localStorage.getItem('asn-semesta')||'{}
 const semSet=p=>{try{localStorage.setItem('asn-semesta',JSON.stringify(Object.assign(semGet(),p)))}catch(e){}};
 const jamTiba=m=>{const t=450+(m-64);return String(Math.floor(t/60)).padStart(2,'0')+'.'+String(t%60).padStart(2,'0')};
 /* efek hasil lari terhadap hari kerja (dipakai kedua game supaya teksnya sama) */
-function efekPagi(r){const a=[];if(r.st>=2){a.push('+'+((r.st===3?60:30)+Math.min(40,r.koin*2))+' SKP awal ('+(r.st===3?'salaman dengan Kabag saat apel':'ikut apel tepat waktu')+(r.koin?', '+r.koin+' stempel ACC':'')+')')}else a.push('Kepercayaan −1: teguran lisan karena telat apel');if(r.kopi)a.push(r.kopi+' kopi sachet di saku: +40 energi otomatis saat lelah');if(r.ojol)a.push('Ongkos ojol '+r.ojol+'x: tukin −'+r.ojol*20);return a}
+/* telat = tunjangan dipotong; jenjang TL mengikuti pola umum, angka tukin-nya khusus game */
+function potTL(r){if(r.st>=2)return null;const n=Math.max(1,r.m-64),j=n<=30?0:n<=60?1:2;return{n,tl:'TL'+(j+1),p:['0,5%','1%','1,25%'][j],t:30+n*2}}
+function efekPagi(r){const a=[];if(r.st>=2){a.push('+'+((r.st===3?60:30)+Math.min(40,r.koin*2))+' SKP awal ('+(r.st===3?'salaman dengan Kabag saat apel':'ikut apel tepat waktu')+(r.koin?', '+r.koin+' stempel ACC':'')+')')}else a.push('Kepercayaan −1: teguran lisan karena telat apel');const q=potTL(r);if(q)a.push('Terlambat '+q.n+' menit ('+q.tl+'): tunjangan dipotong '+q.p+', tukin −'+q.t);if(r.kopi)a.push(r.kopi+' kopi sachet di saku: +40 energi otomatis saat lelah');if(r.ojol)a.push('Ongkos ojol '+r.ojol+'x: tukin −'+r.ojol*20);return a}
 
 /* ---------- Lari pagi (Running PNS) ---------- */
 const RPNS_ART='https://claude.ai/artifact/LTxJ34P3TAwSw2nCnNfq6m';
 let LARI=null;
 /* Lari pagi di dalam Office Rush: iframe (GitHub Pages/Blogspot) atau sematan artifact (Claude). Hasil datang sebagai pesan {t:'rpns-pagi',kode,li}. */
 function lariMulai(li){const pf=prog.pf||{};hide();state='lari';drag=null;down=null;LARI={li};
-  const box=document.createElement('div');box.id='lariBox';box.innerHTML='<div class="lt"><span>Lari pagi · Running PNS · '+LV[li].d+'</span><button class="b alt" id="lariX">Batal, kembali</button></div><div id="lariIn"></div>';document.body.appendChild(box);
+  const box=document.createElement('div');box.id='lariBox';box.innerHTML='<div class="lt"><span>Lari pagi · Running PNS · '+LV[li].d+'</span><button class="b alt" id="lariX">Batal, kembali</button></div><div id="lariIn"></div>';document.body.appendChild(box);lariPutar();
   document.getElementById('lariX').onclick=()=>lariTutup(true);
   const inn=document.getElementById('lariIn'),k=rpnsLink(li);
   const cadangan=()=>{if(!LARI)return;inn.innerHTML='<div class="fb"><p>Running PNS tidak bisa dibuka di sini.</p><p><a href="'+k.url+'" target="_blank" rel="noopener">Buka Running PNS di tab baru</a>, lalu tekan <b>Batal, kembali</b> dan masukkan kode pagi dari layar hasil.</p></div>'};
   if(inClaude()){(async()=>{let em=null;try{em=await window.claude.use('embed')}catch(e){}if(!LARI)return;if(!em||!em.render)return cadangan();
     inn.innerHTML='<a href="'+RPNS_ART+'" target="_blank" rel="noopener" style="color:#f2c94c">Buka Running PNS</a>';
-    try{const h=await em.render(inn,{server:'Artifacts',tool:'render_artifact',input:{slug:RPNS_ART,input:{or:1,li,nm:pf.nm||'',g:pf.g==='P'?'P':'L',hj:!!pf.hj,uni:UNI_HARI[LV[li].d]||''}}});
+    try{const h=await em.render(inn,{server:'Artifacts',tool:'render_artifact',input:{slug:RPNS_ART,input:{or:1,li,nm:pf.nm||'',g:pf.g==='P'?'P':'L',hj:!!pf.hj,uni:uniKirim(li)}}});
       if(!LARI){try{h.remove()}catch(e){}return}LARI.h=h;h.onMessage&&h.onMessage(m=>lariTerima(m));h.onStatus&&h.onStatus(q=>{if(q&&(q.status==='blocked'||q.status==='fallback'))cadangan()})}catch(e){cadangan()}})()}
   else{const f=document.createElement('iframe');f.src=k.url+'&emb=1';f.title='Running PNS';f.allow='camera; autoplay; fullscreen';f.addEventListener('load',()=>{try{f.focus()}catch(e){}});inn.appendChild(f);LARI.f=f}}
+/* posisi HP saat lari pagi: tegak (disarankan) atau mendatar. Jika arah layar belum cocok, misalnya kunci rotasi aktif, kotaknya diputar. */
+const hpLari=()=>matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<600;
+function lariPutar(){const b=document.getElementById('lariBox');if(!b)return;const tegak=innerHeight>innerWidth,mau=prog.lo!=='datar';b.classList.toggle('putar',hpLari()&&tegak!==mau);b.classList.toggle('datar',hpLari()&&!mau);
+  b.style.setProperty('--pt',mau&&!/secondary/.test((screen.orientation||{}).type||'')?'-90deg':'90deg')}
+addEventListener('resize',lariPutar);
 function lariTerima(m){if(!LARI)return;const d=m&&typeof m.t==='string'?m:m&&(m.data||m.json||m.message);if(!d)return;
   if(d.t==='rpns-siap'){const b=document.getElementById('lariBox');if(b)b.classList.add('siap');return}
   if(d.t==='rpns-batal'){lariTutup(true);return}
   if(d.t!=='rpns-pagi')return;const li=LARI.li;lariTutup(false);G=mk(li);state='pagi';PGW=li;kodeMasuk(String(d.kode||''),li)}
 function lariTutup(back){const L=LARI;LARI=null;if(L&&L.h){try{L.h.remove()}catch(e){}}const b=document.getElementById('lariBox');if(b)b.remove();if(back&&L){G=mk(L.li);pagiAsk(L.li)}}
 addEventListener('message',e=>{if(LARI&&LARI.f&&e.source===LARI.f.contentWindow)lariTerima(e.data)});
-const UNI_HARI={Senin:'khaki',Selasa:'khaki',Rabu:'putih',Kamis:'batik',Jumat:'batik'};
+const uniKirim=li=>(LV[li].srg.sh+LV[li].srg.pants).replace(/#/g,'');/* 12 digit hex: atasan + celana */
 let PGP=null,PGW=0;
-function rpnsLink(li){const same=!inClaude()&&location.hostname.endsWith('github.io'),pf=prog.pf||{},h=new URLSearchParams({li:String(li),nm:pf.nm||'',g:pf.g==='P'?'P':'L',hj:pf.hj?'1':'0',uni:UNI_HARI[LV[li].d]||''});
+function rpnsLink(li){const same=!inClaude()&&location.hostname.endsWith('github.io'),pf=prog.pf||{},h=new URLSearchParams({li:String(li),nm:pf.nm||'',g:pf.g==='P'?'P':'L',hj:pf.hj?'1':'0',uni:uniKirim(li)});
   if(!inClaude())h.set('ke',location.origin+location.pathname);
   const loc=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
   const base=inClaude()?RPNS_ART:same||loc?location.origin+'/running-pns/':'https://faqih-zulfikar.github.io/running-pns/';
   return{url:base+'#or&'+h.toString(),same}}
 function pagiAsk(li,err){state='pagi';PGW=li;drag=null;down=null;const L=LV[li],k=rpnsLink(li);
-  show(`<div class="pg"><h2>Pagi hari ${L.d}</h2><p>Mau lari ke kantor dulu di <b>Running PNS</b>? Hasilnya terbawa ke hari kerja ini: tepat waktu memberi bonus SKP, telat berarti teguran ${L.rk===2?'Pimpinan':'Kabag'}, kopi sachet yang dipungut jadi cadangan energi.</p>
+  show(`<div class="pg"><h2>Pagi hari ${L.d}</h2><p>Mau lari ke kantor dulu di <b>Running PNS</b>? Hasilnya terbawa ke hari kerja ini: tepat waktu memberi bonus SKP, telat berarti teguran ${L.rk===2?'Pimpinan':'Kabag'} dan tunjangan dipotong, kopi sachet yang dipungut jadi cadangan energi.</p>
   <p class="sub">Seragammu hari ini otomatis dipakai juga di sana.</p>
+  ${hpLari()?`<p class="lb" id="loL" style="margin:10px 0 4px">Posisi HP saat lari</p><div class="seg" role="radiogroup" aria-labelledby="loL"><label><input type="radio" name="lo" value="tegak" ${prog.lo!=='datar'?'checked':''}> Tegak (disarankan)</label><label><input type="radio" name="lo" value="datar" ${prog.lo==='datar'?'checked':''}> Mendatar</label></div>`:''}
   <div class="row"><button class="b" data-a="lari">Lari pagi dulu</button><button class="b alt" data-a="lewatpagi">Langsung ke kantor</button></div>
   <p class="cat" style="margin:4px 0 0">Tidak terbuka? <a id="lariA" href="${k.url}" target="_blank" rel="noopener">Buka Running PNS di tab baru</a>.</p>
   <p style="margin-top:14px"><label class="lb" for="kodeIn">Sudah lari? Masukkan kode pagi dari layar hasil Running PNS</label></p>
   <div class="row"><input id="kodeIn" maxlength="8" autocomplete="off" placeholder="ABC-DEF"><button class="b alt" data-a="kodepagi">Pakai kode</button></div>
   <p class="err" id="kodeErr" role="alert">${err||''}</p>
   <p class="cat"><button class="lnk" data-a="lpoff">Jangan tawarkan lari pagi lagi</button> (bisa diaktifkan lagi di menu)</p></div>`);
+  ov.querySelectorAll('input[name=lo]').forEach(i=>i.addEventListener('change',()=>{prog.lo=i.value;saveP()}));
   const a=document.getElementById('lariA');a.addEventListener('click',()=>{setTimeout(()=>{if(state==='pagi'){const h=ov.querySelector('h2');if(h)h.textContent='Selamat berlari!';const e=document.getElementById('kodeErr');if(e)e.textContent='';}},300)});
   document.getElementById('kodeIn').addEventListener('keydown',e=>{if(e.key==='Enter')kodeMasuk(e.target.value,li)});
   cekSem()}
@@ -273,16 +308,16 @@ function kodeMasuk(k,li){const r=kodeBaca(k);
   if((prog.pu||[]).includes(r.kode)){if(PGP&&PGP.li===li&&PGP.r.kode===r.kode)return pagiCard(r);return no('Kode ini sudah dipakai. Satu kali lari, satu hari kerja.')}
   prog.pu=[...(prog.pu||[]),r.kode].slice(-40);saveP();PGP={li,r};sfx('fanfare');pagiCard(r)}
 function pagiCard(r){state='pagi';
-  show(`<div class="pg"><h2>${r.st>=2?'Tiba tepat waktu!':'Telat apel...'}</h2><p style="font-size:26px;color:#e6a700;margin:0">${'★'.repeat(r.st)+'☆'.repeat(3-r.st)}</p><p>Naik KRL pukul <b>${jamTiba(r.m)}</b>. Bawaan dari jalan:</p><ul>${efekPagi(r).map(x=>'<li>'+x+'</li>').join('')}</ul><div class="row"><button class="b" data-a="masuk">Masuk kantor</button></div></div>`)}
+  show(`<div class="pg"><h2>${r.st>=2?'Tiba tepat waktu!':'Telat apel...'}</h2><p style="font-size:26px;color:#e6a700;margin:0">${'★'.repeat(r.st)+'☆'.repeat(3-r.st)}</p><p>Clock in pukul <b>${jamTiba(r.m)}</b>. Bawaan dari jalan:</p><ul>${efekPagi(r).map(x=>'<li>'+x+'</li>').join('')}</ul><div class="row"><button class="b" data-a="masuk">Masuk kantor</button></div></div>`)}
 function cekSem(){if(state!=='pagi')return;const pg=semGet().pagi;if(!pg||!pg.kode||Date.now()-pg.t>3*3600e3||(prog.pu||[]).includes(kodeBaca(pg.kode)?.kode))return;const r=kodeBaca(pg.kode);if(r&&r.w===PGW%5)kodeMasuk(pg.kode,PGW)}
 addEventListener('focus',cekSem);document.addEventListener('visibilitychange',()=>{if(!document.hidden)cekSem()});
-function pakaiPagi(r){if(r.st>=2){const b=(r.st===3?60:30)+Math.min(40,r.koin*2);G.score+=b;G.pgb={b,st:r.st}}else{G.rep-=1;G.en=85;G.pgb={telat:1}}G.bek=r.kopi;G.ojk=r.ojol*20}
+function pakaiPagi(r){if(r.st>=2){const b=(r.st===3?60:30)+Math.min(40,r.koin*2);G.score+=b;G.pgb={b,st:r.st}}else{G.rep-=1;G.en=85;G.pgb={telat:1}}G.bek=r.kopi;const q=potTL(r);G.tlp=q?q.t:0;G.ojk=r.ojol*20+G.tlp}
 let state='menu',G=null,muted=false,drag=null,down=null;
 let RC=null,rs=1;const UP=()=>RC?{}:prog.up;
 const R=()=>{if(!RC)return Math.random();rs=(rs+0x6D2B79F5)|0;let t=Math.imul(rs^rs>>>15,1|rs);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},pickR=a=>a[R()*a.length|0];
 
 function mk(li){return{li,L:LV[li],t:0,score:0,rep:5,en:100,tasks:[],q:[],p:{x:480,y:345,dir:1,walk:0,busy:null,joy:0},spawnT:.6,evT:14+R()*6,ev:{printer:0,wifi:0,dinas:0,nadine:0,listrik:0,sidak:0},gath:null,once:{},th:0,mk:0,cnt:{},revs:0,dels:0,mc:0,typo:0,bugEsc:0,ak:0,tolak:3,decl:0,akB:0,wa:null,combo:0,last:null,fx:[],pt:[],shk:0,bub:[],lembur:false,done:0,fail:0,nid:1,earn:0,sf:(LV[li].sf||[]).map(i=>({...SF[i],x:SF[i].hx,y:SF[i].hy,mor:100,en:100,busy:null,away:0,walk:0,dir:1,joy:0}))}}
-G=mk(0);
+pasangSrg();G=mk(0);
 
 /* ---------- Audio: musik & efek, dibuat langsung dengan WebAudio (tanpa file) ---------- */
 let ac=null,master=null,mBus=null,sBus=null,nbuf=null,hum=null;
@@ -731,6 +766,13 @@ function carpet(x,y,w,h,c,line){rr(x+2,y+5,w,h,16,'rgba(50,30,10,.12)');rr(x,y+3
 function light3(){const m=minsG();let c=0;if(G.lembur)c='rgba(15,22,70,.34)';else if(m>=1060)c='rgba(120,60,90,.1)';else if(m>=990)c='rgba(255,150,60,.07)';
   if(c){ctx.fillStyle=c;ctx.fillRect(178,48,782,552)}
   const g=ctx.createRadialGradient(569,330,220,569,330,560);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(30,15,5,.2)');ctx.fillStyle=g;ctx.fillRect(178,48,782,552)}
+/* corak batik di badan: Korpri (biru, pohon hayat emas) dan coklat (parang krem) */
+function corak(k){ctx.save();ctx.beginPath();ctx.roundRect(-11,-43,22,27,7);ctx.clip();
+  if(k==='korpri'){ctx.fillStyle='#7ea6ec';for(let i=0;i<12;i++){ctx.beginPath();ctx.arc(-9+(i%4)*6+((i>>2)%2)*3,-39+(i>>2)*9,.9,0,7);ctx.fill()}
+    ctx.fillStyle=ctx.strokeStyle='#f2c25a';ctx.lineWidth=1;for(const [x,y] of[[-6,-34],[6,-34],[0,-24],[-10,-22],[10,-22]]){ctx.beginPath();ctx.arc(x,y-1,1.6,Math.PI,0);ctx.fill();ctx.fillRect(x-2.4,y,4.8,1.2);ctx.beginPath();ctx.moveTo(x-1.5,y);ctx.quadraticCurveTo(x-4,y-.5,x-4.2,y-3);ctx.moveTo(x+1.5,y);ctx.quadraticCurveTo(x+4,y-.5,x+4.2,y-3);ctx.stroke()}}
+  else{ctx.strokeStyle='#e6c48c';ctx.lineWidth=1.5;for(let i=-3;i<6;i++){ctx.beginPath();for(let j=0;j<6;j++){const x=-14+i*7+j*5,y=-15-j*6;j?ctx.quadraticCurveTo(x-5,y+1,x,y):ctx.moveTo(x,y)}ctx.stroke()}
+    ctx.fillStyle='#3a1f10';for(let i=0;i<9;i++){ctx.beginPath();ctx.arc(-8+(i%3)*8,-38+(i/3|0)*9,1.1,0,7);ctx.fill()}}
+  ctx.fillStyle='rgba(0,0,0,.28)';ctx.fillRect(-.6,-43,1.2,27);ctx.restore()}
 function person(x,y,o){
   const s=o.s||1,wk=o.walk||0,T=performance.now()/1000,ph=o.ph!=null?o.ph:((o.sh||'#000').charCodeAt(2)*7+(o.sh||'#000').charCodeAt(4)*3)%37*.37,
     ex=(o.ex!==undefined?o.ex:cutEx('all'))||'',jp=ex==='senang'&&!wk?Math.abs(Math.sin(T*9+ph))*-3:0,br=wk?0:Math.sin(T*2.4+ph)*.7,b=(wk?Math.abs(Math.sin(wk*14))*-2:0)+jp;
@@ -753,7 +795,9 @@ function person(x,y,o){
   const arm=(sx,a)=>{ctx.save();ctx.translate(sx,-40);ctx.rotate(a);rr(-3,-1,6,18,3,o.sh);circ(0,18,3.2,'#d9a074');ctx.restore()};
   ctx.translate(0,(ex==='lelah'?1.5:0)+br);
   arm(-12,aB);rr(-11,-43,22,27,7,o.sh);
-  if(o.bt){ctx.fillStyle='rgba(255,230,170,.55)';for(let i=0;i<6;i++){ctx.beginPath();ctx.arc(-6+(i%3)*6,-36+(i/3|0)*9,1.8,0,7);ctx.fill()}ctx.strokeStyle='rgba(255,230,170,.55)';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(-10,-26);ctx.quadraticCurveTo(0,-31,10,-26);ctx.stroke()}
+  if(typeof o.bt==='string')corak(o.bt);
+  else if(o.km){ctx.strokeStyle='rgba(0,0,0,.22)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,-41);ctx.lineTo(0,-17);ctx.moveTo(-6,-43);ctx.lineTo(-3,-38.5);ctx.lineTo(0,-42);ctx.lineTo(3,-38.5);ctx.lineTo(6,-43);ctx.stroke();rr(4,-36,5,5,1,null,'rgba(0,0,0,.18)',1)}
+  else if(o.bt){ctx.fillStyle='rgba(255,230,170,.55)';for(let i=0;i<6;i++){ctx.beginPath();ctx.arc(-6+(i%3)*6,-36+(i/3|0)*9,1.8,0,7);ctx.fill()}ctx.strokeStyle='rgba(255,230,170,.55)';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(-10,-26);ctx.quadraticCurveTo(0,-31,10,-26);ctx.stroke()}
   else if(o.kh){ctx.fillStyle='rgba(0,0,0,.15)';ctx.fillRect(-8,-36,6,5);ctx.fillRect(2,-36,6,5);ctx.fillRect(-11,-43,6,3);ctx.fillRect(5,-43,6,3)}
   if(o.tie){ctx.fillStyle='#7a1a14';ctx.beginPath();ctx.moveTo(-2,-42);ctx.lineTo(2,-42);ctx.lineTo(3,-30);ctx.lineTo(0,-27);ctx.lineTo(-3,-30);ctx.closePath();ctx.fill()}
   if(o.id){ctx.strokeStyle='#2563a8';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(-5,-43);ctx.lineTo(-1,-31);ctx.lineTo(4,-43);ctx.stroke();rr(-4,-32,7,9,1.5,'#fff','#2563a8',1)}
@@ -958,7 +1002,7 @@ function drawStaff1(s){{
 function drawPlayer(now){
   const p=G.p,L=G.L,h=hand();
   const pan=state==='play'&&G.tasks.some(t=>t.ow==null&&t.pm&&t.pat/t.pm<.22),ex=p.joy>0?'senang':pan?'panik':low()?'lelah':'';
-  person(p.x,p.y,{...look(),sh:L.sh,bt:L.bt,kh:!L.bt&&L.sh==='#a8935a',id:1,tie:!!L.rk&&!(prog.pf&&prog.pf.g==='P'),walk:p.walk,dir:p.dir,wk:p.busy?1:0,ex:p.busy&&ex==='senang'?'':ex,ph:1.7});
+  person(p.x,p.y,{...look(),...L.srg,id:1,tie:!!L.rk&&!(prog.pf&&prog.pf.g==='P'),walk:p.walk,dir:p.dir,wk:p.busy?1:0,ex:p.busy&&ex==='senang'?'':ex,ph:1.7});
   h.forEach((t,i)=>{folder(p.x-12+i*4,p.y-40-i*7,TY[t.ty].c,24);if(p.busy)return;const nk=t.s[t.i];circ(p.x+18+i*0,p.y-86-i*18,9,'#fff');icon(nk,p.x+18,p.y-86-i*18,11,TY[t.ty].c)});
   if(p.busy){const f=p.busy.e/p.busy.d;ctx.lineWidth=5;ctx.strokeStyle='rgba(255,255,255,.9)';ctx.beginPath();ctx.arc(p.x,p.y-88,12,0,7);ctx.stroke();ctx.strokeStyle='#b3261e';ctx.beginPath();ctx.arc(p.x,p.y-88,12,-Math.PI/2,-Math.PI/2+f*Math.PI*2);ctx.stroke();
     ctx.font=F(12,800);const w=ctx.measureText(p.busy.label).width+14;rr(p.x-w/2,p.y-118,w,18,9,'rgba(43,29,22,.85)');tx(p.busy.label,p.x,p.y-109,12,'#fff','center',800)}
@@ -1160,6 +1204,7 @@ function shop(){
   <div class="row"><button class="b alt" data-a="menu">Kembali</button><span class="tk">Tukin: ${prog.tukin}</span></div>`);
 }
 function intro(li,sk){
+  if(!sk&&LV[li].d==='Selasa')acakSrg();
   if(!sk&&!RC&&prog.lp!==false){G=mk(li);return pagiAsk(li)}
   if((!sk||sk===2)&&!RC&&prog.cs!==false){G=mk(li);return runCut('pagi',()=>intro(li,1))}
   state='intro';G=mk(li);if(PGP&&PGP.li===li&&!RC){pakaiPagi(PGP.r);PGP=null}const L=G.L;
@@ -1208,7 +1253,7 @@ function end(ok){
   const last=st>0?(TR[g.li]||'')+(g.li===4&&prog.kpr&&!prog.kc?'<p><b>Bank langsung menelepon.</b> KPR rumah disetujui dengan SK Kasubbag sebagai jaminan. Mulai besok 15% tukin harian dipotong cicilan, 240 kali.</p>':''):'';
   const out=()=>{state='end';show(`<h2>${ok?(st?'Hari '+L.d+' selesai':'Target belum tercapai'):'Kepercayaan habis'}</h2>
   ${skpDoc(st,pv,pn)}
-  <p>Tukin bertambah ${s-kp}${kp?` (${s} dipotong cicilan KPR ke-${prog.kc} dari 240: ${kp})`:''}${g.lembur?'. Uang lembur: Rp0.':'.'}</p>${last}
+  <p>Tukin bertambah ${Math.max(0,s-kp-(g.ojk||0))}${g.ojk?` setelah dipotong ${[g.tlp?g.tlp+' karena terlambat':'',g.ojk-(g.tlp||0)?g.ojk-(g.tlp||0)+' ongkos ojol':''].filter(Boolean).join(' dan ')}`:''}${kp?` (${s} dipotong cicilan KPR ke-${prog.kc} dari 240: ${kp})`:''}${g.lembur?'. Uang lembur: Rp0.':'.'}</p>${last}
   <div class="row">${more?`<button class="b" data-a="next">${{4:'Mulai jadi Kasubbag',9:'Mulai jadi Fungsional',14:'Mulai jadi Kabag'}[g.li]||'Hari berikutnya'}</button>`:''}<button class="b ${more?'alt':''}" data-a="retry">Ulangi</button><button class="b alt" data-a="shop">Toko Tukin</button><button class="b alt" data-a="menu">Menu</button></div>`)};
   runCut('malam',naik?()=>promoCut(g.li,out):out,{st,ok,lembur:g.lembur});
 }
@@ -1230,7 +1275,7 @@ function profile(first){
   $('pf-foto').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f||!/^image\//.test(f.type))return;const url=URL.createObjectURL(f),im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=160;const m=Math.min(im.width,im.height);c.getContext('2d').drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,160,160);draft.foto=c.toDataURL('image/jpeg',.82);URL.revokeObjectURL(url);sync()};im.onerror=()=>{$('pf-err').textContent='Fotonya tidak bisa dibaca. Coba file JPG atau PNG.'};im.src=url});
   sync();if(first)$('pf-nm').focus({preventScroll:true});
 }
-function pfPrev(){const c=document.getElementById('pf-cv');if(!c)return;const old=ctx;ctx=c.getContext('2d');ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,120,150);ctx.translate(60,142);ctx.scale(1.9,1.9);person(0,0,{...look(draft),sh:'#a8935a',kh:1,id:1});ctx=old}
+function pfPrev(){const c=document.getElementById('pf-cv');if(!c)return;const old=ctx;ctx=c.getContext('2d');ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,120,150);ctx.translate(60,142);ctx.scale(1.9,1.9);person(0,0,{...look(draft),...SRG.Senin,id:1});ctx=old}
 function pfSave(){const nm=(draft.nm||'').trim().replace(/\s+/g,' ');if(!nm){document.getElementById('pf-err').textContent='Nama wajib diisi. Seperti NIP, tidak bisa kosong.';return}semSet({pf:{nm,g:draft.g,hj:draft.g==='P'&&!!draft.hj}});if(!prog.pf||prog.pf.nm!==nm)lacak('profil',null,{g:draft.g,nm,baru:prog.pf?0:1});prog.pf={nm,g:draft.g,hj:draft.g==='P'&&!!draft.hj,foto:draft.foto||''};saveP();loadFoto();menu()}
 ov.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
@@ -1241,7 +1286,7 @@ ov.addEventListener('click',e=>{
   if(b.dataset.buy){const u=UPS.find(x=>x.k===b.dataset.buy);if(u&&prog.tukin>=u.c&&!prog.up[u.k]){prog.tukin-=u.c;prog.up[u.k]=1;saveP();sfx('done');lacak('beli',null,{k:u.k})}shop();return}
   const a=b.dataset.a,li=G?G.li:0;
   if(state==='pause'&&(a==='menu'||a==='retry'))lacak('keluar',li,{t:Math.round(G.t)});
-  ({...RACT,snd:sound,sndtest:()=>{sfx(SFXDEMO[demoI++%SFXDEMO.length],4)},fs:()=>{const d=document.documentElement;const p=document.fullscreenElement?document.exitFullscreen():d.requestFullscreen({navigationUI:'hide'}).then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(_){}});Promise.resolve(p).catch(()=>{}).then(()=>setTimeout(menu,250))},cs:()=>{prog.cs=prog.cs===false;saveP();menu()},resign:resignForm,resok:resignGo,keluar:()=>{try{window.close()}catch(e){}setTimeout(()=>{if(!document.hidden&&state==='menu')show(`<h2>Sampai jumpa!</h2><p>Kemajuanmu sudah tersimpan. HP ini tidak mengizinkan game menutup dirinya sendiri, jadi tutup lewat tombol Beranda atau daftar aplikasi terbaru (geser ke atas).</p><div class="row"><button class="b" data-a="menu">Kembali ke menu</button></div>`)},400)},an:()=>{prog.an=prog.an===false;if(prog.an===false)AN.q=[];saveP();help()},go:()=>intro(Math.min(prog.un,LV.length)-1),shop,help,menu,start,resume,retry:()=>intro(li,1),lewatpagi:()=>intro(li,2),lari:()=>lariMulai(li),masuk:()=>intro(li,1),kodepagi:()=>kodeMasuk((document.getElementById('kodeIn')||{}).value,li),lpoff:()=>{prog.lp=false;saveP();intro(li,2)},lp:()=>{prog.lp=prog.lp===false;saveP();menu()},next:()=>intro(Math.min(li+1,LV.length-1))})[a]?.();
+  ({...RACT,snd:sound,sndtest:()=>{sfx(SFXDEMO[demoI++%SFXDEMO.length],4)},fs:()=>{const d=document.documentElement;const p=document.fullscreenElement?document.exitFullscreen():d.requestFullscreen({navigationUI:'hide'}).then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(_){}});Promise.resolve(p).catch(()=>{}).then(()=>setTimeout(menu,250))},cs:()=>{prog.cs=prog.cs===false;saveP();menu()},resign:resignForm,resok:resignGo,keluar:()=>{try{window.close()}catch(e){}setTimeout(()=>{if(!document.hidden&&state==='menu')show(`<h2>Sampai jumpa!</h2><p>Kemajuanmu sudah tersimpan. HP ini tidak mengizinkan game menutup dirinya sendiri, jadi tutup lewat tombol Beranda atau daftar aplikasi terbaru (geser ke atas).</p><div class="row"><button class="b" data-a="menu">Kembali ke menu</button></div>`)},400)},an:()=>{prog.an=prog.an===false;if(prog.an===false)AN.q=[];saveP();help()},go:()=>intro(Math.min(prog.un,LV.length)-1),shop,help,menu,start,resume,retry:()=>{if(LV[li].d==='Selasa')acakSrg();intro(li,1)},lewatpagi:()=>intro(li,2),lari:()=>lariMulai(li),masuk:()=>intro(li,1),kodepagi:()=>kodeMasuk((document.getElementById('kodeIn')||{}).value,li),lpoff:()=>{prog.lp=false;saveP();intro(li,2)},lp:()=>{prog.lp=prog.lp===false;saveP();menu()},next:()=>intro(Math.min(li+1,LV.length-1))})[a]?.();
 });
 
 /* ---------- Balapan SKP (multiplayer via room) ---------- */
@@ -1339,7 +1384,7 @@ function hostStart(){
   rp({ph:'play',rd,li,seed,sc:0,rep:5,t:0});startRace(li,seed,rd);
 }
 function startRace(li,seed,rd){
-  lastRd=rd;rs=seed||1;RC={li,rd};G=mk(li);state='rcount';lacak('balap',li);
+  acakSrg();lastRd=rd;rs=seed||1;RC={li,rd};G=mk(li);state='rcount';lacak('balap',li);
   if(!amHost())rp({ph:'play',rd,sc:0,rep:5,t:0});
   let n=3;const tick=()=>{if(state!=='rcount')return;if(n>0){show(`<h2>Balapan ${DAYN(li)}</h2><p class="big" style="text-align:center">${n}</p><p style="text-align:center">Tanpa upgrade, tanpa jeda. Siap-siap ke Meja Agenda.</p>`);sfx('new');n--;setTimeout(tick,1000)}else{hide();state='play';sfx('done')}};tick();
 }
@@ -1422,7 +1467,7 @@ function cutUpd(dt){if(!CUT)return;CUT.t+=dt;if(CUT.t>=CDUR[CUT.sc[CUT.i]])nextC
 function nextCut(){if(!CUT)return;CUT.i++;CUT.t=0;if(CUT.i>=CUT.sc.length){const d=CUT.done;CUT=null;d()}else cutSfx()}
 function skipCut(){if(!CUT)return;CUT.i=CUT.sc.length-1;nextCut()}
 function cutTap(p){if(p.x>=836&&p.y<=52)skipCut();else nextCut()}
-const me0=()=>({...look(),sh:G.L.sh,bt:G.L.bt,kh:!G.L.bt&&G.L.sh==='#a8935a',id:1,tie:!!G.L.rk&&!isP(),ex:cutEx('me')});
+const me0=()=>({...look(),...G.L.srg,id:1,tie:!!G.L.rk&&!isP(),ex:cutEx('me')});
 /* ekspresi di cerita: me = tokoh pemain, all = semua tokoh lain yang tidak diatur sendiri */
 const SCX={rumah:{all:'senang',me:''},krl:{me:'lelah'},ojol:{me:'senang'},telat:{me:'panik'},hujan:{me:'panik'},bus:{me:'lelah'},absen:{me:'panik'},apel:{all:'lelah'},
   sambut:{all:'senang'},kucing:{me:'senang'},makan:{all:'senang'},tv:{me:'lelah'},pr:{me:'panik'},tidur:{me:'lelah'},hp:{me:'lelah'},pijat:{me:'senang'},
@@ -1619,8 +1664,7 @@ function scApel(t,u){
   ctx.fillStyle='#cfc6b0';ctx.fillRect(0,400,W,200);
   ctx.fillStyle='#ccc';ctx.fillRect(118,120,6,350);const fw=Math.sin(t*5)*4;ctx.fillStyle='#d42a20';ctx.beginPath();ctx.moveTo(124,126);ctx.quadraticCurveTo(160,126+fw,196,128);ctx.lineTo(196,148);ctx.quadraticCurveTo(160,146+fw,124,146);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(124,146);ctx.quadraticCurveTo(160,146+fw,196,148);ctx.lineTo(196,168);ctx.quadraticCurveTo(160,166+fw,124,166);ctx.fill();
   person(230,470,{sh:'#1f2937',tie:1,gl:1,hair:'#555',s:1.8,dir:1});rr(200,400,64,74,4,'#8a5a32');rr(196,396,72,10,3,'#6d4526');ctx.strokeStyle='#333';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(250,400);ctx.lineTo(262,372);ctx.stroke();circ(263,369,5,'#333');
-  const SH=['#a8935a','#a8935a','#3f6fa8','#a8935a','#9c3b2a','#a8935a'];
-  for(let r=0;r<3;r++)for(let c=0;c<6;c++){const x=400+c*92+r*14,y=470+r*48;if(r===1&&c===2){person(x,y,{...me0(),s:1.5,dir:-1});if(u>.5){ctx.fillStyle='#7fc6ee';ctx.beginPath();ctx.arc(x-12,y-96,4,0,7);ctx.fill()}}else person(x,y,{sh:SH[(c+r)%6],kh:SH[(c+r)%6]==='#a8935a',hair:'#1d1a18',hj:(c*3+r)%4===0?'#2f6f5e':0,s:1.5,dir:-1,id:1})}
+  for(let r=0;r<3;r++)for(let c=0;c<6;c++){const x=400+c*92+r*14,y=470+r*48;if(r===1&&c===2){person(x,y,{...me0(),s:1.5,dir:-1});if(u>.5){ctx.fillStyle='#7fc6ee';ctx.beginPath();ctx.arc(x-12,y-96,4,0,7);ctx.fill()}}else person(x,y,{...srgHari(G.L.d,c+r*6),hair:'#1d1a18',hj:(c*3+r)%4===0?'#2f6f5e':0,s:1.5,dir:-1,id:1})}
   cbub(240,330,u<.5?'Saya tidak akan lama...':'...dan yang ketujuh belas...');
   caption('07.30 · Apel pagi. Amanatnya "singkat saja", empat puluh menit.');
 }
@@ -1688,10 +1732,9 @@ function scTownhall(t,u){
   person(660,318,{sh:'#1f2937',tie:1,gl:1,hair:'#555',s:1.7,dir:-1});
   rr(612,236,96,84,6,'#7a4a2a');rr(604,228,112,14,4,'#5c361e');rr(636,262,48,20,3,'#d8b15a');tx('ESELON I',660,272,9,'#3b2a10','center',800);
   ctx.strokeStyle='#333';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(640,230);ctx.lineTo(632,204);ctx.stroke();circ(631,201,5,'#333');
-  const SH=['#a8935a','#3f6fa8','#a8935a','#9c3b2a','#a8935a','#5b6b8a'];
   for(let r=0;r<3;r++)for(let c=0;c<9;c++){const x=70+c*110+(r%2)*45,y=462+r*64,s=1.3+r*.16;if(x>W-20)continue;
     if(r===1&&c===4){back(x,y,{...look(),sh:G.L.sh,s});pill(x,y-96*s,'Kamu','#f2c94c','#2b1d16');continue}
-    const zz=(c+r*3)%7===2,o={sh:SH[(c+r)%6],hair:'#1d1a18',hj:(c*3+r)%4===0?'#2f6f5e':0,s};
+    const zz=(c+r*3)%7===2,o={sh:srgHari(G.L.d,c+r*9).sh,hair:'#1d1a18',hj:(c*3+r)%4===0?'#2f6f5e':0,s};
     back(x,y+(zz?Math.max(0,Math.sin(t*2.5))*5:0),o);
     if(zz){tx('z',x+16*s,y-80*s-(t*18%20),16,'#fff','center',800)}
     if((c+2*r)%8===5){ctx.fillStyle='rgba(160,210,255,.85)';rr(x+10*s,y-46*s,9*s,14*s,2*s,'rgba(160,210,255,.9)')}}
@@ -1959,13 +2002,32 @@ function drawCut(now){
   cutUI();ctx.restore();
 }
 
+/* ---------- Layar judul ---------- */
+let JDL=false;
+function judulBuka(){JDL=true;ov.style.visibility='hidden';document.getElementById('judul').hidden=false;document.getElementById('jMulai').focus({preventScroll:true})}
+function judulTutup(){JDL=false;ov.style.visibility='';document.getElementById('judul').hidden=true;const b=ov.querySelector('button:not(:disabled),input');if(b)b.focus({preventScroll:true})}
+document.getElementById('jMulai').onclick=()=>{judulTutup();sfx('done')};
+const KALEM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function drawJudul(now){const t=KALEM?0:now;
+  ctx.clearRect(0,0,CW,H);ctx.save();ctx.translate(230,-60);ctx.scale(1.42,1.42);drawRoom(now);LBL=[];drawStations(now);LBL=[];ctx.restore();
+  ctx.fillStyle='rgba(90,16,10,.34)';ctx.fillRect(0,0,CW,H);
+  /* kertas beterbangan */
+  for(let i=0;i<9;i++){const u=(t*.09+i*.137)%1,x=1160-u*760+Math.sin(t+i*2)*18,y=70+((i*83)%360)+Math.sin(t*1.4+i)*26;ctx.save();ctx.translate(x,y);ctx.rotate(Math.sin(t*1.7+i*1.3)*.7);rr(-13,-17,26,34,2,'#fffef6','#d9d2c4',1);ctx.fillStyle='#c9c0b0';for(let k=0;k<4;k++)ctx.fillRect(-8,-10+k*6,k===3?9:16,2);ctx.restore()}
+  /* Kabag menunggu di belakang */
+  person(1010,520,{sh:'#5b3a8a',bt:1,gl:1,mu:1,hair:'#3a3a3a',s:4.2,dir:-1,ex:''});
+  rr(862,168,212,56,16,'#fff');ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(960,220);ctx.lineTo(990,220);ctx.lineTo(988,246);ctx.closePath();ctx.fill();tx('Mana berkasnya?!',968,197,22,'#7a1a14','center',800);
+  /* pegawai berlari membawa menara map */
+  const px=742,py=584,b=Math.abs(Math.sin(t*9))*-7;person(px,py,{...look(),...SRG.Senin,id:1,s:5.4,dir:1,walk:KALEM?0:t*.65,ex:'panik'});
+  const C=['#e07b20','#8350c8','#178f7f','#d64289','#2f7fd1','#c0392b','#178f7f','#3b5bff','#e07b20','#5b2a86'];
+  C.forEach((c,i)=>folder(px+18+Math.sin(t*3.1+i*.25)*i*1.9+(i%3)*4,py-148-i*25+b,c,112));
+  circ(px+26,py-92+b,17,'#d9a074');circ(px+122,py-96+b,17,'#d9a074')}
 /* ---------- Loop ---------- */
 let last=performance.now();
-function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(state==='cut'){cutUpd(dt);drawCut(now/1000)}else{if(state==='play')upd(dt);draw(now/1000)}requestAnimationFrame(loop)}
-function boot(d){if(d&&d.prog)prog=Object.assign(prog,d.prog);
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(JDL)drawJudul(now/1000);else if(state==='cut'){cutUpd(dt);drawCut(now/1000)}else{if(state==='play')upd(dt);draw(now/1000)}requestAnimationFrame(loop)}
+function boot(d){if(d&&d.prog)prog=Object.assign(prog,d.prog);if(prog.sl)pasangSrg();else acakSrg();
   const sp=semGet().pf;if(!prog.pf&&sp&&sp.nm){prog.pf={nm:String(sp.nm).slice(0,24),g:sp.g==='P'?'P':'L',hj:sp.g==='P'&&!!sp.hj,foto:''};saveP()}
   if(prog.pf)semSet({pf:{nm:prog.pf.nm,g:prog.pf.g,hj:!!prog.pf.hj}});
-  loadFoto();if(prog.pf)menu();else profile(true);requestAnimationFrame(loop);mulaiAn();
+  loadFoto();if(prog.pf)menu();else profile(true);if(/[#&]pagi=/.test(location.hash))judulTutup();else judulBuka();requestAnimationFrame(loop);mulaiAn();
   const h=new URLSearchParams(location.hash.slice(1));if(h.get('pagi')){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}const li=parseInt(h.get('li'));if(prog.pf&&li>=0&&li<Math.min(prog.un,LV.length)){G=mk(li);pagiAsk(li);kodeMasuk(h.get('pagi'),li)}}}
 window.claude?.hot?.snapshot?.(()=>({prog}));
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
