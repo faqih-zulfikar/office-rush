@@ -44,6 +44,11 @@ button.b:focus-visible,a.b:focus-visible,.day:focus-visible{outline:3px solid va
 .leg span{display:flex;gap:6px;align-items:center;font-size:.92em}
 .leg i{width:12px;height:12px;border-radius:3px;flex:none}
 .new{background:var(--kh);color:var(--ink);border-radius:6px;padding:0 6px;font-size:.8em;font-weight:800}
+.hrc{display:flex;gap:10px;align-items:center;justify-content:space-between;border:2px solid var(--kh);background:#fffbea;border-radius:12px;padding:8px 10px;margin:6px 0}.hrc small{display:block;color:#6b5a50}.hrc.off{border-color:#e3d9d0;background:#faf6f2;opacity:.8}
+.hrn{display:flex;gap:18px;flex-wrap:wrap;margin:8px 0}.hrn small{display:block;color:#6b5a50}.hrn b{font-size:1.6em}.hrn .up1{color:#1f7a3a;font-weight:800}
+.skp.hrp{font-family:"Baloo 2",system-ui,sans-serif;font-size:14px}.hrt{font-weight:800;margin:0}
+.pgn{border:2px dashed #c99a2e;background:#fff8e1;border-radius:12px;padding:6px 10px;margin:6px 0;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}.pgn span{display:inline-flex;gap:5px;align-items:center}.pgn i{font-style:normal;font-size:1.3em}.pgn small{color:#7a5b00}
+.pgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin-top:8px}.pgc{display:flex;gap:8px;align-items:center;border:2px solid #f2dca0;background:#fffbea;border-radius:12px;padding:6px 8px}.pgc i{font-style:normal;font-size:1.7em;width:1.5em;text-align:center}.pgc small{display:block;color:#6b5a50;font-size:.85em}.pgc.blm{border-color:#eee3da;background:#faf7f4}.pgc.blm i{filter:grayscale(1);opacity:.35}.pgc.blm b{color:#8a786c}
 .big{font-size:clamp(34px,6vw,58px);font-weight:800;line-height:1;color:var(--ink)}
 .stars{font-size:clamp(26px,4vw,40px);color:#d79b00;letter-spacing:4px}
 .pred{display:inline-block;background:var(--red);color:#fff;border-radius:8px;padding:2px 10px;font-weight:800}
@@ -304,8 +309,8 @@ function cekSem(){if(state!=='pagi')return;const pg=semGet().pagi;if(!pg||!pg.ko
 addEventListener('focus',cekSem);document.addEventListener('visibilitychange',()=>{if(!document.hidden)cekSem()});
 function pakaiPagi(r){if(r.st>=2){const b=(r.st===3?60:30)+Math.min(40,r.koin*2);G.score+=b;G.pgb={b,st:r.st}}else{G.rep-=1;G.en=85;G.pgb={telat:1}}G.bek=r.kopi;const q=potTL(r);G.tlp=q?q.t:0;G.ojk=r.ojol*20+G.tlp}
 let state='menu',G=null,muted=false,drag=null,down=null;
-let RC=null,rs=1;const UP=()=>RC?{}:prog.up;
-const R=()=>{if(!RC)return Math.random();rs=(rs+0x6D2B79F5)|0;let t=Math.imul(rs^rs>>>15,1|rs);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},pickR=a=>a[R()*a.length|0];
+let RC=null,HR=null,rs=1;const UP=()=>RC||HR?{}:prog.up;
+const R=()=>{if(!RC&&!HR)return Math.random();rs=(rs+0x6D2B79F5)|0;let t=Math.imul(rs^rs>>>15,1|rs);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},pickR=a=>a[R()*a.length|0];
 
 function mk(li){return{li,L:LV[li],t:0,score:0,rep:5,en:100,tasks:[],q:[],p:{x:480,y:345,dir:1,walk:0,busy:null,joy:0},spawnT:.6,evT:14+R()*6,ev:{printer:0,wifi:0,dinas:0,nadine:0,listrik:0,sidak:0},gath:null,once:{},th:0,mk:0,cnt:{},revs:0,dels:0,mc:0,typo:0,bugEsc:0,ak:0,tolak:3,decl:0,akB:0,wa:null,combo:0,last:null,fx:[],pt:[],shk:0,bub:[],lembur:false,done:0,fail:0,nid:1,earn:0,sf:(LV[li].sf||[]).map(i=>({...SF[i],x:SF[i].hx,y:SF[i].hy,mor:100,en:100,busy:null,away:0,walk:0,dir:1,joy:0}))}}
 pasangSrg();G=mk(0);
@@ -559,7 +564,7 @@ function spawn(fty,fsrc){
   const L=G.L,wt=L.ty.map(k=>TY[k].w||1);let r=R()*wt.reduce((a,b)=>a+b,0),ty=L.ty[0];for(let i=0;i<L.ty.length;i++){r-=wt[i];if(r<=0){ty=L.ty[i];break}}
   if(fty)ty=fty;
   const src=fsrc||(ty==='mendadak'?'atasan':pickR(L.sr)),T=TY[ty],S=SR[src];
-  const pm=T.pat*S.pm*1.15*(1-G.li*.015);
+  const pm=T.pat*S.pm*1.15*(1-G.li*.015)*(G.md==='cuti'?1.2:1);
   G.tasks.push({id:G.nid++,ty,src,ti:ty==='mendadak'&&kb()?pick(['Rapat pimpinan mendadak','Dipanggil pimpinan sekarang','Rapim tambahan (katanya singkat)']):pickR(T.ti),s:[...T.s],i:0,pat:pm,pm,w:'inbox',st:null,prog:0,ready:false,rev:false});
   (G.cnt[ty]=G.cnt[ty]||{n:0,d:0,l:0}).n++;
   const q=pick(S.q);
@@ -587,7 +592,7 @@ const x0=w=>w?w.x:ST.keluar.px,y0=w=>w?w.y-70:ST.keluar.py-70;
 function complete(t,w){
   G.tasks.splice(G.tasks.indexOf(t),1);
   G.combo=G.last===t.ty?G.combo+1:1;G.last=t.ty;
-  let pts=Math.round(TY[t.ty].p*SR[t.src].m*(1+.5*Math.max(0,t.pat)/t.pm))+(G.combo-1)*20;
+  let pts=Math.round(TY[t.ty].p*SR[t.src].m*(1+.5*Math.max(0,t.pat)/t.pm))+(G.combo-1)*(G.md==='rapi'?40:20);
   if(t.bug){pts=Math.round(pts/2);G.bugEsc++}
   if(fn()&&TY[t.ty].ak){G.ak+=TY[t.ty].ak;fx(x0(w),y0(w)-22,'+'+TY[t.ty].ak+' Angka Kredit','#2563a8')}
   G.score+=pts;G.done++;G.mc=Math.max(G.mc,G.combo);if(G.cnt[t.ty])G.cnt[t.ty].d++;
@@ -667,14 +672,15 @@ function upd(dt){
   const g=G,L=g.L,p=g.p;
   g.t+=dt;
   if(RC){if(g.t>=L.dur){raceEnd(true);return}raceTick(dt)}
+  if(HR){if(g.t>=L.dur){hrEnd(true);return}if(g.md==='sidak'&&!g.once.sd&&g.t>L.dur*.35)trigger('sidak')}
   if(g.t>=L.dur&&!g.lembur){g.lembur=true;bub(480,140,'Jam pulang! Tapi tugas belum habis... lembur dulu.',3.5);if(UP().martabak){g.en=100;for(const s of g.sf)s.mor=100;fx(p.x,p.y-95,'Martabak lembur datang','#1f7a3a')}if(!RC)g.oh={x:975,y:560,dir:-1,walk:0,tx:820,ty:540,busy:0,bt:2.5,i:0}}
-  const close=!RC&&!g.lembur&&g.t>=L.dur*.9;
+  const close=!RC&&!HR&&!g.lembur&&g.t>=L.dur*.9;
   if(close&&!g.once.cl){g.once.cl=1;bub(480,140,'Menjelang jam pulang: tidak ada disposisi baru. Bereskan sisanya, lalu pulang!',3.5)}
   if(close&&g.tasks.length===0&&!p.busy){end(true);return}
   if(!g.lembur&&!close){
     if(!(p.busy&&p.busy.fr))g.spawnT-=dt;
     if(g.tasks.length===0)g.spawnT=Math.min(g.spawnT,.8);
-    if(g.spawnT<=0&&inbox().length<5){spawn();g.spawnT=L.ev[0]+R()*(L.ev[1]-L.ev[0])}
+    if(g.spawnT<=0&&inbox().length<5){spawn();g.spawnT=(L.ev[0]+R()*(L.ev[1]-L.ev[0]))*(g.md==='deras'?.75:1)}
     if(L.evs.length){g.evT-=dt;if(g.evT<=0){trigger(pickR(L.evs));g.evT=15+R()*9}}
   }
   if(g.ev.wifi>0)g.ev.wifi=Math.max(0,g.ev.wifi-dt);
@@ -683,7 +689,7 @@ function upd(dt){
   if(g.gath&&!g.gath.on){g.gath.t-=dt;if(g.gath.t<=0){const k=g.gath.k;g.gath=null;if(k==='th'){g.rep-=1;g.th=-1;bub(830,360,'Absen townhall tercatat di presensi.',2.6);sfx('fail')}else{g.mk=-1;for(const s of g.sf)s.mor=Math.max(0,s.mor-15);bub(300,430,(ks()?'Tim':'Rekan-rekan')+': Lho, kok nggak ikut makan?',2.6)}}}
   if(g.ev.nadine>0){g.ev.nadine=Math.max(0,g.ev.nadine-dt);if(!g.ev.nadine)bub(425,100,'Naskah Dinas Elektronik kembali normal. Antrean naskah: 1.024.')}
   if(g.ev.dinas>0){g.ev.dinas=Math.max(0,g.ev.dinas-dt);if(!g.ev.dinas)bub(840,128,'Saya sudah kembali. Mana berkasnya?')}
-  g.en=Math.max(0,g.en-dt*.35*(UP().termos?.6:1));
+  g.en=Math.max(0,g.en-dt*.35*(UP().termos?.6:1)*(g.md==='galon'?1.5:1));
   if(UP().gorengan&&!g.once.gr&&g.en<25){g.once.gr=1;g.en=Math.min(100,g.en+50);bub(p.x,p.y-80,'Pak Soleh: Gorengan, Pak/Bu! Bakwan, tahu isi, masih anget.',2.4);fx(p.x,p.y-60,'+50 Energi','#1f7a3a');sfx('slurp')}
   if(g.bek>0&&g.en<30){g.bek--;g.en=Math.min(100,g.en+40);bub(p.x,p.y-80,'Kopi sachet dari jalan tadi. Melek lagi!',2.2);fx(p.x,p.y-60,'+40 Energi','#1f7a3a');sfx('slurp')}
   jajanTick(g,dt);ohimTick(g,dt);ptTick(g,dt);if(p.joy>0)p.joy-=dt;for(const s of g.sf)if(s.joy>0)s.joy-=dt;
@@ -700,7 +706,7 @@ function upd(dt){
   }else p.walk=0;
   for(const f of g.fx){f.t-=dt;f.y-=dt*28}g.fx=g.fx.filter(f=>f.t>0);
   for(const b of g.bub)b.t-=dt;g.bub=g.bub.filter(b=>b.t>0);
-  if(g.rep<=0)RC?raceEnd(false):end(false);
+  if(g.rep<=0)RC?raceEnd(false):HR?hrEnd(false):end(false);
   else if(g.lembur&&g.tasks.length===0&&!p.busy)end(true);
 }
 
@@ -825,7 +831,7 @@ function drawRoom(now){
   else carpet(372,282,296,122,'#5d7f9e','rgba(255,255,255,.35)');
   wall3(178,782);
   for(const wx of[352,452]){rr(wx-3,101,78,6,2,'#e9e9e2');ctx.fillStyle='rgba(0,0,0,.12)';ctx.fillRect(wx-1,107,74,3);rr(wx,58,72,46,4,'#f6f6f2');rr(wx+4,62,64,38,2,skyC());ctx.fillStyle='#7fa3b8';ctx.fillRect(wx+8,80,10,20);ctx.fillRect(wx+22,72,12,28);ctx.fillRect(wx+38,84,10,16);ctx.fillRect(wx+52,76,12,24);ctx.fillStyle='#f6f6f2';ctx.fillRect(wx+35,62,2,38)}
-  if(RC)drawRace();else{rr(196,60,138,30,4,'#b3261e');tx('ZONA INTEGRITAS',265,72,13,'#fff','center',800);tx('Melayani sepenuh hati*',265,84,9,'#ffe7b3','center',600)}
+  if(RC)drawRace();else if(HR)drawHR();else{rr(196,60,138,30,4,'#b3261e');tx('ZONA INTEGRITAS',265,72,13,'#fff','center',800);tx('Melayani sepenuh hati*',265,84,9,'#ffe7b3','center',600)}
   const mins=minsG();circ(560,80,17,'#fff');ctx.strokeStyle='#2b1d16';ctx.lineWidth=2;ctx.beginPath();ctx.arc(560,80,17,0,7);ctx.stroke();
   const ha=(mins/60%12)/12*Math.PI*2-Math.PI/2,ma=(mins%60)/60*Math.PI*2-Math.PI/2;ctx.beginPath();ctx.moveTo(560,80);ctx.lineTo(560+Math.cos(ha)*9,80+Math.sin(ha)*9);ctx.moveTo(560,80);ctx.lineTo(560+Math.cos(ma)*13,80+Math.sin(ma)*13);ctx.stroke();
   rr(637,56,56,62,3,'#6f4626');rr(640,58,50,60,3,'#8a5a32');sheen(640,58,50,60,3,.14);ctx.fillStyle='rgba(0,0,0,.18)';ctx.fillRect(640,112,50,6);circ(682,90,2.5,'#f2c94c');tx('PTSP',665,68,10,'#ffe7b3','center',800);
@@ -1140,16 +1146,16 @@ const stars=n=>'★'.repeat(n)+'☆'.repeat(3-n);
 function show(html){ov.innerHTML='<div class="pn">'+html+'</div>';ov.hidden=false;const b=ov.querySelector('button:not(:disabled)');if(b)b.focus({preventScroll:true})}
 function hide(){ov.hidden=true;ov.innerHTML=''}
 function menu(){
-  if(rm)leaveRace(true);RC=null;
+  if(rm)leaveRace(true);RC=null;HR=null;cekPG({});
   const cur=Math.min(prog.un,LV.length)-1;state='menu';G=mk(cur);
   const dayB=i=>{const l=LV[i];return`<button class="day" data-d="${i}" ${i+1>prog.un?'disabled':''}><b>${l.d}</b><span class="st">${stars(prog.stars[i]||0)}</span><small>${i+1>prog.un?'Terkunci':'Terbaik '+(prog.best[i]||0)}</small></button>`};
   const pf=prog.pf||{nm:'Pegawai'};
-  show(`<div class="me">${avHTML(pf,'av')}<div><b>Halo, ${esc(pf.nm)}</b><small>${jab(LV[Math.min(prog.un,LV.length)-1])}</small></div><button class="b alt" data-a="prof">Ubah profil</button></div><h1>OFFICE RUSH</h1><p class="sub">Simulator pegawai teladan (katanya). Antar setiap berkas ke tempatnya sebelum Kabag, stakeholder, dan disposisi kehilangan kesabaran.</p>
+  show(`<div class="me">${avHTML(pf,'av')}<div><b>Halo, ${esc(pf.nm)}</b><small>${jab(LV[Math.min(prog.un,LV.length)-1])}</small></div><button class="b alt" data-a="prof">Ubah profil</button></div><h1>OFFICE RUSH</h1><p class="sub">Simulator pegawai teladan (katanya). Antar setiap berkas ke tempatnya sebelum Kabag, stakeholder, dan disposisi kehilangan kesabaran.</p>${pgHTML()}${hrCard()}
   <p class="wk">Minggu 1 · Staf</p><div class="days">${[0,1,2,3,4].map(dayB).join('')}</div>
   <p class="wk">Minggu 2 · Kasubbag <small>${prog.un<6?'(menunggu SK pelantikan)':'(punya staf!)'}</small></p><div class="days">${[5,6,7,8,9].map(dayB).join('')}</div>
   <p class="wk">Minggu 3 · Fungsional <small>${prog.un<11?'(menunggu penyetaraan jabatan)':'(kejar angka kredit)'}</small></p><div class="days">${[10,11,12,13,14].map(dayB).join('')}</div>
   <p class="wk">Minggu 4 · Kabag <small>${prog.un<16?'(menunggu seleksi terbuka)':'(ruang kaca!)'}</small></p><div class="days">${[15,16,17,18,19].map(dayB).join('')}</div>
-  <div class="row"><button class="b" data-a="go">Mulai ${LV[cur].d} (${['Staf','Kasubbag','Fungsional','Kabag'][cur/5|0]})</button><button class="b alt" data-a="shop">Toko Tukin</button><button class="b alt" data-a="help">Cara main</button><button class="b alt" data-a="snd">Suara</button>${document.fullscreenEnabled?`<button class="b alt" data-a="fs">${document.fullscreenElement?'Keluar layar penuh':'Layar penuh'}</button>`:''}<button class="b alt" data-a="cs" aria-pressed="${prog.cs!==false}">Cerita: ${prog.cs===false?'Mati':'Aktif'}</button><button class="b alt" data-a="lp" aria-pressed="${prog.lp!==false}">Lari pagi: ${prog.lp===false?'Mati':'Tawarkan'}</button>${canRace()?'<button class="b alt" data-a="race">Balapan SKP</button>':''}<button class="b alt" data-a="resign">e-Resign</button>${anPlat()==='pwa'?'<button class="b alt" data-a="keluar">Keluar</button>':''}<span class="tk">Tukin: ${prog.tukin}</span></div>`);
+  <div class="row"><button class="b" data-a="go">Mulai ${LV[cur].d} (${['Staf','Kasubbag','Fungsional','Kabag'][cur/5|0]})</button><button class="b alt" data-a="shop">Toko Tukin</button><button class="b alt" data-a="piagam">Piagam ${Object.keys(prog.pg||{}).length}/${PG.length}</button><button class="b alt" data-a="help">Cara main</button><button class="b alt" data-a="snd">Suara</button>${document.fullscreenEnabled?`<button class="b alt" data-a="fs">${document.fullscreenElement?'Keluar layar penuh':'Layar penuh'}</button>`:''}<button class="b alt" data-a="cs" aria-pressed="${prog.cs!==false}">Cerita: ${prog.cs===false?'Mati':'Aktif'}</button><button class="b alt" data-a="lp" aria-pressed="${prog.lp!==false}">Lari pagi: ${prog.lp===false?'Mati':'Tawarkan'}</button>${canRace()?'<button class="b alt" data-a="race">Balapan SKP</button>':''}<button class="b alt" data-a="resign">e-Resign</button>${anPlat()==='pwa'?'<button class="b alt" data-a="keluar">Keluar</button>':''}<span class="tk">Tukin: ${prog.tukin}</span></div>`);
 }
 function help(){
   show(`<h2>Cara main</h2><ol>
@@ -1185,12 +1191,15 @@ function help(){
   <li>Typo dari staf ketahuan saat TTE dan dikembalikan untuk diperbaiki.</li>
   <li>Bayu hanya mau Kajian, Policy Brief, dan Aplikasi. Langkah yang tidak bisa dikerjakan staf dikembalikan ke papan Tugas Masuk.</li>
   <li>Paparan ke Pimpinan dan rapat pimpinan mendadak wajib kamu hadiri sendiri.</li></ul>
+  <h2 style="font-size:1.3em;margin-top:10px">Tantangan Harian dan Piagam</h2><ul>
+  <li><b>Tantangan Harian</b> terbuka setelah Minggu 1. Setiap tanggal punya satu hari kerja dan satu kejadian khusus yang sama untuk semua pegawai, tanpa barang toko dan tanpa lembur. Jatah 3 percobaan; skor terbaik masuk papan peringkat bersama nama profilmu.</li>
+  <li><b>Piagam</b> didapat dari pencapaian tertentu, misalnya pulang tepat waktu, nihil temuan, atau ikut tantangan beberapa hari berturut-turut. Setiap piagam memberi ${PG_TK} tukin dan tetap tersimpan walau kamu resign.</li></ul>
   <div class="leg">${Object.values(TY).map(t=>`<span><i style="background:${t.c}"></i>${t.n}</span>`).join('')}</div>
   <p class="cat" style="color:#8a786c">Game ini mengirim statistik pemakaian (kapan dimainkan, hari dan skor, jenis perangkat) beserta nama profilmu untuk membantu pengembangan. Foto tidak pernah dikirim. Matikan statistik kalau tidak ingin ada yang dikirim.</p>
   <div class="row"><button class="b" data-a="menu">Mengerti</button><button class="b alt" data-a="an" aria-pressed="${prog.an!==false}">Statistik: ${prog.an===false?'Mati':'Aktif'}</button></div>`);
 }
 function shop(){
-  show(`<h2>Toko Tukin</h2><p class="sub">Tunjangan kinerja dari SKP bisa dibelanjakan untuk peralatan pribadi. Pengadaan resmi masih menunggu anggaran tahun depan.</p>
+  show(`<h2>Toko Tukin</h2><p class="sub">Tunjangan kinerja dari SKP bisa dibelanjakan untuk peralatan pribadi. Pengadaan resmi masih menunggu anggaran tahun depan.</p>${pgHTML()}
   <div class="ups">${UPS.map(u=>`<div class="up"><div><b>${u.n}</b><small>${u.d}</small></div>${prog.up[u.k]?'<b style="color:#1f7a3a">Dimiliki</b>':`<button class="b" data-buy="${u.k}" ${prog.tukin<u.c?'disabled':''}>${u.c}</button>`}</div>`).join('')}</div>
   <div class="row"><button class="b alt" data-a="menu">Kembali</button><span class="tk">Tukin: ${prog.tukin}</span></div>`);
 }
@@ -1209,7 +1218,7 @@ function intro(li,sk){
 }
 function start(){hide();state='play';lacak('mulai',G.li);
   if(G.pgb){const q=G.pgb,who=kb()?'Pimpinan':'Kabag';G.pgb=null;if(q.telat){bub(840,128,who+': Telat apel lagi? Ini teguran lisan, ya.',3.2);fx(G.p.x,G.p.y-95,'Kepercayaan −1','#b3261e')}else{bub(840,128,who+': '+(q.st===3?'Tadi kita salaman di apel. Semangat, ya!':'Terima kasih sudah ikut apel.'),3.2);fx(G.p.x,G.p.y-95,'+'+q.b+' SKP lari pagi','#1f7a3a')}}}
-function pause(){state='pause';drag=null;down=null;show(`<h2>Istirahat sebentar</h2><p>Tenang, jam kantor ikut berhenti. Andai saja di dunia nyata begitu.</p><div class="row"><button class="b" data-a="resume">Lanjut</button><button class="b alt" data-a="retry">Ulangi hari</button><button class="b alt" data-a="menu">Menu</button><button class="b alt" data-a="resign">Resign</button></div>`)}
+function pause(){state='pause';drag=null;down=null;if(HR)return show(`<h2>Istirahat sebentar</h2><p>Jam tantangan ikut berhenti. Kalau menyerah, skormu saat ini dicatat dan percobaan ini terpakai.</p><div class="row"><button class="b" data-a="resume">Lanjut</button><button class="b alt" data-a="hrserah">Menyerah</button></div>`);show(`<h2>Istirahat sebentar</h2><p>Tenang, jam kantor ikut berhenti. Andai saja di dunia nyata begitu.</p><div class="row"><button class="b" data-a="resume">Lanjut</button><button class="b alt" data-a="retry">Ulangi hari</button><button class="b alt" data-a="menu">Menu</button><button class="b alt" data-a="resign">Resign</button></div>`)}
 function resume(){hide();state='play'}
 function skpDoc(st,pv,pn){
   const g=G,L=g.L,pf=prog.pf||{nm:'Pegawai'},s=g.score,pct=Math.round(s/L.goal*100);
@@ -1231,20 +1240,20 @@ function skpDoc(st,pv,pn){
   <div class="stamp">${pn}</div></div>`;
 }
 function end(ok){
-  state='end';const g=G,L=g.L;if(ok&&L.fn&&g.ak>=L.akT){g.akB=250;g.score+=250}const s=g.score;
+  state='end';tt0();const g=G,L=g.L;if(ok&&L.fn&&g.ak>=L.akT){g.akB=250;g.score+=250}const s=g.score;
   const st=!ok?0:s>=L.exp?3:s>=(L.goal+L.exp)/2?2:s>=L.goal?1:0;
   const pv=!ok?0:s>=L.exp?4:s>=L.goal?3:s>=L.goal*.6?2:1;
   const pn=['Sangat Kurang','Kurang','Butuh Perbaikan','Baik','Sangat Baik'][pv];
-  const kp=prog.kpr?Math.round(s*.15):0;prog.tukin+=Math.max(0,s-kp-(g.ojk||0));if(kp)prog.kc=(prog.kc||0)+1;prog.best[g.li]=Math.max(prog.best[g.li]||0,s);prog.stars[g.li]=Math.max(prog.stars[g.li]||0,st);
+  const kp=prog.kpr?Math.round(s*.15):0;prog.tukin+=Math.max(0,s-kp-(g.ojk||0));prog.tt+=Math.max(0,s-kp-(g.ojk||0));if(kp)prog.kc=(prog.kc||0)+1;prog.best[g.li]=Math.max(prog.best[g.li]||0,s);prog.stars[g.li]=Math.max(prog.stars[g.li]||0,st);
   const naik=st>0&&!!PROMO[g.li]&&(g.li===LV.length-1?!prog.tamat:g.li+2>prog.un);if(naik&&g.li===LV.length-1)prog.tamat=1;
   if(st>0&&g.li===4&&!prog.kpr)prog.kpr=1;
-  if(st>0&&g.li+2>prog.un)prog.un=Math.min(LV.length,g.li+2);saveP();lacak('selesai',g.li,{ok:ok?1:0,sk:s,st,lb:g.lembur?1:0,dur:Math.round(g.t),gg:g.fail});
+  if(st>0&&g.li+2>prog.un)prog.un=Math.min(LV.length,g.li+2);saveP();lacak('selesai',g.li,{ok:ok?1:0,sk:s,st,lb:g.lembur?1:0,dur:Math.round(g.t),gg:g.fail});cekPG({g,st,ok});
   const fin=LV.length-1,more=st&&g.li<fin;
   const TR={4:'<p><b>Minggu pertama tuntas!</b> SK pelantikan Kasubbag akhirnya terbit. Minggu depan kamu punya staf.</p>',9:'<p><b>Minggu kedua tuntas!</b> Lalu terbit kebijakan penyederhanaan birokrasi: jabatan Kasubbag disetarakan menjadi fungsional. Selamat (?) menjadi Analis Kebijakan.</p>',14:'<p><b>Minggu ketiga tuntas!</b> Angka kreditmu cukup untuk mendaftar seleksi terbuka, dan kamu lolos. Selamat menjadi Kabag Umum!</p>',19:'<p><b>Empat minggu tuntas!</b> Jabatan berikutnya: Kepala Biro. Formasinya... kita doakan saja.</p>'};
   const last=st>0?(TR[g.li]||'')+(g.li===4&&prog.kpr&&!prog.kc?'<p><b>Bank langsung menelepon.</b> KPR rumah disetujui dengan SK Kasubbag sebagai jaminan. Mulai besok 15% tukin harian dipotong cicilan, 240 kali.</p>':''):'';
   const out=()=>{state='end';show(`<h2>${ok?(st?'Hari '+L.d+' selesai':'Target belum tercapai'):'Kepercayaan habis'}</h2>
   ${skpDoc(st,pv,pn)}
-  <p>Tukin bertambah ${Math.max(0,s-kp-(g.ojk||0))}${g.ojk?` setelah dipotong ${[g.tlp?g.tlp+' karena terlambat':'',g.ojk-(g.tlp||0)?g.ojk-(g.tlp||0)+' ongkos ojol':''].filter(Boolean).join(' dan ')}`:''}${kp?` (${s} dipotong cicilan KPR ke-${prog.kc} dari 240: ${kp})`:''}${g.lembur?'. Uang lembur: Rp0.':'.'}</p>${last}
+  <p>Tukin bertambah ${Math.max(0,s-kp-(g.ojk||0))}${g.ojk?` setelah dipotong ${[g.tlp?g.tlp+' karena terlambat':'',g.ojk-(g.tlp||0)?g.ojk-(g.tlp||0)+' ongkos ojol':''].filter(Boolean).join(' dan ')}`:''}${kp?` (${s} dipotong cicilan KPR ke-${prog.kc} dari 240: ${kp})`:''}${g.lembur?'. Uang lembur: Rp0.':'.'}</p>${last}${pgHTML()}
   <div class="row">${more?`<button class="b" data-a="next">${{4:'Mulai jadi Kasubbag',9:'Mulai jadi Fungsional',14:'Mulai jadi Kabag'}[g.li]||'Hari berikutnya'}</button>`:''}<button class="b ${more?'alt':''}" data-a="retry">Ulangi</button><button class="b alt" data-a="shop">Toko Tukin</button><button class="b alt" data-a="menu">Menu</button></div>`)};
   runCut('malam',naik?()=>promoCut(g.li,out):out,{st,ok,lembur:g.lembur});
 }
@@ -1274,10 +1283,10 @@ ov.addEventListener('click',e=>{
   if(b.dataset.d){intro(+b.dataset.d);return}
   if(b.dataset.a==='pfsave'){pfSave();return}
   if(b.dataset.a==='prof'){profile(false);return}
-  if(b.dataset.buy){const u=UPS.find(x=>x.k===b.dataset.buy);if(u&&prog.tukin>=u.c&&!prog.up[u.k]){prog.tukin-=u.c;prog.up[u.k]=1;saveP();sfx('done');lacak('beli',null,{k:u.k})}shop();return}
+  if(b.dataset.buy){const u=UPS.find(x=>x.k===b.dataset.buy);if(u&&prog.tukin>=u.c&&!prog.up[u.k]){prog.tukin-=u.c;prog.up[u.k]=1;saveP();sfx('done');lacak('beli',null,{k:u.k});cekPG({})}shop();return}
   const a=b.dataset.a,li=G?G.li:0;
   if(state==='pause'&&(a==='menu'||a==='retry'))lacak('keluar',li,{t:Math.round(G.t)});
-  ({...RACT,snd:sound,sndtest:()=>{sfx(SFXDEMO[demoI++%SFXDEMO.length],4)},fs:()=>{const d=document.documentElement;const p=document.fullscreenElement?document.exitFullscreen():d.requestFullscreen({navigationUI:'hide'}).then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(_){}});Promise.resolve(p).catch(()=>{}).then(()=>setTimeout(menu,250))},cs:()=>{prog.cs=prog.cs===false;saveP();menu()},resign:resignForm,resok:resignGo,keluar:()=>{try{window.close()}catch(e){}setTimeout(()=>{if(!document.hidden&&state==='menu')show(`<h2>Sampai jumpa!</h2><p>Kemajuanmu sudah tersimpan. HP ini tidak mengizinkan game menutup dirinya sendiri, jadi tutup lewat tombol Beranda atau daftar aplikasi terbaru (geser ke atas).</p><div class="row"><button class="b" data-a="menu">Kembali ke menu</button></div>`)},400)},an:()=>{prog.an=prog.an===false;if(prog.an===false)AN.q=[];saveP();help()},go:()=>intro(Math.min(prog.un,LV.length)-1),shop,help,menu,start,resume,retry:()=>{if(LV[li].d==='Selasa')acakSrg();intro(li,1)},lewatpagi:()=>intro(li,2),lari:()=>lariMulai(li),masuk:()=>intro(li,1),kodepagi:()=>kodeMasuk((document.getElementById('kodeIn')||{}).value,li),lpoff:()=>{prog.lp=false;saveP();intro(li,2)},lp:()=>{prog.lp=prog.lp===false;saveP();menu()},next:()=>intro(Math.min(li+1,LV.length-1))})[a]?.();
+  ({...RACT,...HACT,snd:sound,sndtest:()=>{sfx(SFXDEMO[demoI++%SFXDEMO.length],4)},fs:()=>{const d=document.documentElement;const p=document.fullscreenElement?document.exitFullscreen():d.requestFullscreen({navigationUI:'hide'}).then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(_){}});Promise.resolve(p).catch(()=>{}).then(()=>setTimeout(menu,250))},cs:()=>{prog.cs=prog.cs===false;saveP();menu()},resign:resignForm,resok:resignGo,keluar:()=>{try{window.close()}catch(e){}setTimeout(()=>{if(!document.hidden&&state==='menu')show(`<h2>Sampai jumpa!</h2><p>Kemajuanmu sudah tersimpan. HP ini tidak mengizinkan game menutup dirinya sendiri, jadi tutup lewat tombol Beranda atau daftar aplikasi terbaru (geser ke atas).</p><div class="row"><button class="b" data-a="menu">Kembali ke menu</button></div>`)},400)},an:()=>{prog.an=prog.an===false;if(prog.an===false)AN.q=[];saveP();help()},go:()=>intro(Math.min(prog.un,LV.length)-1),shop,help,menu,start,resume,retry:()=>{if(LV[li].d==='Selasa')acakSrg();intro(li,1)},lewatpagi:()=>intro(li,2),lari:()=>lariMulai(li),masuk:()=>intro(li,1),kodepagi:()=>kodeMasuk((document.getElementById('kodeIn')||{}).value,li),lpoff:()=>{prog.lp=false;saveP();intro(li,2)},lp:()=>{prog.lp=prog.lp===false;saveP();menu()},next:()=>intro(Math.min(li+1,LV.length-1))})[a]?.();
 });
 
 /* ---------- Balapan SKP (multiplayer via room) ---------- */
@@ -1420,6 +1429,148 @@ const RACT={
   rserah:()=>{if(RC&&state==='play')raceEnd(false,1)},
 };
 
+/* ---------- Tantangan Harian & papan peringkat ----------
+   Satu hari kerja per tanggal (WIB), sama untuk semua pemain: hari, modifikator, dan seed acak diturunkan dari tanggal.
+   Tanpa barang toko, tanpa cerita, tanpa lembur, 3 percobaan sehari. Skor terbaik masuk papan peringkat
+   (RPC public.or_harian di Supabase, hanya di luar artifact Claude). */
+const HR_N=3,HR_BUKA=6;
+const MODS=[
+  {k:'biasa',n:'Hari Biasa',d:'Tidak ada yang aneh. Justru itu yang mencurigakan.'},
+  {k:'deras',n:'Disposisi Deras',d:'Tugas masuk 25% lebih sering. Akhir tahun anggaran, katanya.'},
+  {k:'galon',n:'Galon Habis',d:'Energi turun 50% lebih cepat. Pengadaan galon masih proses.'},
+  {k:'cuti',n:'Atasan Cuti Bersama',d:'Tenggat semua tugas 20% lebih longgar. Nikmati selagi bisa.'},
+  {k:'rapi',n:'Hari Tertib Arsip',d:'Bonus combo dua kali lipat. Kerjakan tugas sejenis berturut-turut.'},
+  {k:'sidak',n:'Sidak Pasti Datang',d:'Inspektorat dipastikan datang menjelang siang. Siapkan Dokumen Audit.'}];
+const tglWIB=(mundur=0)=>new Date(Date.now()+7*3600e3-mundur*864e5).toISOString().slice(0,10);
+const tglKemarin=t=>{const d=new Date(t+'T00:00:00Z');d.setUTCDate(d.getUTCDate()-1);return d.toISOString().slice(0,10)};
+function hash32(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function hrHari(tgl){const h=hash32('office-rush:'+tgl);return{tgl,li:h%LV.length,mod:MODS[(h>>>8)%MODS.length],seed:h|1}}
+const tglTeks=t=>{const[y,m,d]=t.split('-').map(Number);return new Date(Date.UTC(y,m-1,d)).toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'})};
+function hrProg(){const t=tglWIB();if(!prog.hr||prog.hr.tgl!==t)prog.hr={tgl:t,n:0,best:0,st:0,rw:0};return prog.hr}
+const hrBuka=()=>prog.un>=HR_BUKA||!!prog.tamat;
+const hrStars=(s,L)=>s>=L.exp?3:s>=(L.goal+L.exp)/2?2:s>=L.goal?1:0;
+const runtun=()=>prog.hs&&(prog.hs.last===tglWIB()||prog.hs.last===tglWIB(1))?prog.hs.len:0;
+function hrCard(){
+  if(!hrBuka())return`<div class="hrc off"><div><b>Tantangan Harian</b><small>Terbuka setelah Minggu 1 tuntas: satu hari kerja yang sama untuk semua pegawai, lengkap dengan papan peringkat.</small></div></div>`;
+  const H=hrHari(tglWIB()),p=hrProg(),sisa=HR_N-p.n,rt=runtun();
+  return`<div class="hrc"><div><b>Tantangan Harian · ${tglTeks(H.tgl)}</b><small>${DAYN(H.li)} · <i>${H.mod.n}</i> · ${p.n?'terbaikmu '+p.best+' '+stars(p.st):'belum dicoba'} · sisa ${sisa} percobaan${rt>1?' · beruntun '+rt+' hari':''}</small></div><button class="b" data-a="hr">${sisa?'Ikut':'Papan'}</button></div>`;
+}
+function hrIntro(){
+  if(!hrBuka())return menu();
+  const H=hrHari(tglWIB()),p=hrProg(),L=LV[H.li],sisa=HR_N-p.n;state='menu';
+  show(`<h2>Tantangan Harian</h2><p class="sub">${tglTeks(H.tgl)}. Hari kerja yang sama untuk semua pegawai. Tantangan berganti pukul 00.00 WIB.</p>
+  <p><b>${DAYN(H.li)}.</b> ${L.intro}</p>
+  <p><span class="new">${esc(H.mod.n)}</span> ${esc(H.mod.d)}</p>
+  <p>Aturannya: tanpa barang Toko Tukin, tanpa cerita, tanpa lembur. Pukul 16.00 hari selesai dan skormu dicatat. Target lulus <b>${L.goal}</b>, Sangat Baik <b>${L.exp}</b>. Jatah ${HR_N} percobaan sehari; yang dihitung skor terbaik. Lulus pertama kali hari ini memberi bonus tukin.</p>
+  <div id="hrpapan" class="skp hrp"><p class="cat">Memuat papan peringkat...</p></div>
+  <div class="row">${sisa>0?`<button class="b" data-a="hrgo">Mulai (sisa ${sisa})</button>`:'<span class="sub">Jatah hari ini habis. Besok ada tantangan baru.</span>'}<button class="b alt" data-a="menu">Menu</button></div>`);
+  hrPapan(0);
+}
+function hrStart(){
+  const H=hrHari(tglWIB()),p=hrProg();if(p.n>=HR_N)return hrIntro();
+  p.n++;saveP();hide();acakSrg();rs=H.seed;HR={tgl:H.tgl,li:H.li,mod:H.mod.k};G=mk(H.li);G.md=H.mod.k;state='play';sfx('done');lacak('harianmulai',H.li,{m:H.mod.k,n:p.n});
+}
+function hrEnd(ok,gu){
+  if(!HR)return;
+  tt0();const g=G,L=g.L,s=g.score,st=ok?hrStars(s,L):0,H=HR,p=hrProg(),sama=p.tgl===H.tgl;state='hres';drag=null;down=null;
+  const lama=p.best;if(sama){p.best=Math.max(p.best,s);p.st=Math.max(p.st,st)}
+  let bon=0;if(sama&&st>0&&!p.rw){p.rw=1;bon=200+100*st;prog.tukin+=bon;prog.tt+=bon}
+  const hs=prog.hs||{};if(hs.last!==H.tgl)prog.hs={last:H.tgl,len:hs.last===tglKemarin(H.tgl)?(hs.len||0)+1:1};
+  prog.hd=(prog.hd||0)+1;saveP();cekPG({g,st,ok,hr:1});lacak('harian',H.li,{sk:s,st,ok:ok?1:0,m:H.mod,gu:gu?1:0});sfx(st?'done':'fail');
+  const m=MODS.find(x=>x.k===H.mod)||MODS[0],sisa=sama?HR_N-p.n:0;
+  show(`<h2>${gu?'Kamu menyerah':!ok?'Kepercayaan habis':st?'Tantangan selesai':'Target belum tercapai'}</h2>
+  <p class="sub">${tglTeks(H.tgl)} · ${DAYN(H.li)} · ${esc(m.n)}</p>
+  <div class="hrn"><div><small>Skor kali ini</small><b>${s}</b></div><div><small>Predikat</small><b class="stars">${stars(st)}</b></div><div><small>Terbaikmu hari ini</small><b>${p.best}</b>${s>lama&&lama?'<small class="up1">rekor baru</small>':''}</div></div>
+  ${bon?`<p>Bonus tukin Tantangan Harian: <b>+${bon}</b>.</p>`:''}${prog.hs.len>1?`<p>Beruntun <b>${prog.hs.len} hari</b>. Kalau begini terus, absensimu bisa jadi teladan.</p>`:''}
+  ${pgHTML()}
+  <div id="hrpapan" class="skp hrp"><p class="cat">Mengirim skor...</p></div>
+  <div class="row">${sisa>0?`<button class="b" data-a="hrgo">Coba lagi (sisa ${sisa})</button>`:''}<button class="b${sisa>0?' alt':''}" data-a="menu">Menu</button></div>`);
+  hrPapan(1);
+}
+/* kirim: 0 = hanya baca, 1 = kirim skor bila statistik aktif, 2 = kirim karena pemain menekan tombol */
+let hrSeq=0;
+async function hrPapan(kirim){
+  const q=++hrSeq,p=hrProg(),H=hrHari(p.tgl),nm=((prog.pf&&prog.pf.nm)||'Pegawai').slice(0,24);
+  const put=h=>{const e=document.getElementById('hrpapan');if(e&&q===hrSeq)e.innerHTML=h};
+  if(inClaude()||typeof fetch!=='function'){put(`<p class="cat">Papan peringkat bersama ada di versi Blogspot dan aplikasi. Di sini tersimpan skor terbaikmu hari ini: <b>${p.best}</b>.</p>`);return}
+  const ikut=kirim===2||(kirim===1&&prog.an!==false),body={p_did:AN.did,p_tgl:p.tgl};
+  if(ikut&&p.n>0)Object.assign(body,{p_nama:nm,p_sk:p.best,p_st:p.st,p_li:H.li});
+  try{
+    const r=await fetch(SB.url+'/rest/v1/rpc/or_harian',{method:'POST',headers:{apikey:SB.key,'Content-Type':'application/json'},body:JSON.stringify(body)});
+    if(!r.ok)throw new Error('http '+r.status);const d=await r.json()||{},top=Array.isArray(d.top)?d.top:[],me=d.saya,tot=d.total|0;
+    if(me&&cekPG({juara:me.rank===1&&tot>=3,top10:me.rank<=10&&tot>=10}))sfx('combo',3);
+    const row=(rk,x,mine)=>`<tr${mine?' style="background:#fff4cc"':''}><td class="n">${rk}</td><td>${esc(String(x.nama||'Pegawai'))}${mine?' (kamu)':''}</td><td class="n"><b>${x.sk|0}</b></td><td>${stars(Math.max(0,Math.min(3,x.st|0)))}</td></tr>`;
+    const rows=top.map((x,i)=>row(i+1,x,!!x.me)).join('')+(me&&me.rank>top.length?row(me.rank,{nama:nm,sk:me.sk,st:me.st},true):'');
+    put(`<p class="hrt">Papan peringkat hari ini · ${tot} pegawai</p>${pgHTML()}
+    ${rows?`<table><thead><tr><th>#</th><th>Pegawai</th><th>SKP</th><th>Predikat</th></tr></thead><tbody>${rows}</tbody></table>`:'<p class="cat">Belum ada yang ikut hari ini. Jadilah yang pertama, seperti absen pukul 06.59.</p>'}
+    ${p.n>0&&!me?'<p class="cat">Statistik sedang mati, jadi skormu belum dikirim ke papan.</p><div class="row"><button class="b alt" data-a="hrkirim">Kirim skorku ke papan</button></div>':''}
+    <p class="cat" style="color:#8a786c">Yang tampil di papan: nama profil, skor terbaik, dan predikat hari ini.</p>`);
+  }catch(e){put('<p class="cat">Papan peringkat tidak bisa dimuat. Periksa internet, lalu buka lagi Tantangan Harian dari menu. Skormu tetap tersimpan di perangkat ini.</p>')}
+}
+function drawHR(){
+  const m=MODS.find(x=>x.k===HR.mod)||MODS[0],p=prog.hr||{};
+  rr(188,52,158,62,8,'rgba(43,29,22,.88)');
+  tx('TANTANGAN HARIAN',267,66,11,'#f2c94c','center',800);
+  tx(fitT(m.n,148,11,700),267,82,11,'#fff','center',700);
+  tx('Terbaik hari ini: '+(p.best||0),267,98,10,'#e9d6c2','center',600);
+}
+const HACT={
+  hr:hrIntro,hrgo:hrStart,
+  hrserah:()=>{if(HR&&state==='pause')hrEnd(false,1)},
+  hrkirim:()=>{const e=document.getElementById('hrpapan');if(e)e.innerHTML='<p class="cat">Mengirim skor...</p>';hrPapan(2)},
+  piagam:()=>piagamView(),
+};
+
+/* ---------- Piagam (prestasi) ----------
+   Diperiksa di akhir hari, akhir Tantangan Harian, saat belanja, resign, dan saat menu dibuka.
+   Disimpan di prog.pg {kunci: tanggal}; bertahan saat e-Resign, sama seperti tukin. */
+const PG_TK=150;
+const PG=[
+  {k:'perdana',i:'🎒',n:'Hari Pertama Kerja',d:'Lulus satu hari kerja.',f:c=>c.st>0},
+  {k:'tepat',i:'🕓',n:'Pulang Tepat Waktu',d:'Lulus tanpa lembur.',f:c=>c.st>0&&!c.hr&&!c.g.lembur},
+  {k:'lembur',i:'🌙',n:'Lembur Tanpa Uang Lembur',d:'Lulus setelah lembur.',f:c=>c.st>0&&c.g.lembur},
+  {k:'nihil',i:'🧾',n:'Nihil Temuan',d:'Lulus tanpa satu pun tugas terlambat.',f:c=>c.st>0&&c.g.fail===0},
+  {k:'sb',i:'⭐',n:'Predikat Sangat Baik',d:'Raih tiga bintang dalam sehari.',f:c=>c.st===3},
+  {k:'combo',i:'🔁',n:'Spesialis Satu Jenis',d:'Combo x5 dalam sehari.',f:c=>!!c.g&&c.g.mc>=5},
+  {k:'typo',i:'🔍',n:'Pemburu Typo',d:'Bereskan 5 typo dalam sehari.',f:c=>!!c.g&&c.g.typo>=5},
+  {k:'dispo',i:'📨',n:'Raja Disposisi',d:'Disposisikan 10 tugas ke staf dalam sehari.',f:c=>!!c.g&&c.g.dels>=10},
+  {k:'tolak',i:'🙅',n:'Fokus Butir Kegiatan',d:'Tolak 3 tugas non-butir dan tetap lulus.',f:c=>c.st>0&&c.g.decl>=3},
+  {k:'townhall',i:'🎤',n:'Peserta Townhall Teladan',d:'Hadir townhall Eselon I.',f:c=>!!c.g&&c.g.th===1},
+  {k:'pantry',i:'🍱',n:'Anak Pantry',d:'Ikut makan-makan tim.',f:c=>!!c.g&&c.g.mk===1},
+  {k:'dipanggil',i:'📞',n:'Dipanggil Kabag',d:'Kepercayaan habis. Semua pernah mengalaminya.',f:c=>!!c.g&&c.ok===false},
+  {k:'kasubbag',i:'📜',n:'SK Pelantikan',d:'Naik menjadi Kasubbag.',f:()=>prog.un>=6||!!prog.tamat},
+  {k:'fungsional',i:'🔄',n:'Disetarakan',d:'Menjadi pejabat fungsional.',f:()=>prog.un>=11||!!prog.tamat},
+  {k:'kabag',i:'🪟',n:'Ruang Kaca',d:'Lolos seleksi terbuka menjadi Kabag.',f:()=>prog.un>=16||!!prog.tamat},
+  {k:'tamat',i:'🏛️',n:'Calon Kepala Biro',d:'Tuntaskan empat minggu.',f:()=>!!prog.tamat},
+  {k:'minggu',i:'🏅',n:'Minggu Sempurna',d:'Tiga bintang di kelima hari dalam satu minggu.',f:()=>[0,5,10,15].some(a=>[0,1,2,3,4].every(i=>(prog.stars[a+i]||0)>=3))},
+  {k:'sultan',i:'💰',n:'Sultan Tukin',d:'Kumpulkan total 10.000 tukin.',f:()=>(prog.tt||0)>=10000},
+  {k:'belanja',i:'🛍️',n:'Belanja Pakai Uang Sendiri',d:'Punya 5 barang dari Toko Tukin.',f:()=>UPS.filter(u=>prog.up[u.k]).length>=5},
+  {k:'lari',i:'🏃',n:'Sehat Jasmani',d:'Pakai kode lari pagi Running PNS.',f:()=>(prog.pu||[]).length>0},
+  {k:'resign',i:'🍩',n:'Pernah Resign',d:'Mengajukan e-Resign, lalu kembali bekerja.',f:()=>!!prog.rsg},
+  {k:'harian',i:'📅',n:'Peserta Tantangan',d:'Lulus satu Tantangan Harian.',f:c=>!!c.hr&&c.st>0},
+  {k:'runtun3',i:'🔥',n:'Konsisten',d:'Ikut Tantangan Harian 3 hari berturut-turut.',f:()=>!!prog.hs&&prog.hs.len>=3},
+  {k:'runtun7',i:'🗓️',n:'Disiplin Seminggu',d:'Ikut Tantangan Harian 7 hari berturut-turut.',f:()=>!!prog.hs&&prog.hs.len>=7},
+  {k:'top10',i:'📈',n:'Sepuluh Besar',d:'Masuk sepuluh besar Tantangan Harian (minimal 10 peserta).',f:c=>!!c.top10},
+  {k:'juara',i:'🏆',n:'Pegawai Terbaik Hari Ini',d:'Peringkat 1 Tantangan Harian (minimal 3 peserta).',f:c=>!!c.juara},
+];
+let PGQ=[];
+/* tukin seumur hidup (prog.tt); pemain lama mulai dari tukin sekarang + harga barang yang sudah dibeli */
+function tt0(){if(typeof prog.tt!=='number')prog.tt=(prog.tukin||0)+UPS.filter(u=>prog.up&&prog.up[u.k]).reduce((a,u)=>a+u.c,0)}
+function cekPG(c){
+  c=c||{};tt0();prog.pg=prog.pg||{};prog.up=prog.up||{};let n=0;
+  for(const p of PG){if(prog.pg[p.k])continue;let y=false;try{y=!!p.f(c)}catch(e){}
+    if(y){prog.pg[p.k]=tglWIB();prog.tukin+=PG_TK;prog.tt+=PG_TK;PGQ.push(p);n++;lacak('piagam',null,{k:p.k})}}
+  if(n)saveP();
+  return n;
+}
+function pgHTML(){if(!PGQ.length)return'';const a=PGQ;PGQ=[];return`<div class="pgn"><b>Piagam baru!</b>${a.map(p=>`<span><i>${p.i}</i>${esc(p.n)} <small>+${PG_TK} tukin</small></span>`).join('')}</div>`}
+function piagamView(){
+  state='menu';const pg=prog.pg||{},n=PG.filter(p=>pg[p.k]).length;
+  show(`<h2>Piagam Penghargaan</h2><p class="sub">${n} dari ${PG.length} piagam. Setiap piagam memberi ${PG_TK} tukin. Dibingkai, lalu ditaruh di belakang lemari arsip.</p>
+  <div class="pgs">${PG.map(p=>`<div class="pgc${pg[p.k]?'':' blm'}"><i>${p.i}</i><div><b>${esc(p.n)}</b><small>${esc(p.d)}${pg[p.k]?' · '+tglTeks(pg[p.k]).replace(/^\w+, /,''):''}</small></div></div>`).join('')}</div>
+  <div class="row"><button class="b alt" data-a="menu">Kembali</button><span class="tk">Tukin: ${prog.tukin}</span></div>`);
+}
+
 /* ---------- Statistik pemakaian (untuk dasbor pengembang) ----------
    ID perangkat acak, jenis kejadian, hari, skor, jenis perangkat, dan nama profil (di kejadian buka/profil). Tanpa foto.
    Bisa dimatikan pemain di halaman Cara main. */
@@ -1446,12 +1597,12 @@ const ortu=()=>isP()?'Ibu':'Ayah',pang=()=>isP()?'Bu':'Yah';
 const spouse=()=>isP()?{sh:'#4f6d8f',hair:'#1d1a18'}:{sh:'#e48aa6',hj:'#9c3b5a'};
 const KID1={sh:'#f2c94c',hair:'#2a1d14',s:1.2},KID2={sh:'#7fc6ee',lh:1,hair:'#2a1d14',s:1.08},AS=1.9;
 function runCut(k,done,o){
-  if(prog.cs===false||RC){done();return}
+  if(prog.cs===false||RC||HR){done();return}
   CUT={k,sc:pickCut(k),i:0,t:0,done,night:k==='malam',o:{...(o||{}),rev:pick(REV),wa:[pick(WA),pick(WA),pick(WA)],n:120+(Math.random()*300|0)}};
   hide();state='cut';drag=null;down=null;cutSfx();
 }
 /* Adegan kejadian kantor: dimainkan di tengah hari kerja, jam dan tenggat berhenti selama adegan berjalan (state 'cut' tidak menjalankan upd). */
-const evOn=()=>prog.cs!==false&&!RC;
+const evOn=()=>prog.cs!==false&&!RC&&!HR;
 function evCut(k,done,o){if(!evOn()){done();return}CUT={k:'ev',ev:k,sc:[k],i:0,t:0,done,night:false,o:{...(o||{})}};drag=null;down=null;state='cut';cutSfx()}
 const jamG=()=>{const m=minsG();return String(m/60|0).padStart(2,'0')+'.'+String(m%60|0).padStart(2,'0')};
 function cutUpd(dt){if(!CUT)return;CUT.t+=dt;if(CUT.t>=CDUR[CUT.sc[CUT.i]])nextCut()}
@@ -1891,7 +2042,7 @@ function resignForm(){
 function resignGo(){
   const s=document.getElementById('rs-al'),al=s?s.value:RSG_AL[0],jb=jab(LV[Math.min(prog.un,LV.length)-1]),pf=prog.pf||{nm:'Pegawai'},own=UPS.filter(u=>prog.up[u.k]).map(u=>u.n);
   lacak('resign',state==='pause'&&G?G.li:null,{un:prog.un});
-  const fin=()=>{prog.un=1;prog.best=[];prog.stars=[];prog.tamat=0;saveP();state='menu';G=mk(0);
+  const fin=()=>{prog.un=1;prog.best=[];prog.stars=[];prog.tamat=0;prog.rsg=1;saveP();cekPG({});state='menu';G=mk(0);
     show(`<h2>Resmi resign</h2><p class="sub">e-Resign: resign semudah itu. Klik, dan resmi resign.</p>
     <div class="skp">${kopIP('Sekretariat · Bagian Umum')}<h3>SURAT KEPUTUSAN PEMBERHENTIAN</h3><p class="per">Nomor: ${100+(Math.random()*900|0)}/SK-RSGN/BU/${new Date().getFullYear()} · diproses dalam 0,3 detik</p>
     <div class="idt"><dl><dt>Nama</dt><dd>${esc(pf.nm)}</dd><dt>Jabatan terakhir</dt><dd>${jb}</dd><dt>Alasan</dt><dd>${esc(al)}</dd><dt>Pesangon</dt><dd>Rp0</dd></dl>${avHTML(pf,'pas')}</div>

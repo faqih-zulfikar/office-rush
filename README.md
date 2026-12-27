@@ -25,3 +25,9 @@ Jalankan perintah dari folder ini. Butuh Node.js 18 atau lebih baru.
 1. Buat repository baru di GitHub, misalnya `office-rush`.
 2. Di repository: Settings > Pages > Source: **GitHub Actions**.
 3. Push folder ini ke branch `main`. Alamatnya: `https://<username>.github.io/office-rush/`.
+
+## Tantangan Harian dan Piagam
+
+- Tantangan Harian terbuka setelah Minggu 1. Hari, kejadian khusus, dan seed acak diturunkan dari tanggal WIB, jadi semua pemain mendapat hari yang sama. Tanpa barang toko, tanpa cerita, tanpa lembur, 3 percobaan sehari.
+- Papan peringkat memakai RPC `public.or_harian` di Supabase Bintang Amal (migration `20261227000000_office_rush_harian.sql`). Di artifact Claude hanya ada skor terbaik lokal.
+- Piagam (26 buah) tersimpan di `prog.pg` dan bertahan saat e-Resign. Setiap piagam memberi 150 tukin.
